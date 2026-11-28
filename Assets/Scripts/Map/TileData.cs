@@ -8,7 +8,6 @@ public class TileData
 
     public bool OnPlayer = false;
     public bool OnEnemy =false;
-    public bool OnApple = false;
 
     public bool CanEnemyGo = true; 
     public bool CanPlayerGo = true;

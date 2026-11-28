@@ -26,6 +26,9 @@ public class Battle : MonoBehaviour
     [SerializeField, Min(0)] private int moveBonusPerUpgrade = 1;
 
     public int PlayerMaxHp { get; private set; }
+
+    [Header("사과")]
+    [SerializeField, Range(0, 100)] private int appleSpawnChance = 25;
     [SerializeField] private int EnemyHp = 10;
     [SerializeField] private EnemyAi enemyAi;
     private bool isplayerdead = false;
@@ -111,6 +114,12 @@ public class Battle : MonoBehaviour
 
         ChangeStep(Battle_Step.TurnEnd);
 
+        if (selectWeapon.weaponType == WeaponType.Spear &&
+            UnityEngine.Random.Range(0, 100) < appleSpawnChance)
+        {
+            map.SpawnApple();
+        }
+
         battleShow.effectOn(selectWeapon, attackTiles, battlePreview.AttackDirection, battlePreview.MouseTile);
 
         battlePreview.CleanPreviewColor();
@@ -139,6 +148,9 @@ public class Battle : MonoBehaviour
         }
         if (!map.SetPlayerTile(x, y))
             return;
+
+        if (map.TryCollectApple(x, y) && PlayerHp < PlayerMaxHp)
+            SetPlayerHp(PlayerHp + 1);
 
         StartEnemyAction();
 

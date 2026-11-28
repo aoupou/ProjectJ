@@ -36,7 +36,7 @@ public class EnchantManager : MonoBehaviour
     private void UpdateBeadsText(int balance)
     {
         if (beadsText != null)
-            beadsText.text = $"비즈: {balance}";
+            beadsText.text = $"구슬: {balance}";
     }
 
     public void PushPlus()
@@ -83,7 +83,7 @@ public class EnchantManager : MonoBehaviour
                 break;
 
             case UpgradeResult.NotEnoughBeads:
-                Debug.Log("비즈가 부족해요.", this);
+                Debug.Log("구슬이 부족해요.", this);
                 break;
 
             case UpgradeResult.MaxLevel:

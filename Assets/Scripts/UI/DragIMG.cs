@@ -12,6 +12,7 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     [SerializeField] private DragIMG[] otherImages;
     private RectTransform imageRect;
     private Vector2 originalPosition;
+    private Vector2 dragStartPosition;
     public enum IMGSTG // 이미지가 몇 스테이지로 가는 이미지인지 인스펙터에서 설정
     {
         defalt = 0,
@@ -28,7 +29,7 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
 
     public void OnBeginDrag(PointerEventData eventData) // 드래그 시작
     {
-        
+        dragStartPosition = imageRect.anchoredPosition;
     }
 
     public void OnDrag(PointerEventData eventData) // 드래그 중
@@ -48,6 +49,10 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
         if(isInside)
         {
             OnPlacedTarget();
+        }
+        else
+        {
+            imageRect.anchoredPosition = dragStartPosition;
         }
     }
     void OnPlacedTarget()

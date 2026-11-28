@@ -1,74 +1,65 @@
+using TMPro;
 using UnityEngine;
 
 public class GoToSTG : MonoBehaviour
 {
     [SerializeField] private Stg stg;
     [SerializeField] private Stage_change stage_change;
-    private Stage_change.Stg? selectedSTG;
+    [SerializeField] private TMP_Text stageInfoText;
+
+    // Element 0은 1스테이지, Element 3은 4스테이지의 맵이다.
+    [SerializeField] private MapData[] stageMaps = new MapData[4];
+
+    private static MapData pendingMap;
+
     public enum Stg
     {
-        stg0 = 1, //defalt
+        stg0 = 1,
         stg1,
         stg2,
         stg3,
         stg4,
-    };
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetPendingMap()
+    {
+        pendingMap = null;
+    }
+
+    // 전투 씬의 Map.Awake에서 선택한 맵을 한 번만 가져간다.
+    internal static MapData TakePendingMap()
+    {
+        MapData map = pendingMap;
+        pendingMap = null;
+        return map;
+    }
+
     public void PushGo()
     {
-        switch (stg)
+        int index = (int)stg - (int)Stg.stg1;
+        if (index < 0 || index > (int)Stg.stg4 - (int)Stg.stg1)
+            return;
+
+        if (stageMaps == null || index >= stageMaps.Length || stageMaps[index] == null)
         {
-            case Stg.stg1:
-                {
-                    GoToSTG1();
-                    break;
-                }
-            case Stg.stg2:
-                {
-                    GoToSTG2();
-                    break;
-                }
-            case Stg.stg3:
-                {
-                    GoToSTG3();
-                    break;
-                }
-            case Stg.stg4:
-                {
-                    GoToSTG4();
-                    break;
-                }
+            if (stageInfoText != null)
+                stageInfoText.text = $"스테이지 {index + 1} 준비 중";
+            return;
         }
-    }
-    private void GoToSTG1()
-    {
+
+        if (stage_change == null || !Application.CanStreamedLevelBeLoaded("SampleScene"))
+        {
+            Debug.LogError("전투 씬 연결과 빌드 설정을 확인해 주세요.", this);
+            return;
+        }
+
+        pendingMap = stageMaps[index];
         stage_change.ChangeStageTo(Stage_change.Stg.Sample);
     }
-    private void GoToSTG2()
-    {
-        stage_change.ChangeStageTo(Stage_change.Stg.Sample);
-    }
-    private void GoToSTG3()
-    {
-        stage_change.ChangeStageTo(Stage_change.Stg.stg3);
-    }
-    private void GoToSTG4()
-    {
-        stage_change.ChangeStageTo(Stage_change.Stg.stg4);
-    }
-    public void STG1Sellect()
-    {
-        stg = Stg.stg1;
-    }
-    public void STG2Sellect()
-    {
-        stg = Stg.stg2;
-    }
-    public void STG3Sellect()
-    {
-        stg = Stg.stg3;
-    }
-    public void STG4Sellect()
-    {
-        stg = Stg.stg4;
-    }
+
+    public void STG1Sellect() => stg = Stg.stg1;
+    public void STG2Sellect() => stg = Stg.stg2;
+    public void STG3Sellect() => stg = Stg.stg3;
+    public void STG4Sellect() => stg = Stg.stg4;
 }

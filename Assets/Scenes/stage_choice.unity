@@ -3897,6 +3897,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GoToSTG
   stg: 1
   stage_change: {fileID: 1912889527}
+  stageInfoText: {fileID: 667166089}
+  stageMaps:
+  - {fileID: 11400000, guid: 416853608b3837943a03d57f5a9340b6, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!4 &2063645409
 Transform:
   m_ObjectHideFlags: 0

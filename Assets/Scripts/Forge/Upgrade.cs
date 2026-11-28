@@ -128,6 +128,8 @@ public sealed class Upgrade : MonoBehaviour
         }
     }
 
+    public int GetMaxLevel(UpgradeType type) => GetRules(type)?.Length ?? 0;
+
     private UpgradeRule[] GetRules(UpgradeType type)
     {
         switch (type)

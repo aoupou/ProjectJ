@@ -10,6 +10,22 @@ public class Map : MonoBehaviour
     [SerializeField] BattlePreview battlePreview;
 
     private TileData[,] mapData;
+    [SerializeField] private Sprite appleSprite;
+    private Sprite temporaryAppleSprite;
+
+    private readonly List<Apple> apples = new();
+
+    private readonly struct Apple
+    {
+        public readonly Vector2Int Position;
+        public readonly GameObject View;
+
+        public Apple(Vector2Int position, GameObject view)
+        {
+            Position = position;
+            View = view;
+        }
+    }
 
     public GameObject MapSize;
     public GameObject TilePrefab;
@@ -50,6 +66,10 @@ public class Map : MonoBehaviour
 
     private void Awake()
     {
+        MapData selectedMap = GoToSTG.TakePendingMap();
+        if (selectedMap != null)
+            mapDataAsset = selectedMap;
+
         if (mapDataAsset == null || MapSize == null)
         {
             Debug.LogError("MapData 또는 MapSize가 지정되지 않았습니다.");
@@ -105,7 +125,6 @@ public class Map : MonoBehaviour
                     Visitable = source.Visitable,
                     CanEnemyGo = source.CanEnemyGo,
                     CanPlayerGo = source.CanPlayerGo,
-                    OnApple = false,
                     OnEnemy = false
                 };
             }
@@ -462,6 +481,107 @@ public class Map : MonoBehaviour
         if (hasPlayerTile && playerTileX == x && playerTileY == y)
             playerTileOriginalCanEnemyGo = false;
     }
+    public void SpawnApple()
+    {
+        var candidates = new List<TileData>();
+        foreach (TileData tile in mapData)
+        {
+            if (tile != null && tile.Visitable && tile.CanPlayerGo &&
+                !tile.OnPlayer && !tile.OnEnemy &&
+                FindAppleIndex(new Vector2Int(tile.x, tile.y)) < 0)
+            {
+                candidates.Add(tile);
+            }
+        }
+
+        if (candidates.Count == 0)
+            return;
+
+        TileData chosen = candidates[Random.Range(0, candidates.Count)];
+        var view = new GameObject("Apple");
+        var renderer = view.AddComponent<SpriteRenderer>();
+
+        // 그림이 아직 없으면 임시 스프라이트를 한 번 만들어 재사용한다.
+        if (appleSprite == null && temporaryAppleSprite == null)
+            temporaryAppleSprite = CreateAppleSprite();
+
+        renderer.sprite = appleSprite != null ? appleSprite : temporaryAppleSprite;
+        renderer.sortingOrder = 5;
+
+        // 원본 그림의 비율을 유지하면서 타일 크기에 맞춘다.
+        Vector3 spriteSize = renderer.sprite.bounds.size;
+        float scale = 0.55f * Mathf.Min(
+            TileWidthSize / spriteSize.x, TileHeightSize / spriteSize.y);
+        view.transform.position = chosen.worldPosition;
+        view.transform.localScale = new Vector3(scale, scale, 1f);
+        view.transform.SetParent(transform, worldPositionStays: true);
+
+        apples.Add(new Apple(new Vector2Int(chosen.x, chosen.y), view));
+    }
+
+    public bool TryCollectApple(int x, int y)
+    {
+        int index = FindAppleIndex(new Vector2Int(x, y));
+        if (index < 0)
+            return false;
+
+        GameObject view = apples[index].View;
+        apples.RemoveAt(index);
+        Destroy(view);
+        return true;
+    }
+
+    private int FindAppleIndex(Vector2Int position)
+    {
+        for (int i = 0; i < apples.Count; i++)
+        {
+            if (apples[i].Position == position)
+                return i;
+        }
+
+        return -1;
+    }
+
+    // 테스트용 사과 스프라이트. 맵 하나에서 생성한 스프라이트를 재사용한다.
+    private static Sprite CreateAppleSprite()
+    {
+        const int size = 16;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Point
+        };
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                Vector2 pixel = new Vector2(x, y);
+                bool body = Vector2.SqrMagnitude(pixel - new Vector2(6, 6)) <= 25 ||
+                            Vector2.SqrMagnitude(pixel - new Vector2(10, 6)) <= 25;
+                Color color = body ? new Color32(222, 43, 52, 255) : Color.clear;
+                if (x == 8 && y >= 11 && y <= 14)
+                    color = new Color32(113, 68, 35, 255);
+                if (y >= 13 && x > 8 && x - 9 <= y - 12)
+                    color = new Color32(82, 166, 57, 255);
+
+                texture.SetPixel(x, y, color);
+            }
+        }
+
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+    }
+
+    private void OnDestroy()
+    {
+        // Inspector에 넣은 에셋은 공유 리소스이므로 임시 그림만 정리한다.
+        if (temporaryAppleSprite == null)
+            return;
+
+        Destroy(temporaryAppleSprite.texture);
+        Destroy(temporaryAppleSprite);
+    }
+
     public bool TryGetTile(int x, int y, out TileData tile)
     {
         tile = null;
