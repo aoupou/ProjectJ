@@ -8,7 +8,7 @@ public abstract class CharacterStats
     public int MoveRange { get; }
 
 
-    bool IsDead => CurrentHp == 0;
+    public bool IsDead => CurrentHp == 0;
 
     protected CharacterStats(int startingHp, int maxHp, int moveRange)
     {
