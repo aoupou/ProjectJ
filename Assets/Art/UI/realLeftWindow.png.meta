@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: bb2227b66fc20084484f249e8eb44592
+guid: 871b6675234a10843a928f4f78116dd1
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -988763165753647252
-    second: "\uC88C\uCE21 \uACF5\uCC45-3_0"
+      213: -2323008439094904160
+    second: realLeftWindow_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -96,29 +96,16 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\uC88C\uCE21 \uACF5\uCC45-3_0"
+      name: realLeftWindow_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1920
+        width: 1020
         height: 1080
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -128,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c6f5342b3253742f0800000000000000
-      internalID: -988763165753647252
+      spriteID: 0aa7389e12403cfd0800000000000000
+      internalID: -2323008439094904160
       vertices: []
       indices: 
       edges: []
@@ -148,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\uC88C\uCE21 \uACF5\uCC45-3_0": -988763165753647252
+      realLeftWindow_0: -2323008439094904160
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
