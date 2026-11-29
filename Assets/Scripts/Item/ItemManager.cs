@@ -1,14 +1,14 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class ItemManager : MonoBehaviour
 {
     private bool[] usedSlots = new bool[Inventory.equipSlots.Length];
-    [Serialize] private PlayerStats playerStats;
-
+    private PlayerStats playerStats; 
+    [SerializeField] private Battle battle;
+    
     void Start()
     {
-        playerStats = new PlayerStats(3, 10, 3);
+        playerStats = battle.PlayerStats;
 
         // 테스트용 아이템 넣기 - 상점 생기면 지우기
         Inventory.ItemPlus("Bandage");
@@ -44,34 +44,37 @@ public class ItemManager : MonoBehaviour
         }
 
         else if (Inventory.equipSlots[slotIndex] == null) // 아이템이 없을 경우에도 리턴  
+       
             return false;
         
         else //usedSlots[slotIndex] == false;
         {
             if (item.NeedsTile)
                 return false;
-            
+
             Inventory.UseItem(key, slotIndex); // 아이템 사용 처리 
-            
+
             switch (item.effectType)
             {
                 case ItemEffectType.Bandage:
                     playerStats.Heal(item.value);
+                    battle.ShowPlayerHP();
                     break;
 
                 case ItemEffectType.Candy:
                     playerStats.AddMaxHeal(item.value);
+                    battle.ShowPlayerHP();
                     break;
-                
+
                 case ItemEffectType.Glasses:
                     playerStats.AddAcc(item.value, item.duration);
                     break;
-                
+
                 case ItemEffectType.PencilBoard:
                     playerStats.SetInvincibility(item.duration);
                     break;
             }
-            
+
             usedSlots[slotIndex] = true; // 아이템 사용을 알림 
             Debug.Log("HP " + playerStats.CurrentHp + "/" + playerStats.MaxHp + ", 칸: " + Inventory.equipSlots[slotIndex] + ", 남은 개수: " + Inventory.ItemCount(key));
             return true;

@@ -369,7 +369,7 @@ public class Battle : MonoBehaviour
         return WeaponDatabase.Get($"{type}_{level}");
     }
 
-    private void ShowPlayerHP()
+    public void ShowPlayerHP()
     {
         PHpTxt.text = $"HP = {PlayerHp}";
     }
