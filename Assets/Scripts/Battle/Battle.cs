@@ -17,8 +17,6 @@ public class Battle : MonoBehaviour
     [SerializeField] private GameObject WeaponUI;
     [SerializeField] private Transform mapsponerTransform;
     [SerializeField] private BattlePreview battlePreview;
-    [SerializeField] private ItemManager itemManager;
-    public ItemManager Items => itemManager;
     [SerializeField] private Battle_Step currentStep = Battle_Step.SelectAction;
     [SerializeField] private TMP_Text PHpTxt;
     [SerializeField] private TMP_Text EHpTxt;
@@ -100,7 +98,6 @@ public class Battle : MonoBehaviour
         if (CurrentStep != Battle_Step.SelectAction)
             return;
 
-        itemManager?.CancelTargeting();
         ChangeStep(Battle_Step.SelectDirection);
         ActionUI.SetActive(false);
         battlePreview.PlayerMovePreview();
@@ -111,7 +108,6 @@ public class Battle : MonoBehaviour
         if (CurrentStep != Battle_Step.SelectAction)
             return;
 
-        itemManager?.CancelTargeting();
         ChangeStep(Battle_Step.SelectWeapon);
         ActionUI.SetActive(false);
         WeaponUI.SetActive(true);
@@ -126,10 +122,6 @@ public class Battle : MonoBehaviour
         {
             if (attackTiles[i] != enemyTile)
                 continue;
-
-            int hitChance = Mathf.Clamp(selectWeapon.hitP + PlayerStats.AccuracyBonus, 0, 100);
-            if (hitChance < 100 && Random.Range(0, 100) >= hitChance)
-                break;
 
             int damage = selectWeapon.weaponRD[i].damage;
             DamageEnemy(damage + playerSkills.ConsumeSushiBonus());
@@ -158,7 +150,7 @@ public class Battle : MonoBehaviour
             StartEnemyAction();
         }
         
-        if (map.HasEnemyTile && !EnemyStats.IsDead)
+        if (map.HasEnemyTile)
         {
             ApplyPlayerAttackDamage(attackTiles);
         }
@@ -278,7 +270,6 @@ public class Battle : MonoBehaviour
         if (!map.SetEnemyTile(x, y))
             return;
         enemy.transform.position = enemy.GetPositionOnTile(worldPosition);
-        itemManager?.TriggerTrap(x, y);
 
         battlePreview.CleanPreviewColor();
 
@@ -309,7 +300,6 @@ public class Battle : MonoBehaviour
 
     private void EndTurn()
     {
-        PlayerStats.TickItemBuffs();
         int poisonDamage = playerSkills.TickPoison();
         if (poisonDamage > 0 && map.HasEnemyTile && EnemyHp > 0)
             DamageEnemy(poisonDamage);
@@ -379,92 +369,9 @@ public class Battle : MonoBehaviour
         return WeaponDatabase.Get($"{type}_{level}");
     }
 
-    public bool TryApplyItem(ItemData item)
+    public void ShowPlayerHP()
     {
-        if (CurrentStep != Battle_Step.SelectAction || PlayerStats.IsDead)
-            return false;
-
-        switch (item.effectType)
-        {
-            case ItemEffectType.Bandage:
-                if (PlayerHp >= PlayerMaxHp)
-                    return false;
-                PlayerStats.Heal(item.value);
-                break;
-            case ItemEffectType.Candy:
-                PlayerStats.AddMaxHeal(item.value);
-                break;
-            case ItemEffectType.Glasses:
-                PlayerStats.AddAcc(item.value, item.duration);
-                break;
-            case ItemEffectType.PencilBoard:
-                PlayerStats.SetInvincibility(item.duration);
-                break;
-            default:
-                return false;
-        }
-
-        ShowPlayerHP();
-        return true;
-    }
-
-    public bool TryApplyItemAt(ItemData item, int x, int y)
-    {
-        if (CurrentStep != Battle_Step.SelectAction || PlayerStats.IsDead ||
-            !map.TryGetTile(x, y, out TileData tile))
-            return false;
-
-        if (item.effectType == ItemEffectType.PostIt)
-            return map.TryRestoreTile(x, y);
-
-        if (!tile.Visitable || tile.OnPlayer || tile.OnEnemy ||
-            !map.TryGetTileWorldPosition(x, y, out Vector3 position))
-            return false;
-
-        switch (item.effectType)
-        {
-            case ItemEffectType.PaperPlane:
-                if (!tile.CanPlayerGo || !playerTransform.TryGetComponent(out Player_SAndP player) ||
-                    !map.SetPlayerTile(x, y))
-                    return false;
-
-                playerTransform.position = player.GetPositionOnTile(position);
-                CollectAppleAt(x, y);
-                return true;
-            case ItemEffectType.Eraser:
-                if (!map.HasEnemyTile || EnemyStats.IsDead || !tile.CanEnemyGo ||
-                    !enemyTranform.TryGetComponent(out enemy_SAndP enemy) || !map.SetEnemyTile(x, y))
-                    return false;
-
-                enemy.transform.position = enemy.GetPositionOnTile(position);
-                itemManager?.TriggerTrap(x, y);
-                return true;
-            case ItemEffectType.Sharpener:
-                return tile.CanEnemyGo && itemManager != null &&
-                    itemManager.TryPlaceTrap(item, new Vector2Int(x, y), position,
-                        Mathf.Min(map.TileWidthSize, map.TileHeightSize));
-            default:
-                return false;
-        }
-    }
-
-    public void ApplyTrapDamage(int damage)
-    {
-        if (EnemyStats.IsDead)
-            return;
-
-        DamageEnemy(damage);
-    }
-
-    public void CheckItemVictory()
-    {
-        if (EnemyStats.IsDead)
-            stgch.ChangeStageTo(Stage_change.Stg.stg_CLR);
-    }
-
-    private void ShowPlayerHP()
-    {
-        PHpTxt.text = $"HP = {PlayerHp}/{PlayerMaxHp}";
+        PHpTxt.text = $"HP = {PlayerHp}";
     }
     private void ShowEnemyHP()
     {

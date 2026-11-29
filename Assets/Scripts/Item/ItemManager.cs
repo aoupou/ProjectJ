@@ -1,113 +1,83 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class ItemManager : MonoBehaviour
 {
+    private bool[] usedSlots = new bool[Inventory.equipSlots.Length];
+    private PlayerStats playerStats; 
     [SerializeField] private Battle battle;
-    [SerializeField] private string[] startingItems;
-    private readonly bool[] usedSlots = new bool[Inventory.equipSlots.Length];
-    private readonly Dictionary<Vector2Int, int> traps = new Dictionary<Vector2Int, int>();
-    private int targetingSlot = -1;
-
-    public bool IsTargeting => targetingSlot >= 0;
-    public event Action SlotsChanged;
-
-    private void Start()
+    
+    void Start()
     {
-        // Keep the sample battle loadout configurable in the scene.
-        for (int slot = 0; startingItems != null && slot < startingItems.Length && slot < usedSlots.Length; slot++)
-        {
-            string key = startingItems[slot];
-            if (Inventory.equipSlots[slot] != null || ItemDatabase.Get(key) == null)
-                continue;
+        playerStats = battle.PlayerStats;
 
-            if (Inventory.ItemCount(key) == 0)
-                Inventory.ItemPlus(key);
-            Inventory.EquipItem(key, slot);
+        // 테스트용 아이템 넣기 - 상점 생기면 지우기
+        Inventory.ItemPlus("Bandage");
+        Inventory.ItemPlus("Candy");
+        Inventory.ItemPlus("Candy");
+        Inventory.ItemPlus("Glasses");
+
+        // 칸에 끼우기
+        Inventory.EquipItem("Bandage", 0);
+        Inventory.EquipItem("Candy", 1);
+        Inventory.EquipItem("Glasses", 2);
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+    /// <summary>
+    /// 아이템 사용 처리 함수 
+    /// </summary>
+    /// <param name="slotIndex"> 아이템 슬롯 번호 </param>
+    public bool ItemUse(int slotIndex)
+    {
+        string key = Inventory.equipSlots[slotIndex]; //아이템 슬롯 번호에 있는 키 추출  
+
+        ItemData item = ItemDatabase.Get(key);
+
+        if (usedSlots[slotIndex]) // true일 경우 리턴
+        {
+            return false;
+
         }
 
-        SlotsChanged?.Invoke();
-    }
-
-    public ItemData GetSlotItem(int slot)
-    {
-        if (slot < 0 || slot >= usedSlots.Length || usedSlots[slot])
-            return null;
-
-        string key = Inventory.equipSlots[slot];
-        return !string.IsNullOrEmpty(key) && Inventory.ItemCount(key) > 0 ? ItemDatabase.Get(key) : null;
-    }
-
-    public bool ItemUse(int slot)
-    {
-        if (battle == null || battle.CurrentStep != Battle.Battle_Step.SelectAction)
+        else if (Inventory.equipSlots[slotIndex] == null) // 아이템이 없을 경우에도 리턴  
+       
             return false;
-
-        bool cancel = targetingSlot == slot;
-        CancelTargeting();
-        ItemData item = GetSlotItem(slot);
-        if (item == null || cancel)
-            return false;
-
-        if (item.NeedsTile)
+        
+        else //usedSlots[slotIndex] == false;
         {
-            targetingSlot = slot;
-            return false;
+            if (item.NeedsTile)
+                return false;
+
+            Inventory.UseItem(key, slotIndex); // 아이템 사용 처리 
+
+            switch (item.effectType)
+            {
+                case ItemEffectType.Bandage:
+                    playerStats.Heal(item.value);
+                    battle.ShowPlayerHP();
+                    break;
+
+                case ItemEffectType.Candy:
+                    playerStats.AddMaxHeal(item.value);
+                    battle.ShowPlayerHP();
+                    break;
+
+                case ItemEffectType.Glasses:
+                    playerStats.AddAcc(item.value, item.duration);
+                    break;
+
+                case ItemEffectType.PencilBoard:
+                    playerStats.SetInvincibility(item.duration);
+                    break;
+            }
+
+            usedSlots[slotIndex] = true; // 아이템 사용을 알림 
+            Debug.Log("HP " + playerStats.CurrentHp + "/" + playerStats.MaxHp + ", 칸: " + Inventory.equipSlots[slotIndex] + ", 남은 개수: " + Inventory.ItemCount(key));
+            return true;
         }
-
-        if (!battle.TryApplyItem(item))
-            return false;
-
-        Consume(slot);
-        return true;
-    }
-
-    public void CancelTargeting() => targetingSlot = -1;
-
-    public void TryUseTarget(int x, int y)
-    {
-        int slot = targetingSlot;
-        ItemData item = GetSlotItem(slot);
-        if (item == null || !battle.TryApplyItemAt(item, x, y))
-            return;
-
-        CancelTargeting();
-        Consume(slot);
-        battle.CheckItemVictory();
-    }
-
-    private void Consume(int slot)
-    {
-        Inventory.UseItem(Inventory.equipSlots[slot], slot);
-        usedSlots[slot] = true;
-        SlotsChanged?.Invoke();
-    }
-
-    public bool TryPlaceTrap(ItemData item, Vector2Int tile, Vector3 position, float tileSize)
-    {
-        if (traps.ContainsKey(tile))
-            return false;
-
-        traps.Add(tile, item.value);
-        if (item.icon != null)
-        {
-            var marker = new GameObject("Sharpener");
-            marker.transform.SetParent(transform);
-            marker.transform.position = position;
-            float iconSize = Mathf.Max(item.icon.bounds.size.x, item.icon.bounds.size.y);
-            marker.transform.localScale = Vector3.one * (tileSize * 0.5f / iconSize);
-            SpriteRenderer renderer = marker.AddComponent<SpriteRenderer>();
-            renderer.sprite = item.icon;
-            renderer.sortingOrder = 2;
-        }
-        return true;
-    }
-
-    public void TriggerTrap(int x, int y)
-    {
-        // The trap stays on the tile for the rest of the battle.
-        if (traps.TryGetValue(new Vector2Int(x, y), out int damage))
-            battle.ApplyTrapDamage(damage);
     }
 }
