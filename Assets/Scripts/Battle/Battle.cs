@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class Battle : MonoBehaviour
 {
@@ -19,26 +20,32 @@ public class Battle : MonoBehaviour
     [SerializeField] private Battle_Step currentStep = Battle_Step.SelectAction;
     [SerializeField] private TMP_Text PHpTxt;
     [SerializeField] private TMP_Text EHpTxt;
-    [SerializeField] private int PlayerHp = 10;
+    [FormerlySerializedAs("PlayerHp")]
+    [SerializeField, Min(1)] private int fallbackPlayerHp = 10;
 
     [Header("플레이어 강화 효과")]
     [SerializeField, Min(0)] private int hpBonusPerUpgrade = 2;
     [SerializeField, Min(0)] private int moveBonusPerUpgrade = 1;
 
-    public int PlayerMaxHp { get; private set; }
+    public PlayerStats PlayerStats { get; private set; }
+    public EnemyStats EnemyStats { get; private set; }
+    public int PlayerMaxHp => PlayerStats.MaxHp;
+
+    private int PlayerHp => PlayerStats.CurrentHp;
+    private int EnemyHp => EnemyStats.CurrentHp;
 
     private readonly PlayerSkills playerSkills = new PlayerSkills();
-    [SerializeField] private int EnemyHp = 10;
+    [FormerlySerializedAs("EnemyHp")]
+    [SerializeField, Min(1)] private int fallbackEnemyHp = 10;
     [SerializeField] private EnemyAi enemyAi;
-    private bool isplayerdead = false;
-    private bool isenemydead = false;
+
 
 
     public WeaponData selectWeapon;
 
     public Battle_Step CurrentStep => currentStep;
     public int moverange;
-    CharacterData playerRangeData;
+
     public enum Battle_Step
     {
         SelectAction = 0, // 행동 선택
@@ -50,36 +57,63 @@ public class Battle : MonoBehaviour
     }
     public void Awake()
     {
-        Moverange();
+        CharacterData playerData = CharacterDatabase.Get(CharacterDatabase.PlayerKey);
+        CharacterData enemyData = enemyAi != null ? enemyAi.StatsData : null;
+        if (enemyData == null)
+            enemyData = CharacterDatabase.Get(CharacterDatabase.EnemyKey);
+
+        int healthBonus = GameSession.GetUpgradeLevel(UpgradeType.Health) * hpBonusPerUpgrade;
+        int moveBonus = GameSession.GetUpgradeLevel(UpgradeType.MoveRange) * moveBonusPerUpgrade;
+
+        // 기존 데이터의 maxHp가 누락됐거나 시작 HP보다 작아도 초기화할 수 있게 한다.
+        int playerHp = Mathf.Max(1, playerData != null ? playerData.hp : fallbackPlayerHp);
+        int playerMaxHp = Mathf.Max(playerHp, playerData != null ? playerData.maxHp : 0);
+        int enemyHp = Mathf.Max(1, enemyData != null ? enemyData.hp : fallbackEnemyHp);
+        int enemyMaxHp = Mathf.Max(enemyHp, enemyData != null ? enemyData.maxHp : 0);
+
+        PlayerStats = new PlayerStats(
+            playerHp + healthBonus, playerMaxHp + healthBonus,
+            Mathf.Max(0, playerData != null ? playerData.moveRange : moverange) + moveBonus);
+        EnemyStats = new EnemyStats(
+            enemyHp, enemyMaxHp, Mathf.Max(0, enemyData != null ? enemyData.moveRange : 0));
+        moverange = PlayerStats.MoveRange;
     }
+
     private void Start()
     {
-        int healthLevel = GameSession.GetUpgradeLevel(UpgradeType.Health);
-        PlayerMaxHp = PlayerHp + healthLevel * hpBonusPerUpgrade;
-        SetPlayerHp(PlayerMaxHp);
-
-        ChangeStep(Battle_Step.SelectAction);
-        SelectAction();
+        ShowPlayerHP();
+        ShowEnemyHP();
+        EnterActionSelection();
     }
-    private void SelectAction() // 행동 UI 활성화
+
+    private void EnterActionSelection()
+    {
+        ChangeStep(Battle_Step.SelectAction);
+        WeaponUI.SetActive(false);
+        ActionUI.SetActive(true);
+    }
+
+    public void ChooseMove()
     {
         if (CurrentStep != Battle_Step.SelectAction)
             return;
-        ShowActionUI();
-    }
-    public void ChooseMove()
-    {
-        HideActionUI();
+
         ChangeStep(Battle_Step.SelectDirection);
+        ActionUI.SetActive(false);
         battlePreview.PlayerMovePreview();
     }
+
     public void ChooseAttack()
     {
-        HideActionUI();
-        ShowWeaponUI();
+        if (CurrentStep != Battle_Step.SelectAction)
+            return;
+
         ChangeStep(Battle_Step.SelectWeapon);
+        ActionUI.SetActive(false);
+        WeaponUI.SetActive(true);
     }
-    void ApplyPlayerAttackDamage(List<Vector2Int> attackTiles)
+
+    private void ApplyPlayerAttackDamage(List<Vector2Int> attackTiles)
     {
 
         Vector2Int enemyTile = new Vector2Int(map.EnemyTileX, map.EnemyTileY);
@@ -90,10 +124,10 @@ public class Battle : MonoBehaviour
                 continue;
 
             int damage = selectWeapon.weaponRD[i].damage;
-            SetEnenmyHp(EnemyHp - damage - playerSkills.ConsumeSushiBonus());
+            DamageEnemy(damage + playerSkills.ConsumeSushiBonus());
 
             if (EnemyHp > 0 && playerSkills.TryFollowUp(selectWeapon))
-                SetEnenmyHp(EnemyHp - damage);
+                DamageEnemy(damage);
 
             if (EnemyHp > 0)
                 playerSkills.ApplyPoison(selectWeapon);
@@ -163,7 +197,10 @@ public class Battle : MonoBehaviour
     private void CollectAppleAt(int x, int y)
     {
         if (map.TryCollectApple(x, y, out int healAmount) && PlayerHp < PlayerMaxHp)
-            SetPlayerHp(PlayerHp + Mathf.Min(healAmount, PlayerMaxHp - PlayerHp));
+        {
+            PlayerStats.Heal(Mathf.Min(healAmount, PlayerMaxHp - PlayerHp));
+            ShowPlayerHP();
+        }
     }
 
     public void MovePlayer(int x, int y)  // 플레이어를 x,y로 옮겨주는 코드
@@ -193,9 +230,9 @@ public class Battle : MonoBehaviour
         CollectAppleAt(x, y);
 
         StartEnemyAction();
+        ChangeStep(Battle_Step.TurnEnd);
 
         MoveAni(player.GetPositionOnTile(worldPosition));
-
         battlePreview.CleanPreviewColor();
 
     }
@@ -254,134 +291,84 @@ public class Battle : MonoBehaviour
         spriteAnimator.SetState("Idle", true);
         FinishAnim();
     }
-    public void FinishAnim() // 애니메이션 재생 종료 후 실행
+    // 이동과 공격 애니메이션 모두 이 지점에서 턴 정산을 시작한다.
+    public void FinishAnim()
     {
-        ChangeStep(Battle_Step.TurnEnd);
-        EndTurn();
+        if (CurrentStep == Battle_Step.TurnEnd)
+            EndTurn();
     }
-    private void EndTurn() // 배틀 쇼의 애니메이션 종료 후 실행
-    {
-        if (CurrentStep != Battle_Step.TurnEnd)
-            return;
 
+    private void EndTurn()
+    {
         int poisonDamage = playerSkills.TickPoison();
         if (poisonDamage > 0 && map.HasEnemyTile && EnemyHp > 0)
-            SetEnenmyHp(EnemyHp - poisonDamage);
+            DamageEnemy(poisonDamage);
 
-        if (isplayerdead && !isenemydead)
-            stgch.ChangeStageTo(Stage_change.Stg.Game_Over);
-        else if (isenemydead)
+        // 동시에 쓰러졌을 때는 기존대로 스테이지 클리어를 우선한다.
+        if (EnemyStats.IsDead)
+        {
             stgch.ChangeStageTo(Stage_change.Stg.stg_CLR);
-        
-        ChangeStep(Battle_Step.SelectAction);
-        SelectAction();
+            return;
+        }
+
+        if (PlayerStats.IsDead)
+        {
+            stgch.ChangeStageTo(Stage_change.Stg.Game_Over);
+            return;
+        }
+
+        EnterActionSelection();
     }
-    private void ShowActionUI()
-    {
-        ActionUI.SetActive(true);
-    }
-    private void HideActionUI()
-    {
-        ActionUI.SetActive(false);
-    }
-    private void ShowWeaponUI()
-    {
-        WeaponUI.SetActive(true);
-    }
-    private void HideWeaponUI()
-    {
-        WeaponUI.SetActive(false);
-    }
+
     private void ChangeStep(Battle_Step nextStep)
     {
         currentStep = nextStep;
     }
-    public int Moverange()
-    {
-        playerRangeData = CharacterDatabase.Get(CharacterDatabase.PlayerKey);
-        int moveLevel = GameSession.GetUpgradeLevel(UpgradeType.MoveRange);
-        moverange = playerRangeData.moveRange + moveLevel * moveBonusPerUpgrade;
-        return moverange;
-    }
-    public void ChooseSword()
-    {
-        if (CurrentStep != Battle_Step.SelectWeapon)
-            return;
-        WeaponData weapon = GetWeapon(GameSession.GetUpgradeLevel(UpgradeType.Sword), WeaponType.Sword);
-        battlePreview.PlayerAttackPreview(weapon);
-        
-        selectWeapon = weapon;
-        
-        HideWeaponUI();
-        ChangeStep(Battle_Step.SelectAttack);
-    }
-    public void ChooseSpear()
+
+    public int Moverange() => PlayerStats.MoveRange;
+
+    // Unity 버튼의 기존 OnClick 이름을 유지한다.
+    public void ChooseSword() => ChooseWeapon(UpgradeType.Sword, WeaponType.Sword);
+    public void ChooseSpear() => ChooseWeapon(UpgradeType.Spear, WeaponType.Spear);
+    public void ChooseGun() => ChooseWeapon(UpgradeType.Gun, WeaponType.Gun);
+    public void ChooseMagic() => ChooseWeapon(UpgradeType.Magic, WeaponType.Magic);
+
+    private void ChooseWeapon(UpgradeType upgradeType, WeaponType weaponType)
     {
         if (CurrentStep != Battle_Step.SelectWeapon)
             return;
 
-        WeaponData weapon = GetWeapon(GameSession.GetUpgradeLevel(UpgradeType.Spear), WeaponType.Spear);
-        battlePreview.PlayerAttackPreview(weapon);
-
-        selectWeapon = weapon;
-
-        HideWeaponUI();
-        ChangeStep(Battle_Step.SelectAttack);
-    }
-    public void ChooseGun()
-    {
-        if (CurrentStep != Battle_Step.SelectWeapon)
-            return;
-        WeaponData weapon = GetWeapon(GameSession.GetUpgradeLevel(UpgradeType.Gun), WeaponType.Gun);
-        battlePreview.PlayerAttackPreview(weapon);
-
-        selectWeapon = weapon;
-
-        HideWeaponUI();
-        ChangeStep(Battle_Step.SelectAttack);
-    }
-    public void ChooseMagic()
-    {
-        if (CurrentStep != Battle_Step.SelectWeapon)
-            return;
-        if (playerSkills.MagicStacks < PlayerSkills.RequiredMagicStacks)
+        if (weaponType == WeaponType.Magic &&
+            playerSkills.MagicStacks < PlayerSkills.RequiredMagicStacks)
         {
             Debug.Log($"마도 스택 부족 ({playerSkills.MagicStacks}/{PlayerSkills.RequiredMagicStacks})");
             return;
         }
 
-        WeaponData weapon = GetWeapon(GameSession.GetUpgradeLevel(UpgradeType.Magic), WeaponType.Magic);
-        battlePreview.PlayerAttackPreview(weapon);
-
-        selectWeapon = weapon;
-
-        HideWeaponUI();
-        ChangeStep(Battle_Step.SelectAttack);
-    }
-    private WeaponData GetWeapon(int level ,WeaponType type)
-    {
-        switch (type)
+        int level = GameSession.GetUpgradeLevel(upgradeType);
+        WeaponData weapon = GetWeapon(level, weaponType);
+        if (weapon == null)
         {
-            case WeaponType.Sword:
-                WeaponData Sword = WeaponDatabase.Get("Sword_" + level);
-                return Sword;
-
-            case WeaponType.Spear:
-                WeaponData Spear = WeaponDatabase.Get("Spear_" + level);
-                return Spear;
-            
-            case WeaponType.Gun:
-                WeaponData Gun = WeaponDatabase.Get("Gun_" + level);
-                return Gun;
-            
-            case WeaponType.Magic:
-                WeaponData Magic = WeaponDatabase.Get("Magic_" + level);
-                return Magic;
+            Debug.LogWarning($"무기 데이터를 찾을 수 없습니다: {weaponType}_{level}", this);
+            return;
         }
-        
-        return null;
+
+        EnterAttackSelection(weapon);
     }
-    
+
+    private void EnterAttackSelection(WeaponData weapon)
+    {
+        selectWeapon = weapon;
+        ChangeStep(Battle_Step.SelectAttack);
+        WeaponUI.SetActive(false);
+        battlePreview.PlayerAttackPreview(weapon);
+    }
+
+    private static WeaponData GetWeapon(int level, WeaponType type)
+    {
+        return WeaponDatabase.Get($"{type}_{level}");
+    }
+
     private void ShowPlayerHP()
     {
         PHpTxt.text = $"HP = {PlayerHp}";
@@ -390,36 +377,17 @@ public class Battle : MonoBehaviour
     {
         EHpTxt.text = $"HP = {EnemyHp}";
     }
-    private int SetEnenmyHp(int HP)
+    private void DamageEnemy(int damage)
     {
-        EnemyHp = HP;
-        if (EnemyHp <= 0)
-        {
-            EnemyHp = 0;
-            isenemydead = true;
-        }
-            ShowEnemyHP();
-
-        return EnemyHp;
-        
-    }
-    private int SetPlayerHp(int HP)
-    {
-        PlayerHp = HP;
-        if (PlayerHp <= 0)
-        {
-            PlayerHp = 0;
-            isplayerdead = true;
-        }
-        ShowPlayerHP();
-        return PlayerHp;
-        
+        EnemyStats.TakeDamage(Mathf.Max(0, damage));
+        ShowEnemyHP();
     }
     public void AttackEnemy(int damage)
     {
         if (CurrentStep != Battle_Step.EnemySellect)
             return;
 
-        SetPlayerHp(PlayerHp - damage);
+        PlayerStats.TakeDamage(Mathf.Max(0, damage));
+        ShowPlayerHP();
     }
 }
