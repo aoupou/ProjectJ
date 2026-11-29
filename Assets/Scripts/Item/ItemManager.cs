@@ -8,7 +8,18 @@ public class ItemManager : MonoBehaviour
 
     void Start()
     {
-        
+        playerStats = new PlayerStats(3, 10, 3);
+
+        // 테스트용 아이템 넣기 - 상점 생기면 지우기
+        Inventory.ItemPlus("Bandage");
+        Inventory.ItemPlus("Candy");
+        Inventory.ItemPlus("Candy");
+        Inventory.ItemPlus("Glasses");
+
+        // 칸에 끼우기
+        Inventory.EquipItem("Bandage", 0);
+        Inventory.EquipItem("Candy", 1);
+        Inventory.EquipItem("Glasses", 2);
     }
 
     // Update is called once per frame
@@ -20,22 +31,25 @@ public class ItemManager : MonoBehaviour
     /// 아이템 사용 처리 함수 
     /// </summary>
     /// <param name="slotIndex"> 아이템 슬롯 번호 </param>
-    public void ItemUse(int slotIndex)
+    public bool ItemUse(int slotIndex)
     {
         string key = Inventory.equipSlots[slotIndex]; //아이템 슬롯 번호에 있는 키 추출  
 
         ItemData item = ItemDatabase.Get(key);
 
         if (usedSlots[slotIndex]) // true일 경우 리턴
-            return;
+        {
+            return false;
+
+        }
 
         else if (Inventory.equipSlots[slotIndex] == null) // 아이템이 없을 경우에도 리턴  
-            return;
+            return false;
         
         else //usedSlots[slotIndex] == false;
         {
             if (item.NeedsTile)
-                return;
+                return false;
             
             Inventory.UseItem(key, slotIndex); // 아이템 사용 처리 
             
@@ -59,6 +73,8 @@ public class ItemManager : MonoBehaviour
             }
             
             usedSlots[slotIndex] = true; // 아이템 사용을 알림 
+            Debug.Log("HP " + playerStats.CurrentHp + "/" + playerStats.MaxHp + ", 칸: " + Inventory.equipSlots[slotIndex] + ", 남은 개수: " + Inventory.ItemCount(key));
+            return true;
         }
     }
 }
