@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class BattlePreview : MonoBehaviour
 {
@@ -50,6 +51,22 @@ public class BattlePreview : MonoBehaviour
     {
         if (Mouse.current == null || mainCamera == null || map == null || battle == null)
             return;
+
+        if (battle.Items != null && battle.Items.IsTargeting)
+        {
+            if (Mouse.current.rightButton.wasPressedThisFrame)
+                battle.Items.CancelTargeting();
+            else if (Mouse.current.leftButton.wasPressedThisFrame &&
+                     (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
+            {
+                Ray itemRay = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+                RaycastHit2D itemHit = Physics2D.GetRayIntersection(itemRay, Mathf.Infinity, tileLayer);
+                if (itemHit.collider != null && map.TryGetTileCoordinate(itemHit.collider, out int itemX, out int itemY))
+                    battle.Items.TryUseTarget(itemX, itemY);
+            }
+
+            return;
+        }
 
         RefreshAttackPreview();
         if (Mouse.current.leftButton.wasPressedThisFrame &&

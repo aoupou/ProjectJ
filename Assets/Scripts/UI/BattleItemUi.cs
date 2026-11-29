@@ -1,21 +1,44 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class BattleItemUi : MonoBehaviour
 {
     [SerializeField] private ItemManager itemManager;
-    [SerializeField] private GameObject[] itemIcons; // 칸마다 자식 아이콘 (0, 1, 2)
+    [SerializeField] private GameObject[] itemIcons;
 
-    /// <summary>
-    /// 아이템 칸 버튼 누를 때 부르는 함수
-    /// </summary>
-    /// <param name="slotIndex"> 아이템 슬롯 번호 </param>
+    private void OnEnable()
+    {
+        if (itemManager == null)
+            return;
+
+        itemManager.SlotsChanged += RefreshSlots;
+        RefreshSlots();
+    }
+
+    private void OnDisable()
+    {
+        if (itemManager != null)
+            itemManager.SlotsChanged -= RefreshSlots;
+    }
+
     public void ClickItem(int slotIndex)
     {
-        bool used = itemManager.ItemUse(slotIndex);
+        if (itemManager != null)
+            itemManager.ItemUse(slotIndex);
+    }
 
-        if (used) // 진짜 썼을 때만 아이콘 끄기
+    private void RefreshSlots()
+    {
+        for (int slot = 0; slot < itemIcons.Length; slot++)
         {
-            itemIcons[slotIndex].SetActive(false);
+            GameObject icon = itemIcons[slot];
+            if (icon == null)
+                continue;
+
+            ItemData item = itemManager.GetSlotItem(slot);
+            if (item != null && icon.TryGetComponent(out Image image))
+                image.sprite = item.icon;
+            icon.SetActive(item != null);
         }
     }
 }

@@ -31,6 +31,8 @@ public class Map : MonoBehaviour
     private bool hasPlayerTile;
     private bool hasEnemyTile;
     private bool playerTileOriginalCanEnemyGo;
+    private readonly Dictionary<Vector2Int, (bool player, bool enemy)> collapsedTiles =
+        new Dictionary<Vector2Int, (bool player, bool enemy)>();
 
     public int PlayerTileX => playerTileX;
     public int PlayerTileY => playerTileY;
@@ -463,6 +465,13 @@ public class Map : MonoBehaviour
         if (!IsValidTile(x, y))
             return;
 
+        TileData tile = mapData[x, y];
+        if (tile.Visitable)
+        {
+            bool canEnemyGo = tile.OnPlayer ? playerTileOriginalCanEnemyGo : tile.CanEnemyGo;
+            collapsedTiles[new Vector2Int(x, y)] = (tile.CanPlayerGo, canEnemyGo);
+        }
+
         mapData[x,y].Visitable = false;
         mapData[x,y].CanPlayerGo = false;
         mapData[x,y].CanEnemyGo = false;
@@ -471,6 +480,22 @@ public class Map : MonoBehaviour
         if (hasPlayerTile && playerTileX == x && playerTileY == y)
             playerTileOriginalCanEnemyGo = false;
     }
+    public bool TryRestoreTile(int x, int y)
+    {
+        var position = new Vector2Int(x, y);
+        if (!TryGetTile(x, y, out TileData tile) ||
+            !collapsedTiles.TryGetValue(position, out var original))
+            return false;
+
+        collapsedTiles.Remove(position);
+        tile.Visitable = true;
+        tile.CanPlayerGo = original.player;
+        tile.CanEnemyGo = !tile.OnPlayer && original.enemy;
+        if (tile.OnPlayer)
+            playerTileOriginalCanEnemyGo = original.enemy;
+        return true;
+    }
+
     public void SpawnApple()
     {
         SpawnRandomApple(Resources.Load<MapObjectData>("MapObjects/Apple"));

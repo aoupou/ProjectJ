@@ -8,6 +8,11 @@ public abstract class CharacterStats
     public int MoveRange { get; }
 
 
+    private int accuracyTurns;
+    private int invincibilityTurns;
+
+    public int AccuracyBonus { get; private set; }
+    public bool IsInvincible => invincibilityTurns > 0;
     public bool IsDead => CurrentHp == 0;
 
     protected CharacterStats(int startingHp, int maxHp, int moveRange)
@@ -31,7 +36,8 @@ public abstract class CharacterStats
             throw new ArgumentOutOfRangeException(nameof(damage));
 
         // 남은 HP까지만
-        CurrentHp -= Math.Min(damage, CurrentHp);
+        if (!IsInvincible)
+            CurrentHp -= Math.Min(damage, CurrentHp);
     }
     /// <summary>
     /// 체력 추가 세팅  함수 
@@ -76,15 +82,26 @@ public abstract class CharacterStats
     /// <param name="turns">item.duration</param> 
     public void AddAcc(int value, int duration)
     {
-        
+        AccuracyBonus = Mathf.Clamp(value, 0, 100);
+        accuracyTurns = Mathf.Max(0, duration);
+        if (accuracyTurns == 0)
+            AccuracyBonus = 0;
     }
     /// <summary>
     /// 무적 상태로 변환 시켜주는 함수 
     /// </summary>
     /// <param name="value"></param>
     /// <param name="duration"></param>
-    public void SetInvincibility (int duration)
+    public void SetInvincibility(int duration)
     {
+        invincibilityTurns = Mathf.Max(invincibilityTurns, duration);
+    }
 
+    public void TickItemBuffs()
+    {
+        if (accuracyTurns > 0 && --accuracyTurns == 0)
+            AccuracyBonus = 0;
+        if (invincibilityTurns > 0)
+            invincibilityTurns--;
     }
 }
