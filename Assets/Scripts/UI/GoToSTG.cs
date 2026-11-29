@@ -27,7 +27,7 @@ public class GoToSTG : MonoBehaviour
         pendingMap = null;
     }
 
-    // 전투 씬의 Map.Awake에서 선택한 맵을 한 번만 가져간다.
+ 
     internal static MapData TakePendingMap()
     {
         MapData map = pendingMap;

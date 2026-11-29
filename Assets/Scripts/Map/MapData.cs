@@ -1,12 +1,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum MapObjectPlacementMode { Fixed, Random }
+
+[System.Serializable]
+public sealed class MapObjectPlacement
+{
+    public MapObjectData objectData;
+    public MapObjectPlacementMode mode;
+    public Vector2Int position;
+    [Min(1)] public int randomCount = 1;
+    public Vector2Int laserReceiverPosition;
+}
+
 [CreateAssetMenu(fileName = "MapData", menuName = "Game/Map Data")]
 public class MapData : ScriptableObject
 {
     public int width;
     public int height;
     public List<TileData> tiles;
+
+    [Header("전투 시작 시 오브젝트 배치")]
+    public List<MapObjectPlacement> objectPlacements = new();
 
     // 설정한 가로·세로 크기에 맞춰 타일 데이터를 생성
     public void GenerateTiles()

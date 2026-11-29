@@ -7,4 +7,9 @@ public enum WeaponEffectType
 {
     [InspectorName("독")] Poison,
     [InspectorName("마법 스택")] MagicStack,
+    FollowUpChance,
+    SushiDamage,
+    AppleChance,
+    Advance,
+    PoisonTurns,
 }

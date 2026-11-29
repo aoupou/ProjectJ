@@ -1,6 +1,9 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using TMPro;
 
 public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 
@@ -10,9 +13,16 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     [SerializeField] private IMGSTG stg;
     [SerializeField] private UI_tojo UI;
     [SerializeField] private DragIMG[] otherImages;
+    [SerializeField] private TMP_Text StgN;
+    [Header("이미지 변경")]
+    [SerializeField] private Sprite placedSprite; // 영역에 놓였을 때 이미지
+    private Image uiImage;
+    private Sprite originalSprite; // 원래 이미지
+
     private RectTransform imageRect;
     private Vector2 originalPosition;
     private Vector2 dragStartPosition;
+    
     public enum IMGSTG // 이미지가 몇 스테이지로 가는 이미지인지 인스펙터에서 설정
     {
         defalt = 0,
@@ -23,8 +33,16 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     };
     private void Awake()
     {
+        if (StgN != null)
+        {
+            StgN.gameObject.SetActive(false);
+        }
+
         imageRect = GetComponent<RectTransform>();
         originalPosition = imageRect.anchoredPosition;
+
+        uiImage = GetComponent<Image>();
+        originalSprite = uiImage.sprite;
     }
 
     public void OnBeginDrag(PointerEventData eventData) // 드래그 시작
@@ -57,12 +75,27 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     }
     void OnPlacedTarget()
     {
+        // 다른 이미지 복구
         foreach (DragIMG other in otherImages)
         {
             if (other != null && other != this)
             {
                 other.imageRect.anchoredPosition = other.originalPosition;
+                other.uiImage.sprite = other.originalSprite;
+                if (other.StgN != null)
+                {
+                    other.StgN.gameObject.SetActive(false);
+                }
             }
+        }
+        // 현재 이미지 변경
+        if (placedSprite != null)
+        {
+            uiImage.sprite = placedSprite;
+        }
+        if(StgN != null)
+        {
+            StgN.gameObject.SetActive(true);
         }
         STGnSellect();
     }

@@ -13,19 +13,7 @@ public class Map : MonoBehaviour
     [SerializeField] private Sprite appleSprite;
     private Sprite temporaryAppleSprite;
 
-    private readonly List<Apple> apples = new();
-
-    private readonly struct Apple
-    {
-        public readonly Vector2Int Position;
-        public readonly GameObject View;
-
-        public Apple(Vector2Int position, GameObject view)
-        {
-            Position = position;
-            View = view;
-        }
-    }
+    private readonly MapObjects mapObjects = new();
 
     public GameObject MapSize;
     public GameObject TilePrefab;
@@ -163,6 +151,8 @@ public class Map : MonoBehaviour
         tileColor = FindObjectOfType<BattlePreview>();
 
         CreateTiles();
+        if (mapDataAsset.objectPlacements != null)
+            PlaceInitialApples();
         CreateFrame();
     }
 
@@ -483,66 +473,80 @@ public class Map : MonoBehaviour
     }
     public void SpawnApple()
     {
+        SpawnRandomApple(Resources.Load<MapObjectData>("MapObjects/Apple"));
+    }
+
+    private bool CanPlaceApple(TileData tile)
+    {
+        return tile != null && tile.Visitable && tile.CanPlayerGo &&
+            !tile.OnPlayer && !tile.OnEnemy &&
+            !mapObjects.HasApple(new Vector2Int(tile.x, tile.y));
+    }
+
+    private void SpawnRandomApple(MapObjectData data)
+    {
         var candidates = new List<TileData>();
         foreach (TileData tile in mapData)
         {
-            if (tile != null && tile.Visitable && tile.CanPlayerGo &&
-                !tile.OnPlayer && !tile.OnEnemy &&
-                FindAppleIndex(new Vector2Int(tile.x, tile.y)) < 0)
-            {
+            if (CanPlaceApple(tile))
                 candidates.Add(tile);
-            }
         }
 
-        if (candidates.Count == 0)
-            return;
+        if (candidates.Count > 0)
+            PlaceApple(candidates[Random.Range(0, candidates.Count)], data);
+    }
 
-        TileData chosen = candidates[Random.Range(0, candidates.Count)];
+    private void PlaceInitialApples()
+    {
+        foreach (MapObjectPlacement placement in mapDataAsset.objectPlacements)
+        {
+            if (placement?.objectData == null ||
+                placement.objectData.objectType != MapObjectType.Apple ||
+                placement.mode != MapObjectPlacementMode.Fixed)
+                continue;
+
+            if (TryGetTile(placement.position.x, placement.position.y, out TileData tile) &&
+                CanPlaceApple(tile))
+                PlaceApple(tile, placement.objectData);
+        }
+
+        foreach (MapObjectPlacement placement in mapDataAsset.objectPlacements)
+        {
+            if (placement?.objectData == null ||
+                placement.objectData.objectType != MapObjectType.Apple ||
+                placement.mode != MapObjectPlacementMode.Random)
+                continue;
+
+            for (int i = 0; i < Mathf.Min(placement.randomCount, mapData.Length); i++)
+                SpawnRandomApple(placement.objectData);
+        }
+    }
+
+    private void PlaceApple(TileData tile, MapObjectData data)
+    {
+        Sprite sprite = data != null && data.sprite != null ? data.sprite : appleSprite;
+        if (sprite == null)
+        {
+            if (temporaryAppleSprite == null)
+                temporaryAppleSprite = CreateAppleSprite();
+            sprite = temporaryAppleSprite;
+        }
+
         var view = new GameObject("Apple");
         var renderer = view.AddComponent<SpriteRenderer>();
-
-        // 그림이 아직 없으면 임시 스프라이트를 한 번 만들어 재사용한다.
-        if (appleSprite == null && temporaryAppleSprite == null)
-            temporaryAppleSprite = CreateAppleSprite();
-
-        renderer.sprite = appleSprite != null ? appleSprite : temporaryAppleSprite;
+        renderer.sprite = sprite;
         renderer.sortingOrder = 5;
-
-        // 원본 그림의 비율을 유지하면서 타일 크기에 맞춘다.
-        Vector3 spriteSize = renderer.sprite.bounds.size;
-        float scale = 0.55f * Mathf.Min(
-            TileWidthSize / spriteSize.x, TileHeightSize / spriteSize.y);
-        view.transform.position = chosen.worldPosition;
+        Vector3 size = sprite.bounds.size;
+        float scale = 0.55f * Mathf.Min(TileWidthSize / size.x, TileHeightSize / size.y);
+        view.transform.position = tile.worldPosition;
         view.transform.localScale = new Vector3(scale, scale, 1f);
         view.transform.SetParent(transform, worldPositionStays: true);
-
-        apples.Add(new Apple(new Vector2Int(chosen.x, chosen.y), view));
+        mapObjects.AddApple(new Vector2Int(tile.x, tile.y), view, data != null ? data.healAmount : 1);
     }
 
-    public bool TryCollectApple(int x, int y)
-    {
-        int index = FindAppleIndex(new Vector2Int(x, y));
-        if (index < 0)
-            return false;
+    public bool TryCollectApple(int x, int y, out int healAmount) =>
+        mapObjects.TryCollectApple(new Vector2Int(x, y), out healAmount);
 
-        GameObject view = apples[index].View;
-        apples.RemoveAt(index);
-        Destroy(view);
-        return true;
-    }
-
-    private int FindAppleIndex(Vector2Int position)
-    {
-        for (int i = 0; i < apples.Count; i++)
-        {
-            if (apples[i].Position == position)
-                return i;
-        }
-
-        return -1;
-    }
-
-    // 테스트용 사과 스프라이트. 맵 하나에서 생성한 스프라이트를 재사용한다.
     private static Sprite CreateAppleSprite()
     {
         const int size = 16;

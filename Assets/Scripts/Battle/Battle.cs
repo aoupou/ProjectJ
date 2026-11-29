@@ -27,8 +27,7 @@ public class Battle : MonoBehaviour
 
     public int PlayerMaxHp { get; private set; }
 
-    [Header("사과")]
-    [SerializeField, Range(0, 100)] private int appleSpawnChance = 25;
+    private readonly PlayerSkills playerSkills = new PlayerSkills();
     [SerializeField] private int EnemyHp = 10;
     [SerializeField] private EnemyAi enemyAi;
     private bool isplayerdead = false;
@@ -91,7 +90,13 @@ public class Battle : MonoBehaviour
                 continue;
 
             int damage = selectWeapon.weaponRD[i].damage;
-            SetEnenmyHp(EnemyHp - damage);
+            SetEnenmyHp(EnemyHp - damage - playerSkills.ConsumeSushiBonus());
+
+            if (EnemyHp > 0 && playerSkills.TryFollowUp(selectWeapon))
+                SetEnenmyHp(EnemyHp - damage);
+
+            if (EnemyHp > 0)
+                playerSkills.ApplyPoison(selectWeapon);
             break;
         }
     }
@@ -100,7 +105,11 @@ public class Battle : MonoBehaviour
         if (CurrentStep != Battle_Step.SelectAttack)
             return;
 
+        if (selectWeapon == null)
+            return;
+
         List<Vector2Int> attackTiles = battlePreview.AttackTiles;
+        Vector2Int direction = battlePreview.AttackDirection;
 
         if (map.HasEnemyTile)
         {
@@ -114,15 +123,47 @@ public class Battle : MonoBehaviour
 
         ChangeStep(Battle_Step.TurnEnd);
 
-        if (selectWeapon.weaponType == WeaponType.Spear &&
-            UnityEngine.Random.Range(0, 100) < appleSpawnChance)
+        if (playerSkills.ShouldSpawnApple(selectWeapon))
         {
             map.SpawnApple();
         }
 
-        battleShow.effectOn(selectWeapon, attackTiles, battlePreview.AttackDirection, battlePreview.MouseTile);
+        playerSkills.RecordAttack(selectWeapon, GetWeapon(
+            GameSession.GetUpgradeLevel(UpgradeType.Magic), WeaponType.Magic));
+
+        battleShow.effectOn(selectWeapon, attackTiles, direction, battlePreview.MouseTile);
+
+        if (playerSkills.ShouldAdvance(selectWeapon))
+            TrySpearAdvance(direction);
 
         battlePreview.CleanPreviewColor();
+    }
+
+    private void TrySpearAdvance(Vector2Int direction)
+    {
+        if (PlayerHp <= 0 || Mathf.Abs(direction.x) + Mathf.Abs(direction.y) != 1)
+            return;
+
+        int x = map.PlayerTileX + direction.x;
+        int y = map.PlayerTileY + direction.y;
+        if (!map.TryGetTile(x, y, out TileData tile) ||
+            !tile.Visitable || !tile.CanPlayerGo || tile.OnEnemy ||
+            !map.TryGetTileWorldPosition(x, y, out Vector3 position) ||
+            !playerTransform.TryGetComponent(out Player_SAndP player) ||
+            !map.SetPlayerTile(x, y))
+        {
+            return;
+        }
+
+        CollectAppleAt(x, y);
+        // 공격 애니메이션이 이번 턴의 종료를 처리한다.
+        playerTransform.position = player.GetPositionOnTile(position);
+    }
+
+    private void CollectAppleAt(int x, int y)
+    {
+        if (map.TryCollectApple(x, y, out int healAmount) && PlayerHp < PlayerMaxHp)
+            SetPlayerHp(PlayerHp + Mathf.Min(healAmount, PlayerMaxHp - PlayerHp));
     }
 
     public void MovePlayer(int x, int y)  // 플레이어를 x,y로 옮겨주는 코드
@@ -149,8 +190,7 @@ public class Battle : MonoBehaviour
         if (!map.SetPlayerTile(x, y))
             return;
 
-        if (map.TryCollectApple(x, y) && PlayerHp < PlayerMaxHp)
-            SetPlayerHp(PlayerHp + 1);
+        CollectAppleAt(x, y);
 
         StartEnemyAction();
 
@@ -223,6 +263,10 @@ public class Battle : MonoBehaviour
     {
         if (CurrentStep != Battle_Step.TurnEnd)
             return;
+
+        int poisonDamage = playerSkills.TickPoison();
+        if (poisonDamage > 0 && map.HasEnemyTile && EnemyHp > 0)
+            SetEnenmyHp(EnemyHp - poisonDamage);
 
         if (isplayerdead && !isenemydead)
             stgch.ChangeStageTo(Stage_change.Stg.Game_Over);
@@ -300,6 +344,12 @@ public class Battle : MonoBehaviour
     {
         if (CurrentStep != Battle_Step.SelectWeapon)
             return;
+        if (playerSkills.MagicStacks < PlayerSkills.RequiredMagicStacks)
+        {
+            Debug.Log($"마도 스택 부족 ({playerSkills.MagicStacks}/{PlayerSkills.RequiredMagicStacks})");
+            return;
+        }
+
         WeaponData weapon = GetWeapon(GameSession.GetUpgradeLevel(UpgradeType.Magic), WeaponType.Magic);
         battlePreview.PlayerAttackPreview(weapon);
 

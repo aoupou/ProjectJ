@@ -18,7 +18,12 @@ public class MapDataEditor : Editor
 
         EditorGUILayout.Space();
 
+        serializedObject.Update();
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("objectPlacements"), true);
+        serializedObject.ApplyModifiedProperties();
+
         EditorGUILayout.LabelField("Tiles");
+        mapData.tiles ??= new System.Collections.Generic.List<TileData>();
 
         // Foldout 배열 크기 맞추기
         if (tileFoldouts == null || tileFoldouts.Length != mapData.tiles.Count)

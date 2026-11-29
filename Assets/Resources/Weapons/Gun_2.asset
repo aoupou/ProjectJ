@@ -43,5 +43,7 @@ MonoBehaviour:
   weaponEffects:
   - effectType: 0
     value: 1
+  - effectType: 6
+    value: 2
   vfx: {fileID: 0}
   icon: {fileID: 0}

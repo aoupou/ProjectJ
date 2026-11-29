@@ -25,6 +25,10 @@ public static class CharacterDatabase
 
         foreach (CharacterData data in Resources.LoadAll<CharacterData>("Characters"))
             characters[data.name] = data;
+
+        foreach (CharacterData data in Resources.LoadAll<CharacterData>("Animations/Characters"))
+            if (!characters.ContainsKey(data.name))
+                characters.Add(data.name, data);
     }
 
     public static CharacterData Get(string key)

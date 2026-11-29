@@ -124,6 +124,7 @@ public class BattlePreview : MonoBehaviour
     public void PlayerAttackPreview(WeaponData weapon)
     {
         currentWeapon = weapon;
+        lastDirection = GetMouseDirection(Vector2Int.up);
 
         CleanPreviewColor();
         attackTiles.Clear();

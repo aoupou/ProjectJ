@@ -29,6 +29,10 @@ MonoBehaviour:
     \uC785\uD799\uB2C8\uB2E4. 50%\uC758 \uD655\uB960\uB85C \uBB34\uC791\uC704 \uC704\uCE58\uC5D0
     \uC0AC\uACFC\uB97C \uC0DD\uC131\uD569\uB2C8\uB2E4. \uACF5\uACA9 \uBC29\uD5A5\uC73C\uB85C
     \uC55E\uC73C\uB85C 1\uCE78 \uC774\uB3D9\uD569\uB2C8\uB2E4."
-  weaponEffects: []
+  weaponEffects:
+  - effectType: 4
+    value: 50
+  - effectType: 5
+    value: 1
   vfx: {fileID: 0}
   icon: {fileID: 0}
