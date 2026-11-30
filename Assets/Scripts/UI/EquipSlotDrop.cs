@@ -22,6 +22,21 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
             return;
         }
 
+        // 다른 칸에 이미 끼워진 아이템이면 안 바꿈 (중복 막기)
+        for (int i = 0; i < Inventory.equipSlots.Length; i++)
+        {
+            if (i != slotIndex && Inventory.equipSlots[i] == drag.itemKey)
+            {
+                return;
+            }
+        }
+
+        // 이 칸에 다른 아이템이 있으면 빼고 새 아이템으로 바꿔 끼우기
+        if (Inventory.equipSlots[slotIndex] != null)
+        {
+            Inventory.DequipItem(slotIndex);
+        }
+
         Inventory.EquipItem(drag.itemKey, slotIndex);
 
         ShowSlot();

@@ -10,10 +10,6 @@ public class ReadyItemUI : MonoBehaviour
 
     public void Start()
     {
-        Inventory.ItemPlus("Candy");
-        Inventory.ItemPlus("Candy");
-        Inventory.ItemPlus("Glasses");
-        Inventory.ItemPlus("PaperPlane");
 
         CheakInventory();
     }

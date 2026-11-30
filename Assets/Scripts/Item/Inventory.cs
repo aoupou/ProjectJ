@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public static class Inventory 
 {
-    public static Dictionary<string, int> items;
+    public static Dictionary<string, int> items = new Dictionary<string, int>(); // 처음부터 빈 목록 (null 방지)
     
     public static string[] equipSlots = new string[3];
     
