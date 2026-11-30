@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 
   itemName: "\ucc28\uc6d0\n\uc9c0\uc6b0\uac1c"
-  icon: {fileID: -6544507773396417855, guid: 510b4f5d79a327e419d24fd34ded336d, type: 3}
+  icon: {fileID: -51872875127853659, guid: 5d2a0c48c21044d48839d9af25d9f46e, type: 3}
   concept: "\ud544\ud1b5\uc5d0 \uc788\ub358 \uce90\ub9ad\ud130 \uc9c0\uc6b0\uac1c."
   effectText: "\uC801\uC744 \uC6D0\uD558\uB294 \uCE78\uC73C\uB85C \uC21C\uAC04\uC774\uB3D9"
   price: 40

@@ -11,6 +11,7 @@ public class ItemManager : MonoBehaviour
     private int targetingSlot = -1;
 
     public bool IsTargeting => targetingSlot >= 0;
+    public ItemData TargetingItem => GetSlotItem(targetingSlot); // 지금 칸을 고르는 중인 아이템 (없으면 null)
     public event Action SlotsChanged;
 
     private void Start()

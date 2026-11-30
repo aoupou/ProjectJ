@@ -1,0 +1,49 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+// 준비화면 아래쪽 아이템 아이콘에 붙임 - 잡고 끌어서 장착 칸에 놓기
+public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    public string itemKey; // 이 아이콘이 어떤 아이템인지 (Candy, Bandage ...)
+
+    private RectTransform imageRect;
+    private Image uiImage;
+    private Transform originalParent;
+    private Vector2 originalPosition;
+
+    private void Awake()
+    {
+        imageRect = GetComponent<RectTransform>();
+        uiImage = GetComponent<Image>();
+    }
+
+    public void OnBeginDrag(PointerEventData eventData) // 드래그 시작
+    {
+        // 끝나고 돌아갈 자리 기억
+        originalParent = transform.parent;
+        originalPosition = imageRect.anchoredPosition;
+
+        // 다른 UI보다 위에 그려지게 Canvas 맨 아래로 옮김
+        transform.SetParent(transform.root);
+        transform.SetAsLastSibling();
+
+        // 끄는 동안 아이콘이 클릭을 먹으면 장착 칸이 OnDrop을 못 받음
+        uiImage.raycastTarget = false;
+    }
+
+    public void OnDrag(PointerEventData eventData) // 드래그 중
+    {
+        imageRect.anchoredPosition += eventData.delta;
+    }
+
+    public void OnEndDrag(PointerEventData eventData) // 드래그 종료
+    {
+        // 놓은 곳이 장착 칸이면 EquipSlotDrop.OnDrop이 이것보다 먼저 불림
+        // 아이콘은 항상 원래 자리로 돌아감
+        transform.SetParent(originalParent);
+        imageRect.anchoredPosition = originalPosition;
+
+        uiImage.raycastTarget = true;
+    }
+}

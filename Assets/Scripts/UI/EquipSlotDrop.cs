@@ -1,0 +1,51 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+// 준비화면 위쪽 장착 칸(ItemSlot1~3)에 붙임 - 아이콘이 떨어지면 장착
+public class EquipSlotDrop : MonoBehaviour, IDropHandler
+{
+    [SerializeField] private int slotIndex;  // 몇 번째 칸인지 (0, 1, 2)
+    [SerializeField] private Image slotIcon; // 칸 안에 보여줄 아이콘 (자식 ItemIcon)
+
+    private void Start()
+    {
+        ShowSlot();
+    }
+
+    public void OnDrop(PointerEventData eventData) // 이 칸 위에서 드래그를 놓았을 때
+    {
+        ReadyItemDrag drag = eventData.pointerDrag.GetComponent<ReadyItemDrag>();
+
+        if (drag == null) // 아이템 아이콘이 아니면 무시
+        {
+            return;
+        }
+
+        Inventory.EquipItem(drag.itemKey, slotIndex);
+
+        ShowSlot();
+    }
+
+    public void Unequip() // 칸 버튼 OnClick에 연결 - 누르면 빼기
+    {
+        Inventory.DequipItem(slotIndex);
+
+        ShowSlot();
+    }
+
+    private void ShowSlot() // 지금 칸에 낀 아이템대로 아이콘 보여주기
+    {
+        string key = Inventory.equipSlots[slotIndex];
+
+        if (key == null) // 빈 칸
+        {
+            slotIcon.gameObject.SetActive(false);
+        }
+        else
+        {
+            slotIcon.sprite = ItemDatabase.Get(key).icon;
+            slotIcon.gameObject.SetActive(true);
+        }
+    }
+}
