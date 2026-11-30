@@ -19,6 +19,7 @@ public class Battle : MonoBehaviour
     [SerializeField] private BattlePreview battlePreview;
     [SerializeField] private ItemManager itemManager;
     public ItemManager Items => itemManager;
+    public bool HasCollapsedTile => map.HasCollapsedTile; // 포스트잇 쓸 수 있는지 확인용
     [SerializeField] private Battle_Step currentStep = Battle_Step.SelectAction;
     [SerializeField] private TMP_Text PHpTxt;
     [SerializeField] private TMP_Text EHpTxt;

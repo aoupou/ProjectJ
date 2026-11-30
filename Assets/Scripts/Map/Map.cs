@@ -33,6 +33,7 @@ public class Map : MonoBehaviour
     private bool playerTileOriginalCanEnemyGo;
     private readonly Dictionary<Vector2Int, (bool player, bool enemy)> collapsedTiles =
         new Dictionary<Vector2Int, (bool player, bool enemy)>();
+    public bool HasCollapsedTile => collapsedTiles.Count > 0; // 무너진 칸이 하나라도 있는지 (포스트잇용)
 
     public int PlayerTileX => playerTileX;
     public int PlayerTileY => playerTileY;

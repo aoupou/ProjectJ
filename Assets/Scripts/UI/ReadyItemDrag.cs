@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public string itemKey; // 이 아이콘이 어떤 아이템인지 (Candy, Bandage ...)
+    [SerializeField] private GameObject[] dropAreas; // 끄는 동안 연회색으로 보여줄 장착 칸 표시
 
     private RectTransform imageRect;
     private Image uiImage;
@@ -30,6 +31,12 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
         // 끄는 동안 아이콘이 클릭을 먹으면 장착 칸이 OnDrop을 못 받음
         uiImage.raycastTarget = false;
+
+        // 놓을 수 있는 장착 칸 보여주기
+        foreach (GameObject area in dropAreas)
+        {
+            area.SetActive(true);
+        }
     }
 
     public void OnDrag(PointerEventData eventData) // 드래그 중
@@ -45,5 +52,10 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         imageRect.anchoredPosition = originalPosition;
 
         uiImage.raycastTarget = true;
+
+        foreach (GameObject area in dropAreas)
+        {
+            area.SetActive(false);
+        }
     }
 }
