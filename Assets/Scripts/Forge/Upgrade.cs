@@ -98,9 +98,7 @@ public sealed class Upgrade : MonoBehaviour
 
             UpgradeRule rule = rules[level];
 
-            if (rule.costBeads <= 0 ||
-                rule.successPercent < 0 ||
-                rule.successPercent > 100)
+            if (!IsValidRule(rule))
             {
                 return UpgradeResult.InvalidRule;
             }
@@ -127,6 +125,26 @@ public sealed class Upgrade : MonoBehaviour
             return UpgradeResult.SaveFailed;
         }
     }
+
+    public bool TryGetUpgradeInfo(UpgradeType type, int level, out int cost, out int successPercent)
+    {
+        cost = 0;
+        successPercent = 0;
+        UpgradeRule[] rules = GetRules(type);
+        if (rules == null || level < 0 || level >= rules.Length)
+            return false;
+
+        UpgradeRule rule = rules[level];
+        if (!IsValidRule(rule))
+            return false;
+
+        cost = rule.costBeads;
+        successPercent = rule.successPercent;
+        return true;
+    }
+
+    private static bool IsValidRule(UpgradeRule rule) =>
+        rule.costBeads > 0 && rule.successPercent >= 0 && rule.successPercent <= 100;
 
     public int GetMaxLevel(UpgradeType type) => GetRules(type)?.Length ?? 0;
 

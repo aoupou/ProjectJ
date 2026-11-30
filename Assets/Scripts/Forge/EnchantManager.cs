@@ -17,6 +17,9 @@ public class EnchantManager : MonoBehaviour
     [SerializeField] private GameObject SellectedItem;
     [SerializeField] private TMP_Text EnchantName;
     [SerializeField] private TMP_Text beadsText;
+    [SerializeField] private TMP_Text currentLevelText;
+    [SerializeField] private TMP_Text nextLevelText;
+    [SerializeField] private TMP_Text successRateText;
 
     [Header("강화 결과 UI")]
     [SerializeField] private GameObject Success;
@@ -44,8 +47,9 @@ public class EnchantManager : MonoBehaviour
     private void UpdateBeadsText(int balance)
     {
         if (beadsText != null)
-            beadsText.text = $"구슬: {balance}";
+            beadsText.text = $"{balance}";
 
+        RefreshUpgradeInfo();
         RefreshEnchantButton();
     }
 
@@ -59,8 +63,8 @@ public class EnchantManager : MonoBehaviour
     public void PushSpear() => SelectUpgrade(UpgradeType.Spear, " ");
     public void PushGun() => SelectUpgrade(UpgradeType.Gun, " ");
     public void PushMagic() => SelectUpgrade(UpgradeType.Magic, " ");
-    public void PushHealth() => SelectUpgrade(UpgradeType.Health, "체력");
-    public void PushMoveRange() => SelectUpgrade(UpgradeType.MoveRange, "이동력");
+    public void PushHealth() => SelectUpgrade(UpgradeType.Health, " ");
+    public void PushMoveRange() => SelectUpgrade(UpgradeType.MoveRange, " ");
 
     private void SelectUpgrade(UpgradeType type, string displayName)
     {
@@ -85,8 +89,28 @@ public class EnchantManager : MonoBehaviour
             selectedUpgradeImage.enabled = sprite != null;
         }
 
+        RefreshUpgradeInfo();
         SellectedItem.SetActive(true);
         RefreshEnchantButton();
+    }
+
+    private void RefreshUpgradeInfo()
+    {
+        if (!selectedUpgrade.HasValue || upgrade == null)
+            return;
+
+        UpgradeType type = selectedUpgrade.Value;
+        int level = GameSession.GetUpgradeLevel(type);
+        int maxLevel = upgrade.GetMaxLevel(type);
+        bool hasNext = upgrade.TryGetUpgradeInfo(type, level, out int cost, out int chance);
+
+        if (currentLevelText != null)
+            currentLevelText.text = $"{level}강화";
+        if (nextLevelText != null)
+            nextLevelText.text = hasNext ? $"{level + 1}강화"
+                : maxLevel > 0 && level >= maxLevel ? "최대 강화" : "강화 정보 없음";
+        if (successRateText != null)
+            successRateText.text = hasNext ? $"성공 확률 {chance}% \n 소비 구슬 : {cost}" : "성공 확률 -";
     }
 
     private void RefreshEnchantButton()
@@ -123,6 +147,7 @@ public class EnchantManager : MonoBehaviour
         }
 
         UpgradeResult result = upgrade.TryUpgrade(type);
+        RefreshUpgradeInfo();
         RefreshEnchantButton();
 
         switch (result)
