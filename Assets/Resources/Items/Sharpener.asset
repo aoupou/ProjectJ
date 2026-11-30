@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Sharpener
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 
-  itemName: "\uD3ED\uBC1C\uD615 \uC5F0\uD544\uAE4E\uC774"
+  itemName: "\ud3ed\ubc1c\ud615\n\uc5f0\ud544\uae4e\uc774"
   icon: {fileID: 2802697495426880312, guid: 4a446c5cb61078046bc158266f37bf76, type: 3}
-  concept: 
-  effectText: "\uC6D0\uD558\uB294 \uCE78\uC5D0 \uC124\uCE58. \uC801\uC774 \uBC1F\uC73C\uBA74 10 \uD53C\uD574 (\uC601\uAD6C \uC720\uC9C0)"
+  concept: "\ucc45\uc0c1 \uc18d \uad6c\uc11d\uc5d0 \uc788\ub358 \ubbf8\ub2c8 \uc5f0\ud544\uae4e\uc774.\n\uc624\ub7ab\ub3d9\uc548 \uccad\uc18c\ud558\uc9c0 \uc54a\uc544,\n\uc870\uae08\ub9cc \uac74\ub4dc\ub824\ub3c4 \ud3ed\ubc1c\ub41c\ub2e4."
+  effectText: "\uc6d0\ud558\ub294 \uce78\uc5d0 \uc124\uce58.\n\uc801\uc774 \ubc1f\uc73c\uba74 10 \ud53c\ud574 (\uc601\uad6c \uc720\uc9c0)"
   price: 30
   unlockStage: 0
   effectType: 3

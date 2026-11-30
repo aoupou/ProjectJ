@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Candy
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 
-  itemName: "\uB538\uAE30 \uB9DB \uC0AC\uD0D5"
+  itemName: "\ub538\uae30 \ub9db\n\uc0ac\ud0d5"
   icon: {fileID: 8918814252446815133, guid: bc758043726507346994da921805321e, type: 3}
-  concept: 
+  concept: "\ube68\uac04\uc0c9 \uc0ac\ud0d5.\n\uba39\uc73c\uba74 \uae30\uc6b4\uc774 \ub09c\ub2e4."
   effectText: "\uC2A4\uD14C\uC774\uC9C0 \uB3D9\uC548 \uD558\uD2B8 1\uAC1C(5 HP) \uCD94\uAC00"
-  price: 0
+  price: 30
   unlockStage: 0
   effectType: 1
   value: 5

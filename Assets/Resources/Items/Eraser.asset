@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Eraser
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 
-  itemName: "\uCC28\uC6D0 \uC9C0\uC6B0\uAC1C"
+  itemName: "\ucc28\uc6d0\n\uc9c0\uc6b0\uac1c"
   icon: {fileID: -6544507773396417855, guid: 510b4f5d79a327e419d24fd34ded336d, type: 3}
-  concept: 
+  concept: "\ud544\ud1b5\uc5d0 \uc788\ub358 \uce90\ub9ad\ud130 \uc9c0\uc6b0\uac1c."
   effectText: "\uC801\uC744 \uC6D0\uD558\uB294 \uCE78\uC73C\uB85C \uC21C\uAC04\uC774\uB3D9"
   price: 40
   unlockStage: 0

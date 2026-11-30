@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 
   itemName: "\uC548\uACBD"
   icon: {fileID: -3735252016494047335, guid: ac6da0facc925ce4db1e00178dbd4258, type: 3}
-  concept: 
+  concept: "\uc8fc\uc778\uacf5\uc758 \ud615\uc774 \uc4f0\ub358 \uc548\uacbd."
   effectText: "5\uD134 \uB3D9\uC548 \uBA85\uC911\uB960 20% \uC99D\uAC00"
   price: 30
   unlockStage: 0

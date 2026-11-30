@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: PaperPlane
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 
-  itemName: "\uC21C\uAC04\uC774\uB3D9 \uC885\uC774 \uBE44\uD589\uAE30"
+  itemName: "\uc21c\uac04\uc774\ub3d9\n\uc885\uc774 \ube44\ud589\uae30"
   icon: {fileID: 7838691033362334406, guid: fa667b26cd6d93f46adda7c2f04b5d0d, type: 3}
-  concept: 
+  concept: "\ucc45\uc0c1 \uc18d\uc5d0 \uc788\ub358\n\uc885\uc774\ube44\ud589\uae30."
   effectText: "\uC6D0\uD558\uB294 \uCE78\uC73C\uB85C \uC21C\uAC04\uC774\uB3D9"
   price: 30
   unlockStage: 0

@@ -15,9 +15,9 @@ MonoBehaviour:
   id: 
   itemName: "\uBC18\uCC3D\uACE0"
   icon: {fileID: -1118789962771206707, guid: 96edaf1fb79fed749af9deb691d8be99, type: 3}
-  concept: 
+  concept: "\uac00\ubc29 \uc18d\uc5d0 \uc874\uc7ac\ud55c \ubd84\ud64d\uc0c9 \ubc18\ucc3d\uace0."
   effectText: "HP 7 \uD68C\uBCF5 (\uCD5C\uB300 HP\uB294 \uB118\uC9C0 \uC54A\uC74C)"
-  price: 0
+  price: 40
   unlockStage: 0
   effectType: 0
   value: 7
