@@ -15,8 +15,8 @@ MonoBehaviour:
   id: 
   itemName: "\uCC45\uBC1B\uCE68"
   icon: {fileID: -8577214796119953093, guid: c1ba8833a0635884a94edbe53b038d12, type: 3}
-  concept: 
-  effectText: "\uC0AC\uC6A9\uD55C \uD134\uACFC \uB2E4\uC74C \uD134 \uB3D9\uC548 \uBB34\uC801 + \uB109\uBC31 \uBA74\uC5ED"
+  concept: "\uc720\uba85 \uc544\uc774\ub3cc\uc774 \uadf8\ub824\uc838 \uc788\ub294 \ucc45\ubc1b\uce68."
+  effectText: "\uc0ac\uc6a9\ud55c \ud134\uacfc \ub2e4\uc74c \ud134 \ub3d9\uc548\n\ubb34\uc801 + \ub109\ubc31 \uba74\uc5ed"
   price: 30
   unlockStage: 0
   effectType: 4
