@@ -8,6 +8,8 @@ using TMPro;
 public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 
 {
+    [SerializeField] private Button enter;
+    [SerializeField] private Image image;
     [SerializeField] private RectTransform targetArea;
     [SerializeField] private GoToSTG Stg;
     [SerializeField] private IMGSTG stg;
@@ -23,6 +25,14 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     private Vector2 originalPosition;
     private Vector2 dragStartPosition;
     
+    private void Start()
+    {
+        enter.interactable = false;
+        Color color = image.color;
+        color.a = 0.5f;
+        image.color = color;
+    }
+
     public enum IMGSTG // 이미지가 몇 스테이지로 가는 이미지인지 인스펙터에서 설정
     {
         defalt = 0,
@@ -75,6 +85,10 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     }
     void OnPlacedTarget()
     {
+        Color color = image.color;
+        color.a = 1.0f;
+        image.color = color;
+        enter.interactable = true;
         // 다른 이미지 복구
         foreach (DragIMG other in otherImages)
         {
