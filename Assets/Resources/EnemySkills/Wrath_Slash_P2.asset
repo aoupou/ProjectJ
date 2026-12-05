@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
+  m_Name: Wrath_Slash_P2
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
+  displayName: "분노의 참격"
+  owner: {fileID: 11400000, guid: 4f71507102b349d89a13965ef6912825, type: 2}
+  skillRD:
+  - cell: {x: -1, y: 1}
+    damage: 5
+  - cell: {x: 1, y: 1}
+    damage: 5
+  - cell: {x: -1, y: 2}
+    damage: 5
+  - cell: {x: 1, y: 2}
+    damage: 5
+  - cell: {x: -1, y: 3}
+    damage: 5
+  - cell: {x: 1, y: 3}
+    damage: 5
+  ATP: 33
+  hitP: 80
+  effectType: 0
+  effectValue: 0
+  skillText: "분노의 참격: 보스 양옆 줄 앞으로 3칸씩 (11자)"

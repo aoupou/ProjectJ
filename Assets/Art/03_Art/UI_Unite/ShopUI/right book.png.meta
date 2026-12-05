@@ -1,0 +1,1105 @@
+fileFormatVersion: 2
+guid: 03b01a475fc6d714eab82fc27aa9c3c9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8301535947756071026
+    second: right book_0
+  - first:
+      213: -4424733479501811685
+    second: right book_1
+  - first:
+      213: 3740772445761913152
+    second: right book_2
+  - first:
+      213: -1693357266949416476
+    second: right book_3
+  - first:
+      213: -5545700692074109781
+    second: right book_4
+  - first:
+      213: 2820784650647460064
+    second: right book_5
+  - first:
+      213: 6831024033764738606
+    second: right book_6
+  - first:
+      213: 4263932696574226452
+    second: right book_7
+  - first:
+      213: -1690024906850915947
+    second: right book_8
+  - first:
+      213: 4156841878631995503
+    second: right book_9
+  - first:
+      213: -8438310516983047651
+    second: right book_10
+  - first:
+      213: -8748625981727419663
+    second: right book_11
+  - first:
+      213: -3769054666528984621
+    second: right book_12
+  - first:
+      213: 4838164583387371055
+    second: right book_13
+  - first:
+      213: -6423401006288513714
+    second: right book_14
+  - first:
+      213: 1456862324019033674
+    second: right book_15
+  - first:
+      213: 214603422847387125
+    second: right book_16
+  - first:
+      213: 6176650952700807069
+    second: right book_17
+  - first:
+      213: -7459952285238535365
+    second: right book_18
+  - first:
+      213: -2808464216466098428
+    second: right book_19
+  - first:
+      213: -248152625205255693
+    second: right book_20
+  - first:
+      213: 1759654611342124965
+    second: right book_21
+  - first:
+      213: 467914987939673241
+    second: right book_22
+  - first:
+      213: 341245088903540951
+    second: right book_23
+  - first:
+      213: -3397378119618603338
+    second: right book_24
+  - first:
+      213: 3113694049542033208
+    second: right book_25
+  - first:
+      213: -5194691850240805163
+    second: right book_26
+  - first:
+      213: -811115472078291657
+    second: right book_27
+  - first:
+      213: -7029049511302485492
+    second: right book_28
+  - first:
+      213: 3920015287176013182
+    second: right book_29
+  - first:
+      213: 5434030323609474380
+    second: right book_30
+  - first:
+      213: 3337650325195592541
+    second: right book_31
+  - first:
+      213: -2674636703258018212
+    second: right book_32
+  - first:
+      213: 7875798200019493901
+    second: right book_33
+  - first:
+      213: 8487807356779072027
+    second: right book_34
+  - first:
+      213: 5828830053702093778
+    second: right book_35
+  - first:
+      213: 7973406353790482114
+    second: right book_36
+  - first:
+      213: 853103978876801941
+    second: right book_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: right book_0
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 920
+        width: 38
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 278e22806faf43370800000000000000
+      internalID: 8301535947756071026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_1
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 0
+        width: 1005
+        height: 1074
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b103488f7503892c0800000000000000
+      internalID: -4424733479501811685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_2
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 932
+        width: 21
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 041453f48b4e9e330800000000000000
+      internalID: 3740772445761913152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 864
+        width: 38
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e957a9998cff78e0800000000000000
+      internalID: -1693357266949416476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_4
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 845
+        width: 8
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba4e84a5a96b903b0800000000000000
+      internalID: -5545700692074109781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_5
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 865
+        width: 32
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e857b1d1b0752720800000000000000
+      internalID: 2820784650647460064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_6
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 852
+        width: 12
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2604b89a2cacce50800000000000000
+      internalID: 6831024033764738606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_7
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 838
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 410fa7d32388c2b30800000000000000
+      internalID: 4263932696574226452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_8
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 827
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 599a6952d43db88e0800000000000000
+      internalID: -1690024906850915947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_9
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 826
+        width: 13
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f68d35b2aa110b930800000000000000
+      internalID: 4156841878631995503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_10
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 837
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1a58cafa4915ea80800000000000000
+      internalID: -8438310516983047651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_11
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 817
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f252669503a69680800000000000000
+      internalID: -8748625981727419663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_12
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 812
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d1f28600c0a1bbc0800000000000000
+      internalID: -3769054666528984621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_13
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 823
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f261ead0e0d942340800000000000000
+      internalID: 4838164583387371055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_14
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 807
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e45594241de7bd6a0800000000000000
+      internalID: -6423401006288513714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_15
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 790
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a46fdcd9090d73410800000000000000
+      internalID: 1456862324019033674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_16
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 805
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f5c6621dac6af200800000000000000
+      internalID: 214603422847387125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_17
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 802
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d974f41f05fd7b550800000000000000
+      internalID: 6176650952700807069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_18
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 789
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3b5efccbece87890800000000000000
+      internalID: -7459952285238535365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_19
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 761
+        width: 9
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 407742dcca45609d0800000000000000
+      internalID: -2808464216466098428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_20
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 771
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f16f8c80826e8cf0800000000000000
+      internalID: -248152625205255693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_21
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 779
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a7ec64cb8c8b6810800000000000000
+      internalID: 1759654611342124965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_22
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 743
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 994b931d33e5e7600800000000000000
+      internalID: 467914987939673241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_23
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 753
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d03171b9985cb400800000000000000
+      internalID: 341245088903540951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_24
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 760
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b6d27ca9961ad0d0800000000000000
+      internalID: -3397378119618603338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_25
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 728
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83f4332bd30163b20800000000000000
+      internalID: 3113694049542033208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_26
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 710
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d6b7cce84fb8e7b0800000000000000
+      internalID: -5194691850240805163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_27
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 682
+        width: 9
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73d33fe86c65eb4f0800000000000000
+      internalID: -811115472078291657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_28
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 666
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0aae2206bcc37e90800000000000000
+      internalID: -7029049511302485492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_29
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 656
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e752a327221b66630800000000000000
+      internalID: 3920015287176013182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_30
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 639
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c459171e9cd896b40800000000000000
+      internalID: 5434030323609474380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_31
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 611
+        width: 10
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5310c18947b15e20800000000000000
+      internalID: 3337650325195592541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_32
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 583
+        width: 11
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5e7517d618c1ead0800000000000000
+      internalID: -2674636703258018212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_33
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 554
+        width: 10
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d04a2d23cb47c4d60800000000000000
+      internalID: 7875798200019493901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_34
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 532
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1a83c612dfbac570800000000000000
+      internalID: 8487807356779072027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_35
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 523
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dbc8072d0a24e050800000000000000
+      internalID: 5828830053702093778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_36
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 510
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c6368775da37ae60800000000000000
+      internalID: 7973406353790482114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: right book_37
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 502
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5939c618c85d6db00800000000000000
+      internalID: 853103978876801941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      right book_0: 8301535947756071026
+      right book_1: -4424733479501811685
+      right book_10: -8438310516983047651
+      right book_11: -8748625981727419663
+      right book_12: -3769054666528984621
+      right book_13: 4838164583387371055
+      right book_14: -6423401006288513714
+      right book_15: 1456862324019033674
+      right book_16: 214603422847387125
+      right book_17: 6176650952700807069
+      right book_18: -7459952285238535365
+      right book_19: -2808464216466098428
+      right book_2: 3740772445761913152
+      right book_20: -248152625205255693
+      right book_21: 1759654611342124965
+      right book_22: 467914987939673241
+      right book_23: 341245088903540951
+      right book_24: -3397378119618603338
+      right book_25: 3113694049542033208
+      right book_26: -5194691850240805163
+      right book_27: -811115472078291657
+      right book_28: -7029049511302485492
+      right book_29: 3920015287176013182
+      right book_3: -1693357266949416476
+      right book_30: 5434030323609474380
+      right book_31: 3337650325195592541
+      right book_32: -2674636703258018212
+      right book_33: 7875798200019493901
+      right book_34: 8487807356779072027
+      right book_35: 5828830053702093778
+      right book_36: 7973406353790482114
+      right book_37: 853103978876801941
+      right book_4: -5545700692074109781
+      right book_5: 2820784650647460064
+      right book_6: 6831024033764738606
+      right book_7: 4263932696574226452
+      right book_8: -1690024906850915947
+      right book_9: 4156841878631995503
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

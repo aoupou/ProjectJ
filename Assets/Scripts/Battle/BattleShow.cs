@@ -21,6 +21,11 @@ public class BattleShow : MonoBehaviour
     private void Start()
     {
         baseScale = WeaponEffect.transform.localScale;
+
+        // 공격 이펙트는 플레이어(7)·적(6)보다 위에 그림
+        SpriteRenderer effectRenderer = WeaponEffect.GetComponent<SpriteRenderer>();
+        if (effectRenderer != null)
+            effectRenderer.sortingOrder = 10;
     }
 
     public void effectOn(WeaponData weapon, List<Vector2Int> attackTiles, Vector2Int direction, Vector2Int mouseTile)

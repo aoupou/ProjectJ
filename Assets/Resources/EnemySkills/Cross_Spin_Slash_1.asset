@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
+  m_Name: Cross_Spin_Slash_1
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
+  displayName: "십자 회전 참격 1"
+  owner: {fileID: 11400000, guid: b0345a81e721497484e2dd013d35ee7c, type: 2}
+  skillRD:
+  - cell: {x: 0, y: 1}
+    damage: 4
+  - cell: {x: 0, y: 2}
+    damage: 4
+  - cell: {x: 0, y: 3}
+    damage: 4
+  - cell: {x: 0, y: -1}
+    damage: 4
+  - cell: {x: 0, y: -2}
+    damage: 4
+  - cell: {x: 0, y: -3}
+    damage: 4
+  - cell: {x: 1, y: 0}
+    damage: 4
+  - cell: {x: 2, y: 0}
+    damage: 4
+  - cell: {x: 3, y: 0}
+    damage: 4
+  - cell: {x: -1, y: 0}
+    damage: 4
+  - cell: {x: -2, y: 0}
+    damage: 4
+  - cell: {x: -3, y: 0}
+    damage: 4
+  ATP: 50
+  hitP: 80
+  effectType: 0
+  effectValue: 0
+  skillText: "중앙 고정, 상하좌우 3칸 십자(十) 참격. 매 턴 X자와 번갈아"

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5f9a7fb8489cff47a04fd467fb24e1f, type: 3}
+  m_Name: Stage3_Enemy_Attack_Brush_Anim
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
+  sprites:
+  - {fileID: 6590602939887729604, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  - {fileID: 2560362844058406564, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  - {fileID: 3809439061442167976, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  - {fileID: 4127839784225537957, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  - {fileID: -1317447133008921563, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  - {fileID: -4216803591605634960, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  - {fileID: 2482048760086955483, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  - {fileID: 6870962068693408595, guid: f0e2fe164dbb44a9a6593147e584c353, type: 3}
+  framesPerSecond: 12
+  loop: 0

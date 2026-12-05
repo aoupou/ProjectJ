@@ -1,0 +1,412 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7049e73e6b218b8489a72255e63547a2, type: 3}
+  m_Name: Stage2_Map
+  m_EditorClassIdentifier: Assembly-CSharp::MapData
+  width: 7
+  height: 7
+  tiles:
+  - x: 0
+    y: 0
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 1
+    y: 0
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 2
+    y: 0
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 3
+    y: 0
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 4
+    y: 0
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 5
+    y: 0
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 6
+    y: 0
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 0
+    y: 1
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 1
+    y: 1
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 2
+    y: 1
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 3
+    y: 1
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 4
+    y: 1
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 5
+    y: 1
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 6
+    y: 1
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 0
+    y: 2
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 1
+    y: 2
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 2
+    y: 2
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 3
+    y: 2
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 4
+    y: 2
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 5
+    y: 2
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 6
+    y: 2
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 0
+    y: 3
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 1
+    y: 3
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 2
+    y: 3
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 3
+    y: 3
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 4
+    y: 3
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 5
+    y: 3
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 6
+    y: 3
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 0
+    y: 4
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 1
+    y: 4
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 2
+    y: 4
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 3
+    y: 4
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 4
+    y: 4
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 5
+    y: 4
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 6
+    y: 4
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 0
+    y: 5
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 1
+    y: 5
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 2
+    y: 5
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 3
+    y: 5
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 4
+    y: 5
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 5
+    y: 5
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 6
+    y: 5
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 0
+    y: 6
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 1
+    y: 6
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 2
+    y: 6
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 3
+    y: 6
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 4
+    y: 6
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 5
+    y: 6
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  - x: 6
+    y: 6
+    OnPlayer: 0
+    OnEnemy: 0
+    OnApple: 0
+    CanEnemyGo: 1
+    CanPlayerGo: 1
+    Visitable: 1
+  objectPlacements: []
+  enemyData: {fileID: 11400000, guid: 9fb1e6f1b16c4868a7f1dddac734aba9, type: 2}
+  enemyAnimations: {fileID: 11400000, guid: 06cf88ca04a843dc866cd9a477e1f519, type: 2}

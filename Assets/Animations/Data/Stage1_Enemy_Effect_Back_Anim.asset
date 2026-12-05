@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5f9a7fb8489cff47a04fd467fb24e1f, type: 3}
+  m_Name: Stage1_Enemy_Effect_Back_Anim
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
+  sprites:
+  - {fileID: -1383345044207337917, guid: 35d281ddd348460f9045149b2ae534f5, type: 3}
+  - {fileID: -5571763877708665986, guid: 35d281ddd348460f9045149b2ae534f5, type: 3}
+  - {fileID: 3268297386335837684, guid: 35d281ddd348460f9045149b2ae534f5, type: 3}
+  - {fileID: 8962487814398361871, guid: 35d281ddd348460f9045149b2ae534f5, type: 3}
+  - {fileID: -2470919548925484368, guid: 35d281ddd348460f9045149b2ae534f5, type: 3}
+  framesPerSecond: 12
+  loop: 0

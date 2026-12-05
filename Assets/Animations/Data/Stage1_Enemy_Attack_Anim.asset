@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5f9a7fb8489cff47a04fd467fb24e1f, type: 3}
+  m_Name: Stage1_Enemy_Attack_Anim
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
+  sprites:
+  - {fileID: -393062633667139125, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  - {fileID: -7605777737788801492, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  - {fileID: -4177063045711793486, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  - {fileID: -7779953574310603746, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  - {fileID: 3829201050337068218, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  - {fileID: -3752138958223486864, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  - {fileID: -6369037314635218564, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  - {fileID: -3864799456129029536, guid: 5e0fc486e5b54cfe89e51ce8ae895c3c, type: 3}
+  framesPerSecond: 12
+  loop: 0
