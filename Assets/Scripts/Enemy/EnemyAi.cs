@@ -80,9 +80,17 @@ public class EnemyAi : MonoBehaviour
         else // (ableEnemySkills.Count == 0) //b-2 
         {
             enemyCanMove = TryMoveEnemy(DistanceMove());
+
+            if (!enemyCanMove && enemySkills.Count > 0) // 이동 못 하면 플레이어 쪽으로 공격 (안 닿아서 모션·빨간 칸만)
+            {
+                EnemySkillData missSkill = AtpTest(enemySkills);
+                battle.PlayEnemyAttack(missSkill, PlayerDirection());
+            }
         }
         if (attackskill == null || !skillHits.TryGetValue(attackskill, out var hit))
             return;
+
+        battle.PlayEnemyAttack(attackskill, hit.direction); // 공격 애니메이션 + 공격 칸 빨갛게
 
         int targetX = map.PlayerTileX - enemyX;
         int targetY = map.PlayerTileY - enemyY;
@@ -126,6 +134,25 @@ public class EnemyAi : MonoBehaviour
                 return new Vector2Int (-y, x); 
         }
         return new Vector2Int(0, 0);
+    }
+
+    int PlayerDirection() // 플레이어가 있는 쪽 (0 위, 1 아래, 2 오른쪽, 3 왼쪽)
+    {
+        int distanceX = playerX - enemyX;
+        int distanceY = playerY - enemyY;
+
+        if (Mathf.Abs(distanceX) <= Mathf.Abs(distanceY))
+        {
+            if (distanceY > 0)
+                return 0;
+
+            return 1;
+        }
+
+        if (distanceX > 0)
+            return 2;
+
+        return 3;
     }
 
     void FindAbleSkill()

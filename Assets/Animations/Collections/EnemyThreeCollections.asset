@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48c9b6249cf9e274f81939206b20812e, type: 3}
+  m_Name: EnemyThreeCollections
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationCollection
+  defaultState: Idle
+  entries:
+  - state: Idle
+    animation: {fileID: 11400000, guid: f5c0add705eb44c286f2ddf5ca3e2caf, type: 2}
+  - state: Move
+    animation: {fileID: 11400000, guid: 5262ff65ee68452aa9448197218eb92b, type: 2}
+  - state: Hit
+    animation: {fileID: 11400000, guid: 4379acb5f46f4919b8435ed44ec18092, type: 2}
+  - state: Attack
+    animation: {fileID: 11400000, guid: b09e8a0a072c4c88968d010c738b74d4, type: 2}
+  - state: Glue_Prison
+    animation: {fileID: 11400000, guid: 3dded2fb979b4b0dabf163f40f749016, type: 2}
+  - state: MoveOn
+    animation: {fileID: 11400000, guid: c81f16b2baaf409caf9c707ad95c406d, type: 2}
+  combos: []

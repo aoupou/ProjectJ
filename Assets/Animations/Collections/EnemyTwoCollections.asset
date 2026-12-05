@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48c9b6249cf9e274f81939206b20812e, type: 3}
+  m_Name: EnemyTwoCollections
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationCollection
+  defaultState: Idle
+  entries:
+  - state: Idle
+    animation: {fileID: 11400000, guid: f6d9d12666764e8894e7c0c971c390ec, type: 2}
+  - state: Move
+    animation: {fileID: 11400000, guid: f471307e5d1f4a4a974ebec15b691903, type: 2}
+  - state: Hit
+    animation: {fileID: 11400000, guid: a0505143e91245fd9631b0198c782d2f, type: 2}
+  - state: Attack
+    animation: {fileID: 11400000, guid: 63972439404a403ea00b2c89a1fa7e98, type: 2}
+  - state: MoveOn
+    animation: {fileID: 11400000, guid: b0638607a2004c0a8b1a79cb749ae4ba, type: 2}
+  combos: []

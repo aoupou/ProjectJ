@@ -24,4 +24,12 @@ MonoBehaviour:
     animation: {fileID: 0}
   - state: AttackLeft
     animation: {fileID: 0}
+  - state: Move
+    animation: {fileID: 11400000, guid: 9356ed4f2f734d698cfbeded6cb6f4ef, type: 2}
+  - state: Hit
+    animation: {fileID: 11400000, guid: 10b95bb2add34342a1c4c1509952ec06, type: 2}
+  - state: Attack
+    animation: {fileID: 11400000, guid: 3d1b498bd93c4accbf8970ade1401c28, type: 2}
+  - state: MoveOn
+    animation: {fileID: 11400000, guid: d65f54b6f0424574aaa49f55b24facd5, type: 2}
   combos: []

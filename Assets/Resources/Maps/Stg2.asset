@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7049e73e6b218b8489a72255e63547a2, type: 3}
   m_Name: Stg2
   m_EditorClassIdentifier: Assembly-CSharp::MapData
+  enemyData: {fileID: 11400000, guid: 9fb1e6f1b16c4868a7f1dddac734aba9, type: 2}
   width: 8
   height: 8
   tiles:

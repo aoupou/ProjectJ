@@ -63,6 +63,9 @@ public class SpriteAnimator : MonoBehaviour
         Apply();
     }
 
+    /// <summary>컬렉션에 이 상태 이름의 애니메이션이 있는지</summary>
+    public bool HasState(string state) => collection != null && collection.Get(state) != null;
+
     /// <summary>컬렉션의 콤보 단계 목록 (없으면 null)</summary>
     public System.Collections.Generic.List<SpriteAnimationCollection.ComboStep> GetCombo(string name)
         => collection != null ? collection.GetCombo(name) : null;

@@ -92,6 +92,7 @@ public class Battle : MonoBehaviour
 
     private void Start() //HP 화면 표시, 행동 선택 시작
     {
+        SetCharacterOrder(); // 그리는 순서: 타일 < 아이템·사과 < 적 < 플레이어 < 공격 이펙트
         ShowPlayerHP();
         ShowEnemyHP();
         EnterActionSelection();
@@ -182,12 +183,21 @@ public class Battle : MonoBehaviour
         playerSkills.RecordAttack(selectWeapon, GetWeapon(
             GameSession.GetUpgradeLevel(UpgradeType.Magic), WeaponType.Magic));
 
-        battleShow.effectOn(selectWeapon, attackTiles, direction, battlePreview.MouseTile); // 공격 이펙트 실행
-
-        if (playerSkills.ShouldAdvance(selectWeapon)) // 창공격 전진
-            TrySpearAdvance(direction);
+        // 공격 이펙트 + 창 전진 (적이 이동했으면 이동 끝나고)
+        StartCoroutine(PlayerAttackShow(selectWeapon, new List<Vector2Int>(attackTiles), direction, battlePreview.MouseTile));
 
         battlePreview.CleanPreviewColor(); // 미리보기 색 없얘기
+    }
+
+    private IEnumerator PlayerAttackShow(WeaponData weapon, List<Vector2Int> attackTiles, Vector2Int direction, Vector2Int mouseTile)
+    {
+        while (enemyMoving) // 이동이 먼저
+            yield return null;
+
+        battleShow.effectOn(weapon, attackTiles, direction, mouseTile); // 공격 이펙트 실행
+
+        if (playerSkills.ShouldAdvance(weapon)) // 창공격 전진
+            TrySpearAdvance(direction);
     }
 
     private void TrySpearAdvance(Vector2Int direction) // 창 공격 할 때 전진시도 (창 레벨 2 이상 일때부터 실행)
@@ -208,7 +218,22 @@ public class Battle : MonoBehaviour
 
         CollectAppleAt(x, y);
         // 공격 애니메이션이 이번 턴의 종료를 처리한다.
-        playerTransform.position = player.GetPositionOnTile(position);
+        StartCoroutine(SpearAdvanceAni(player.GetPositionOnTile(position))); // 이동 애니메이션 하면서 앞으로
+    }
+
+    private IEnumerator SpearAdvanceAni(Vector3 moveTile) // 창 전진용 이동 애니메이션 (턴 종료는 공격 이펙트 쪽에서 함)
+    {
+        playerMoving = true;
+        spriteAnimator.SetState("WalkingOff", true);
+        yield return new WaitForSeconds(spriteAnimator.Duration);
+
+        playerTransform.position = moveTile;
+
+        spriteAnimator.SetState("WalkingOn", true);
+        yield return new WaitForSeconds(spriteAnimator.Duration);
+
+        spriteAnimator.SetState("Idle", true);
+        playerMoving = false;
     }
 
     private void CollectAppleAt(int x, int y) // 나중에 오브젝트 관련 코드로 수정할 예정
@@ -286,18 +311,252 @@ public class Battle : MonoBehaviour
         }
         if (!map.SetEnemyTile(x, y))
             return;
-        enemy.transform.position = enemy.GetPositionOnTile(worldPosition);
+        StartCoroutine(EnemyMoveAni(enemy.GetPositionOnTile(worldPosition))); // 걸어가는 애니메이션
         itemManager?.TriggerTrap(x, y);
 
         battlePreview.CleanPreviewColor();
 
     }
+    // ===== 적 애니메이션 =====
+    // 적 컬렉션 상태 이름: Idle, Move(사라짐), MoveOn(나타남), Hit, Attack
+    // 스킬 key와 같은 이름의 상태가 있으면 그 공격 애니메이션을 씀 (예: Glue_Prison)
+
+    private bool enemyAttacking;  // 적 공격 애니메이션 재생 중 (맞는 애니메이션으로 안 끊음)
+    private bool enemyAttackBusy; // 적 공격 정해짐 ~ 공격 애니메이션 끝 (턴 종료 기다림)
+    private bool enemyMoving;     // 적 이동 애니메이션 중
+    private bool playerMoving;    // 플레이어 이동 애니메이션 중
+    private int pendingPlayerDamage; // 적 공격 애니메이션 나올 때 보여줄 플레이어 데미지
+
+    private SpriteAnimator EnemyAnimator()
+    {
+        if (enemyTranform == null)
+            return null;
+
+        return enemyTranform.GetComponent<SpriteAnimator>();
+    }
+
+    private IEnumerator EnemyMoveAni(Vector3 target) // 플레이어처럼 사라졌다가 다음 칸에서 나타남
+    {
+        enemyMoving = true;
+        SpriteAnimator anim = EnemyAnimator();
+
+        if (anim != null && anim.HasState("Move")) // 사라지는 애니메이션
+        {
+            anim.SetState("Move", true);
+            yield return new WaitForSeconds(anim.Duration);
+        }
+
+        enemyTranform.position = target;
+
+        if (anim != null && anim.HasState("MoveOn")) // 나타나는 애니메이션
+        {
+            anim.SetState("MoveOn", true);
+            yield return new WaitForSeconds(anim.Duration);
+        }
+
+        if (anim != null && !enemyAttacking)
+            anim.SetState("Idle", true);
+
+        enemyMoving = false;
+    }
+
+    public void PlayEnemyAttack(EnemySkillData skill, int direction) // EnemyAi가 공격할 때 부름 (direction: 0 위, 1 아래, 2 오른쪽, 3 왼쪽)
+    {
+        // 공격 칸 = 적 위치 + 스킬 범위를 공격 방향으로 돌린 칸
+        List<Vector2Int> tiles = new List<Vector2Int>();
+
+        foreach (AttackCell attackCell in skill.skillRD)
+        {
+            Vector2Int cell = RotateCell(attackCell.cell, direction);
+            tiles.Add(new Vector2Int(map.EnemyTileX + cell.x, map.EnemyTileY + cell.y));
+        }
+
+        enemyAttackBusy = true;
+        StartCoroutine(EnemyAttackAni(skill.name, tiles));
+    }
+
+    private Vector2Int RotateCell(Vector2Int cell, int direction) // EnemyAi.Rotate와 같은 계산
+    {
+        if (direction == 1) // 아래
+            return new Vector2Int(-cell.x, -cell.y);
+
+        if (direction == 2) // 오른쪽
+            return new Vector2Int(cell.y, -cell.x);
+
+        if (direction == 3) // 왼쪽
+            return new Vector2Int(-cell.y, cell.x);
+
+        return cell; // 위
+    }
+
+    private IEnumerator EnemyAttackAni(string skillKey, List<Vector2Int> tiles)
+    {
+        yield return null; // 같은 프레임에 플레이어 이동이 시작되고 미리보기 색도 지워져서 한 프레임 기다림
+
+        while (playerMoving || enemyMoving) // 이동이 먼저
+            yield return null;
+
+        SpriteAnimator anim = EnemyAnimator();
+
+        // 스킬 key와 같은 이름의 상태가 있으면 그걸, 없으면 Attack
+        string state = "Attack";
+
+        if (anim != null && anim.HasState(skillKey))
+            state = skillKey;
+
+        bool hasAnim = anim != null && anim.HasState(state);
+        float duration = 0.6f; // 공격 애니메이션 없을 때 빨간 칸 보여주는 시간
+
+        if (hasAnim)
+        {
+            enemyAttacking = true;
+            anim.SetState(state, true);
+            duration = anim.Duration;
+        }
+
+        battlePreview.PaintEnemyAttack(tiles);
+
+        // 맞았으면 공격 애니메이션 나오는 동안 플레이어 피격 + 데미지 숫자
+        bool playerHit = false;
+
+        if (pendingPlayerDamage > 0)
+        {
+            ShowPlayerHP();
+            ShowDamageText(spriteAnimator.transform, pendingPlayerDamage);
+            pendingPlayerDamage = 0;
+
+            if (spriteAnimator.HasState("Hit"))
+            {
+                playerHit = true;
+                spriteAnimator.SetState("Hit", true);
+                duration = Mathf.Max(duration, spriteAnimator.Duration);
+            }
+        }
+
+        yield return new WaitForSeconds(duration);
+
+        battlePreview.ClearEnemyAttack(tiles);
+
+        if (hasAnim)
+        {
+            enemyAttacking = false;
+            anim.SetState("Idle", true);
+        }
+
+        if (playerHit && spriteAnimator.State == "Hit")
+            spriteAnimator.SetState("Idle", true);
+
+        enemyAttackBusy = false;
+    }
+
+    private IEnumerator EnemyDamageShow(int damage) // 적 HP·피격·데미지 숫자 (적이 이동 중이면 이동 끝나고)
+    {
+        yield return null;
+
+        while (enemyMoving)
+            yield return null;
+
+        ShowEnemyHP();
+
+        if (damage <= 0)
+            yield break;
+
+        ShowDamageText(enemyTranform, damage);
+
+        SpriteAnimator anim = EnemyAnimator();
+
+        if (anim == null || enemyAttacking || !anim.HasState("Hit"))
+            yield break;
+
+        anim.SetState("Hit", true);
+        yield return new WaitForSeconds(anim.Duration);
+
+        if (anim.State == "Hit")
+            anim.SetState("Idle", true);
+    }
+
+    // ===== 그리는 순서 =====
+    // 타일 0~1, 아이템 2, 사과 5 → 적 6 → 플레이어 7 → 공격 이펙트 10 (BattleShow) → 데미지 숫자 (ui 레이어)
+
+    private void SetCharacterOrder()
+    {
+        SpriteRenderer enemyRenderer = enemyTranform != null ? enemyTranform.GetComponent<SpriteRenderer>() : null;
+
+        if (enemyRenderer != null) // 씬에서 ui 레이어라 플레이어·이펙트보다 위에 그려졌음
+        {
+            enemyRenderer.sortingLayerName = "Default";
+            enemyRenderer.sortingOrder = 6;
+        }
+
+        SpriteRenderer playerRenderer = spriteAnimator != null ? spriteAnimator.GetComponent<SpriteRenderer>() : null;
+
+        if (playerRenderer != null)
+        {
+            playerRenderer.sortingLayerName = "Default";
+            playerRenderer.sortingOrder = 7;
+        }
+    }
+
+    // ===== 데미지 숫자 =====
+
+    [Header("데미지 숫자")]
+    [SerializeField] private float damageTextSize = 4f;     // 글자 크기
+    [SerializeField] private float damageTextHeight = 0f;   // 머리 위로 더 띄우는 거리 (그림 여백 때문에 높으면 음수로)
+    [SerializeField] private Color damageTextColor = Color.red;
+    [SerializeField, Range(0f, 1f)] private float damageTextOutline = 0.25f; // 흰 테두리 두께
+
+    private void ShowDamageText(Transform target, int damage) // 머리 위에 -5 같은 숫자 띄움
+    {
+        SpriteRenderer body = target.GetComponent<SpriteRenderer>();
+        Vector3 position = target.position;
+
+        if (body != null) // 그림 맨 위 = 머리
+            position = new Vector3(body.bounds.center.x, body.bounds.max.y, target.position.z);
+
+        position.y += damageTextHeight;
+
+        GameObject textObject = new GameObject("DamageText");
+        textObject.transform.position = position;
+
+        TextMeshPro text = textObject.AddComponent<TextMeshPro>();
+        text.text = "-" + damage;
+        text.fontSize = damageTextSize;
+        text.color = damageTextColor;
+        text.alignment = TextAlignmentOptions.Center;
+        text.fontStyle = FontStyles.Bold;       // 굵게
+        text.outlineWidth = damageTextOutline;  // 흰 테두리
+        text.outlineColor = Color.white;
+
+        MeshRenderer textRenderer = textObject.GetComponent<MeshRenderer>(); // 캐릭터·이펙트보다 앞에 그림
+        textRenderer.sortingLayerName = "ui";
+        textRenderer.sortingOrder = 30;
+
+        StartCoroutine(DamageTextAni(text));
+    }
+
+    private IEnumerator DamageTextAni(TextMeshPro text) // 1초 동안 위로 올라가면서 사라짐
+    {
+        Vector3 start = text.transform.position;
+        float time = 0f;
+
+        while (time < 1f)
+        {
+            time += Time.deltaTime;
+            text.transform.position = start + Vector3.up * (time * 0.3f);
+            text.alpha = 1f - time;
+            yield return null;
+        }
+
+        Destroy(text.gameObject);
+    }
+
     public void MoveAni(Vector3 moveTile) // 코루틴 실행
     {
         StartCoroutine(CoroutineMove(moveTile));
     }
     private IEnumerator CoroutineMove(Vector3 moveTile) //애니메이션 종료 후 캐릭터 옮기는 코드
     {
+        playerMoving = true;
         spriteAnimator.SetState("WalkingOff", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
@@ -307,10 +566,20 @@ public class Battle : MonoBehaviour
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
         spriteAnimator.SetState("Idle", true);
+        playerMoving = false;
         FinishAnim();
     }
     public void FinishAnim() // 애니메이션 종료 
     {
+        if (CurrentStep == Battle_Step.TurnEnd)
+            StartCoroutine(EndTurnAfterAnim());
+    }
+
+    private IEnumerator EndTurnAfterAnim() // 적 이동·공격, 플레이어 이동 애니메이션 다 끝나고 턴 종료
+    {
+        while (enemyAttackBusy || enemyMoving || playerMoving)
+            yield return null;
+
         if (CurrentStep == Battle_Step.TurnEnd)
             EndTurn();
     }
@@ -481,7 +750,7 @@ public class Battle : MonoBehaviour
     private void DamageEnemy(int damage) // 적 데미지
     {
         EnemyStats.TakeDamage(Mathf.Max(0, damage));
-        ShowEnemyHP();
+        StartCoroutine(EnemyDamageShow(damage)); // HP 표시·피격·데미지 숫자
     }
     public void AttackEnemy(int damage) // 적 공격
     {
@@ -489,6 +758,6 @@ public class Battle : MonoBehaviour
             return;
 
         PlayerStats.TakeDamage(Mathf.Max(0, damage));
-        ShowPlayerHP();
+        pendingPlayerDamage += Mathf.Max(0, damage); // HP 표시·피격·숫자는 적 공격 애니메이션 나올 때 (EnemyAttackAni)
     }
 }

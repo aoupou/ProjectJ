@@ -34,6 +34,12 @@ public static class CharacterStatHook
         {
             foreach (character_HP hp in root.GetComponentsInChildren<character_HP>(true))
             {
+                if (hp.GetComponent<Player_SAndP>() == null && battle.EnemyStats != null)
+                {
+                    hp.SetHP(battle.EnemyStats.CurrentHp); // 적은 스테이지별 적 (Battle.Awake에서 맵 데이터로 정해짐)
+                    continue;
+                }
+
                 CharacterData data = hp.GetComponent<Player_SAndP>() != null ? player : enemy;
 
                 if (data != null)

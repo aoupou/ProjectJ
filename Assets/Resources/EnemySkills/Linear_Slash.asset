@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
+  m_Name: Linear_Slash
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
+  displayName: "직선 참격"
+  owner: {fileID: 11400000, guid: 9fb1e6f1b16c4868a7f1dddac734aba9, type: 2}
+  skillRD:
+  - cell: {x: 0, y: 1}
+    damage: 3
+  - cell: {x: 0, y: 2}
+    damage: 3
+  - cell: {x: 0, y: 3}
+    damage: 3
+  ATP: 100
+  hitP: 70
+  effectType: 0
+  effectValue: 0
+  skillText: "바라보는 방향 직선 3칸 참격. 적중 시 맵 끝 벽까지 넉백"

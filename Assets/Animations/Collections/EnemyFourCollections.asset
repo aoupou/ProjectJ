@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48c9b6249cf9e274f81939206b20812e, type: 3}
+  m_Name: EnemyFourCollections
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationCollection
+  defaultState: Idle
+  entries:
+  - state: Idle
+    animation: {fileID: 11400000, guid: 365ffc8acced4da0a492b76d813dd63f, type: 2}
+  - state: Move
+    animation: {fileID: 11400000, guid: 342c7719481445b6ad11d4fef814dbab, type: 2}
+  - state: Hit
+    animation: {fileID: 11400000, guid: 2277df58406546088668bb88960aff62, type: 2}
+  - state: Attack
+    animation: {fileID: 11400000, guid: 542c3835fc5842b0b97a676408889c4a, type: 2}
+  - state: Ruler_Memory_1_P1
+    animation: {fileID: 11400000, guid: 05da94d8099f42aeb515a89902bad520, type: 2}
+  - state: Ruler_Memory_2_P1
+    animation: {fileID: 11400000, guid: 05da94d8099f42aeb515a89902bad520, type: 2}
+  - state: Ruler_Memory_1_P2
+    animation: {fileID: 11400000, guid: 05da94d8099f42aeb515a89902bad520, type: 2}
+  - state: Ruler_Memory_2_P2
+    animation: {fileID: 11400000, guid: 05da94d8099f42aeb515a89902bad520, type: 2}
+  - state: Glue_Memory_P1
+    animation: {fileID: 11400000, guid: 084dcade1f244a119ad778eb99292b98, type: 2}
+  - state: Glue_Memory_P2
+    animation: {fileID: 11400000, guid: 084dcade1f244a119ad778eb99292b98, type: 2}
+  - state: MoveOn
+    animation: {fileID: 11400000, guid: 2f030a5b937247a38f071f913d499a63, type: 2}
+  combos: []
