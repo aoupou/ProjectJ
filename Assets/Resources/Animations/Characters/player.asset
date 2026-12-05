@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   displayName: "\uD50C\uB808\uC774\uC5B4"
   hp: 10
-  maxHp: 6
+  maxHp: 10
   moveRange: 1
   icon: {fileID: 0}
   missP: 0

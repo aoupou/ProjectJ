@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   displayName: "\uC801"
   hp: 10
-  maxHp: 0
-  moveRange: 0
+  maxHp: 10
+  moveRange: 1
   icon: {fileID: 0}
+  enemyAnimations: {fileID: 11400000, guid: f269a3b6a49b0ee45954810e0842e7b6, type: 2}
   missP: 0
   armor: 0
-  aggression: 0
-  distance: 0
+  aggression: 80
+  distance: 1

@@ -19,6 +19,7 @@ public class MapDataEditor : Editor
         EditorGUILayout.Space();
 
         serializedObject.Update();
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("enemyData"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("objectPlacements"), true);
         serializedObject.ApplyModifiedProperties();
 

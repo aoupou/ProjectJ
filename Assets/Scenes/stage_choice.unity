@@ -7896,9 +7896,9 @@ MonoBehaviour:
   stageInfoText: {fileID: 667166089}
   stageMaps:
   - {fileID: 11400000, guid: 416853608b3837943a03d57f5a9340b6, type: 2}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 00d9415535dd427498cba33b58ef3d5b, type: 2}
+  - {fileID: 11400000, guid: eacd4ae5beac5a04cb470d58e315777f, type: 2}
+  - {fileID: 11400000, guid: 2e6612da51e65ca47a269fb1d9843e95, type: 2}
 --- !u!4 &2063645409
 Transform:
   m_ObjectHideFlags: 0

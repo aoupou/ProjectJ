@@ -4,7 +4,8 @@ using System.Collections.Generic;
 public class EnemyAi : MonoBehaviour
 {
     [SerializeField] CharacterData characterData;
-    public CharacterData StatsData => characterData;
+    public CharacterData StatsData => map != null && map.EnemyData != null
+        ? map.EnemyData : characterData;
     [SerializeField] Map map;
     [SerializeField] GameObject enemy;
     [SerializeField] Battle battle;
@@ -30,10 +31,14 @@ public class EnemyAi : MonoBehaviour
         = new Dictionary<EnemySkillData, (int direction, AttackCell cell)> ();
     private void Start()
     {
-        moveRangePower = battle != null && battle.EnemyStats != null ? battle.EnemyStats.MoveRange : characterData.moveRange;
-        aggression = characterData.aggression;
-        distance = characterData.distance;
-        enemySkills = EnemySkillDatabase.OfOwner(characterData);
+        CharacterData selectedData = StatsData;
+        moveRangePower = battle != null && battle.EnemyStats != null
+            ? battle.EnemyStats.MoveRange : selectedData.moveRange;
+        aggression = selectedData.aggression;
+        distance = selectedData.distance;
+        enemySkills = EnemySkillDatabase.OfOwner(selectedData);
+        if (enemySkills.Count == 0 && characterData != null && selectedData != characterData)
+            enemySkills = EnemySkillDatabase.OfOwner(characterData);
     }
     public void Active()
     {

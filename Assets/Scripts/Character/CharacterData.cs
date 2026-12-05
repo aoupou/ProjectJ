@@ -16,6 +16,7 @@ public class CharacterData : ScriptableObject
     public int moveRange;
     [Tooltip("얼굴 아이콘 들어갈 자리")]
     public Sprite icon;
+    public SpriteAnimationCollection enemyAnimations;
     [Tooltip("회피 확률 (0 ~ 1)")]
     public float missP;
 

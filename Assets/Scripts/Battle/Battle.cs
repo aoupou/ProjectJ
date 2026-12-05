@@ -67,7 +67,9 @@ public class Battle : MonoBehaviour
     public void Awake() // 저장된 강화단계를 읽고 플레이어 및 적의 전투용 스탯을 만듦.
     {
         CharacterData playerData = CharacterDatabase.Get(CharacterDatabase.PlayerKey);
-        CharacterData enemyData = enemyAi != null ? enemyAi.StatsData : null;
+        CharacterData enemyData = map != null ? map.EnemyData : null;
+        if (enemyData == null && enemyAi != null)
+            enemyData = enemyAi.StatsData;
         if (enemyData == null)
             enemyData = CharacterDatabase.Get(CharacterDatabase.EnemyKey);
 

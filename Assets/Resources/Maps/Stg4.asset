@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7049e73e6b218b8489a72255e63547a2, type: 3}
-  m_Name: MapData
+  m_Name: Stg4
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   width: 10
   height: 10
@@ -19,7 +19,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -27,7 +26,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -35,7 +33,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -43,7 +40,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -51,7 +47,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -59,7 +54,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -67,7 +61,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -75,7 +68,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -83,7 +75,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -91,7 +82,6 @@ MonoBehaviour:
     y: 0
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -99,7 +89,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -107,7 +96,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -115,7 +103,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -123,7 +110,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -131,7 +117,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -139,7 +124,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -147,7 +131,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -155,7 +138,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -163,7 +145,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -171,7 +152,6 @@ MonoBehaviour:
     y: 1
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -179,7 +159,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -187,7 +166,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -195,7 +173,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -203,7 +180,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -211,7 +187,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -219,7 +194,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -227,7 +201,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -235,7 +208,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -243,7 +215,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -251,7 +222,6 @@ MonoBehaviour:
     y: 2
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -259,7 +229,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -267,7 +236,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -275,7 +243,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -283,7 +250,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -291,7 +257,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -299,7 +264,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -307,7 +271,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -315,7 +278,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -323,7 +285,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -331,7 +292,6 @@ MonoBehaviour:
     y: 3
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -339,7 +299,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -347,7 +306,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -355,7 +313,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -363,7 +320,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -371,7 +327,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -379,7 +334,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -387,7 +341,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -395,7 +348,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -403,7 +355,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -411,7 +362,6 @@ MonoBehaviour:
     y: 4
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -419,7 +369,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -427,7 +376,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -435,7 +383,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -443,7 +390,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -451,7 +397,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -459,7 +404,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -467,7 +411,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -475,7 +418,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -483,7 +425,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -491,7 +432,6 @@ MonoBehaviour:
     y: 5
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -499,7 +439,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -507,7 +446,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -515,7 +453,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -523,7 +460,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -531,7 +467,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -539,7 +474,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -547,7 +481,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -555,7 +488,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -563,7 +495,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -571,7 +502,6 @@ MonoBehaviour:
     y: 6
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -579,7 +509,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -587,7 +516,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -595,7 +523,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -603,7 +530,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -611,7 +537,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -619,7 +544,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -627,7 +551,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -635,7 +558,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -643,7 +565,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -651,7 +572,6 @@ MonoBehaviour:
     y: 7
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -659,7 +579,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -667,7 +586,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -675,7 +593,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -683,7 +600,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -691,7 +607,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -699,7 +614,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -707,7 +621,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -715,7 +628,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -723,7 +635,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -731,7 +642,6 @@ MonoBehaviour:
     y: 8
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -739,7 +649,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -747,7 +656,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -755,7 +663,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -763,7 +670,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -771,7 +677,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -779,7 +684,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -787,7 +691,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -795,7 +698,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -803,7 +705,6 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
@@ -811,7 +712,7 @@ MonoBehaviour:
     y: 9
     OnPlayer: 0
     OnEnemy: 0
-    OnApple: 0
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
+  objectPlacements: []

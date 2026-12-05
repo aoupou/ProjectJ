@@ -53,6 +53,7 @@ public class Map : MonoBehaviour
     public float FrameThickness = 0.08f;
 
     public int Width => mapDataAsset.width;
+    public CharacterData EnemyData => mapDataAsset?.EnemyData;
     public int Height => mapDataAsset.height;
 
     private void Awake()

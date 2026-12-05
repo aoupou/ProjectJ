@@ -23,6 +23,17 @@ public class SpriteAnimator : MonoBehaviour
         if (collection != null) SetState(collection.defaultState, true);
     }
 
+    public void SetCollection(SpriteAnimationCollection animationCollection)
+    {
+        if (animationCollection == null || animationCollection == collection)
+            return;
+
+        collection = animationCollection;
+        current = null;
+        State = null;
+        SetState(collection.defaultState, true);
+    }
+
     /// <summary>상태 이름에 맞는 애니메이션을 재생. 같은 상태면 이어서 재생(restart=true면 처음부터).</summary>
     public void SetState(string state, bool restart = false)
     {

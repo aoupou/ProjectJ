@@ -15,7 +15,11 @@ public sealed class MapObjectPlacement
 
 [CreateAssetMenu(fileName = "MapData", menuName = "Game/Map Data")]
 public class MapData : ScriptableObject
+
 {
+    [Header("등장 적")]
+    [SerializeField] private CharacterData enemyData;
+    public CharacterData EnemyData => enemyData;
     public int width;
     public int height;
     public List<TileData> tiles;

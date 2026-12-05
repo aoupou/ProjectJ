@@ -11,6 +11,10 @@ public class enemy_SAndP : MonoBehaviour
 
     private void Start()
     {
+        CharacterData enemyData = map.EnemyData;
+        if (enemyData != null && TryGetComponent(out SpriteAnimator animator))
+            animator.SetCollection(enemyData.enemyAnimations);
+
         SetSize();
         SetPosition();
 
