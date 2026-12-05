@@ -7,6 +7,12 @@ public static class GameSession
     private static SaveData data;
     private static SaveData Data => data ??= SaveManager.Load();
     public static int Beads => Data.beads;
+    public static int PlayerMaxHp =>
+        GetPlayerMaxHp(CharacterDatabase.Get(CharacterDatabase.PlayerKey), 10);
+
+    public static int GetPlayerMaxHp(CharacterData playerData, int fallbackHp) =>
+        Data.PlayerMaxHp > 0 ? Data.PlayerMaxHp :
+        Upgrade.GetPlayerMaxHp(playerData, fallbackHp, GetUpgradeLevel(UpgradeType.Health));
     public static event Action<int> BeadsChanged;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -49,6 +55,8 @@ public static class GameSession
         SaveAndApply(new SaveData
         {
             beads = updatedWallet.Balance,
+            PlayerMaxHp = Data.PlayerMaxHp,
+            Moverange = Data.Moverange,
             upgradeLevels = Data.upgradeLevels
         });
     }
@@ -63,10 +71,15 @@ public static class GameSession
             Array.Copy(previousLevels, updatedLevels, previousLevels.Length);
 
         updatedLevels[(int)type] = level;
+        int maxHp = PlayerMaxHp;
+        if (type == UpgradeType.Health && level > GetUpgradeLevel(type))
+            maxHp = Upgrade.GetPlayerMaxHp(CharacterDatabase.Get(CharacterDatabase.PlayerKey), 10, level);
 
         SaveAndApply(new SaveData
         {
             beads = remainingBeads,
+            PlayerMaxHp = maxHp,
+            Moverange = Data.Moverange,
             upgradeLevels = updatedLevels
         });
     }
