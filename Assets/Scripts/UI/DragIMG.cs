@@ -16,6 +16,7 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     [SerializeField] private UI_tojo UI;
     [SerializeField] private DragIMG[] otherImages;
     [SerializeField] private TMP_Text StgN;
+    [SerializeField] private TMP_Text StgN_Off;
     [Header("이미지 변경")]
     [SerializeField] private Sprite placedSprite; // 영역에 놓였을 때 이미지
     private Image uiImage;
@@ -99,6 +100,7 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
                 if (other.StgN != null)
                 {
                     other.StgN.gameObject.SetActive(false);
+                    other.StgN_Off.gameObject.SetActive(true);
                 }
             }
         }
@@ -112,6 +114,7 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
             StgN.gameObject.SetActive(true);
         }
         STGnSellect();
+        StgN_Off.gameObject.SetActive(false);
     }
     void STGnSellect()
     {

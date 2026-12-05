@@ -10,6 +10,7 @@ public class EnchantManager : MonoBehaviour
     [Header("강화 설정")]
     [SerializeField] private Upgrade upgrade;
     [SerializeField] private Button enchantButton;
+    public WeaponData selectWeapon;
 
     [Header("대장간 UI")]
     [SerializeField] private GameObject Plus;
@@ -20,6 +21,9 @@ public class EnchantManager : MonoBehaviour
     [SerializeField] private TMP_Text currentLevelText;
     [SerializeField] private TMP_Text nextLevelText;
     [SerializeField] private TMP_Text successRateText;
+    [SerializeField] private TMP_Text SkillInfo;
+    [SerializeField] private TMP_Text NextSkillInfo;
+
 
     [Header("강화 결과 UI")]
     [SerializeField] private GameObject Success;
@@ -59,12 +63,12 @@ public class EnchantManager : MonoBehaviour
         ChoiceEnchant.SetActive(true);
     }
 
-    public void PushSword() => SelectUpgrade(UpgradeType.Sword, " ");
-    public void PushSpear() => SelectUpgrade(UpgradeType.Spear, " ");
-    public void PushGun() => SelectUpgrade(UpgradeType.Gun, " ");
-    public void PushMagic() => SelectUpgrade(UpgradeType.Magic, " ");
-    public void PushHealth() => SelectUpgrade(UpgradeType.Health, " ");
-    public void PushMoveRange() => SelectUpgrade(UpgradeType.MoveRange, " ");
+    public void PushSword() => SelectUpgrade(UpgradeType.Sword, "사시미 검");
+    public void PushSpear() => SelectUpgrade(UpgradeType.Spear, "개쩌는 나무");
+    public void PushGun() => SelectUpgrade(UpgradeType.Gun, "복어 발사기");
+    public void PushMagic() => SelectUpgrade(UpgradeType.Magic, "익스플로전");
+    public void PushHealth() => SelectUpgrade(UpgradeType.Health, "체력");
+    public void PushMoveRange() => SelectUpgrade(UpgradeType.MoveRange, "이동력");
 
     private void SelectUpgrade(UpgradeType type, string displayName)
     {
@@ -105,12 +109,38 @@ public class EnchantManager : MonoBehaviour
         bool hasNext = upgrade.TryGetUpgradeInfo(type, level, out int cost, out int chance);
 
         if (currentLevelText != null)
-            currentLevelText.text = $"{level}강화";
+            if (level == 0)
+                currentLevelText.text = "기본";
+            else
+                currentLevelText.text = $"{level}강";
         if (nextLevelText != null)
-            nextLevelText.text = hasNext ? $"{level + 1}강화"
+            nextLevelText.text = hasNext ? $"{level + 1}강"
                 : maxLevel > 0 && level >= maxLevel ? "최대 강화" : "강화 정보 없음";
         if (successRateText != null)
             successRateText.text = hasNext ? $"성공 확률 {chance}% \n 소비 구슬 : {cost}" : "성공 확률 -";
+        if (NextSkillInfo != null)
+            NextSkillInfo.text = hasNext ? "다음 강화 효과" : "최대 강화";
+        if (SkillInfo != null)
+        {
+            switch (type)
+            {
+                case UpgradeType.Health:
+                    SkillInfo.text = hasNext ? "최대 체력을 N증가 시킵니다. (현재 최대 체력 N)" : "현재 최대 체력 N";
+                    break;
+
+                case UpgradeType.MoveRange:
+                    SkillInfo.text = hasNext ? "최대 이동 가능 칸 수를 1 증가시킵니다. \n (현재 최대 이동 가능 칸 수 1칸)" : "현재 최대 이동 가능 칸 수 2칸";
+                    break;
+
+                default:
+                    WeaponData weapon = WeaponDatabase.Get($"{type}_{level+1}");
+                    if (weapon != null)
+                        SkillInfo.text = weapon.weaponText;
+                    else
+                        SkillInfo.text = "";
+                    break;
+            }
+        }
     }
 
     private void RefreshEnchantButton()

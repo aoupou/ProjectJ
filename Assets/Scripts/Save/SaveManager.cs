@@ -6,7 +6,8 @@ using System.IO;
 public sealed class SaveData
 {
     public int beads;
-
+    public int PlayerMaxHp;
+    public int Moverange;
     public int[] upgradeLevels;
 }
 

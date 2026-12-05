@@ -922,10 +922,10 @@ RectTransform:
   - {fileID: 1866807567}
   - {fileID: 910000002}
   - {fileID: 1568687179}
+  - {fileID: 499106284}
+  - {fileID: 1131323425}
   - {fileID: 1480605879}
   - {fileID: 555244103}
-  - {fileID: 1131323425}
-  - {fileID: 499106284}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
