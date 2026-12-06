@@ -22,6 +22,17 @@ public enum UpgradeResult
 }
 public sealed class Upgrade : MonoBehaviour
 {
+    private static readonly int[] HealthBonusByLevel = { 0, 2, 4, 6 };
+
+    public static int GetPlayerMaxHp(CharacterData playerData, int fallbackHp, int healthLevel)
+    {
+        int startingHp = Mathf.Max(1, playerData != null ? playerData.hp : fallbackHp);
+        int baseMaxHp = Mathf.Max(startingHp, playerData != null ? playerData.maxHp : 0);
+        int baseMoveRange = playerData != null ? playerData.moveRange : 0;
+        int index = Mathf.Clamp(healthLevel, 0, HealthBonusByLevel.Length - 1);
+        return baseMaxHp + HealthBonusByLevel[index];
+    }
+
     [Serializable]
     private struct UpgradeRule
     {
