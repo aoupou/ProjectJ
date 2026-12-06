@@ -68,15 +68,22 @@ public class BattleItemUi : MonoBehaviour
             }
 
             Image image = itemIcons[slot].GetComponent<Image>();
+            Color color = Color.white;
 
-            if (itemManager.CanUse(item))
+            if (!itemManager.CanUse(item))
             {
-                image.color = Color.white;
+                color = Color.gray;
             }
-            else
+
+            // 마우스 올라가 있으면 살짝 더 회색 (툴팁은 ItemHover가 띄움)
+            ItemHover hover = SlotHover(slot);
+
+            if (hover != null && hover.IsHovered)
             {
-                image.color = Color.gray;
+                color = color * ItemHover.HoverTint;
             }
+
+            image.color = color;
         }
     }
 
@@ -128,6 +135,11 @@ public class BattleItemUi : MonoBehaviour
         itemManager.ItemUse(slotIndex);
     }
 
+    private ItemHover SlotHover(int slot) // 아이템 칸(아이콘 부모)에 붙은 ItemHover
+    {
+        return itemIcons[slot].transform.parent.GetComponent<ItemHover>();
+    }
+
     private void RefreshSlots()
     {
         for (int slot = 0; slot < itemIcons.Length; slot++)
@@ -140,6 +152,21 @@ public class BattleItemUi : MonoBehaviour
             if (item != null && icon.TryGetComponent(out Image image))
                 image.sprite = item.icon;
             icon.SetActive(item != null);
+
+            // 마우스 올리면 툴팁 (색은 GraySlots에서 같이 정함)
+            // 아이콘 위에 PhotoConer 그림이 덮여 있어서 마우스는 부모 칸(ItemSlot)에 붙임
+            ItemHover hover = SlotHover(slot);
+
+            if (hover == null)
+            {
+                hover = icon.transform.parent.gameObject.AddComponent<ItemHover>();
+                hover.changeColor = false;
+            }
+
+            if (item != null)
+                hover.itemKey = item.name;
+            else
+                hover.itemKey = null;
         }
     }
 }

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5f9a7fb8489cff47a04fd467fb24e1f, type: 3}
+  m_Name: Stage3_Enemy_Effect_Brush_Back_Anim
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
+  sprites:
+  - {fileID: -3443028004923114618, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  - {fileID: -3225850300347770784, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  - {fileID: 3549783173659135575, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  - {fileID: 3087490446312730805, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  - {fileID: 2887896514492245959, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  - {fileID: -1670846162908299714, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  - {fileID: -658282962678296906, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  - {fileID: -1414537254706171412, guid: 2c4baa341ecd4e4ca9deb670b2dcce6f, type: 3}
+  framesPerSecond: 12
+  loop: 0

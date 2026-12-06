@@ -55,6 +55,7 @@ public class Map : MonoBehaviour
     public int Width => mapDataAsset.width;
     public CharacterData EnemyData => mapDataAsset?.EnemyData;
     public Color EnemyColor => mapDataAsset.enemyColor; // 스테이지별 적 공격·이동 칸 색
+    public Color EnemyHpColor => mapDataAsset.enemyHpColor; // 스테이지별 적 HP 꽃잎 색
     public int Height => mapDataAsset.height;
 
     private void Awake()
@@ -445,14 +446,38 @@ public class Map : MonoBehaviour
         line.transform.position =
             new Vector3(position.x, position.y, 1f);
 
-        line.transform.localScale =
-            new Vector3(size.x, size.y, 1f);
-
         SpriteRenderer renderer = line.AddComponent<SpriteRenderer>();
-        renderer.sprite = fill.sprite;
-        renderer.sharedMaterial = fill.sharedMaterial;
         renderer.color = FrameColor;
         renderer.sortingOrder = 2;
+
+        // 손그림 선 (Resources/BoardFrame/frame_line.png, 가로로 긴 삐뚤한 선)
+        Sprite wobblyLine = Resources.Load<Sprite>("BoardFrame/frame_line");
+
+        if (wobblyLine == null) // 없으면 원래처럼 네모 막대
+        {
+            renderer.sprite = fill.sprite;
+            renderer.sharedMaterial = fill.sharedMaterial;
+            line.transform.localScale = new Vector3(size.x, size.y, 1f);
+            return;
+        }
+
+        renderer.sprite = wobblyLine;
+        renderer.flipX = Random.Range(0, 2) == 0; // 네 변이 똑같아 보이지 않게
+
+        float length = size.x;
+        float thickness = size.y;
+
+        if (size.y > size.x) // 세로 변은 눕힌 그림을 90도 세움
+        {
+            length = size.y;
+            thickness = size.x;
+            line.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+        }
+
+        // 그림 높이 안에 선이 1/3쯤이라 두께는 3배
+        float spriteWidth = wobblyLine.bounds.size.x;
+        float spriteHeight = wobblyLine.bounds.size.y;
+        line.transform.localScale = new Vector3(length / spriteWidth, thickness * 3f / spriteHeight, 1f);
     }
 
     private bool IsNearPlayer(int x, int y)

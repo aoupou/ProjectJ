@@ -8,8 +8,13 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
     [SerializeField] private int slotIndex;  // 몇 번째 칸인지 (0, 1, 2)
     [SerializeField] private Image slotIcon; // 칸 안에 보여줄 아이콘 (자식 ItemIcon)
 
+    private ItemHover hover; // 마우스 올리면 아이콘 회색 + 툴팁
+
     private void Start()
     {
+        hover = gameObject.AddComponent<ItemHover>();
+        hover.targetImage = slotIcon;
+
         ShowSlot();
     }
 
@@ -52,6 +57,12 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
     private void ShowSlot() // 지금 칸에 낀 아이템대로 아이콘 보여주기
     {
         string key = Inventory.equipSlots[slotIndex];
+
+        if (hover != null)
+        {
+            hover.Leave();
+            hover.itemKey = key; // 빈 칸이면 null → 툴팁 안 뜸
+        }
 
         if (key == null) // 빈 칸
         {

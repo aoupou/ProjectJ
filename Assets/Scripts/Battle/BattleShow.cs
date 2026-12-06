@@ -18,6 +18,20 @@ public class BattleShow : MonoBehaviour
 
     Vector3 baseScale; // 씬에 놓은 이펙트 원래 크기
 
+    // 두 번째 이펙트 크기: 그림 가로 = 무기 범위 가로 칸 수 × 이 배율
+    [SerializeField] float sashimiSize = 1.4f; // 검 기본 공격 사시미
+    [SerializeField] float marlinSize = 1.4f;  // 검 추가공격 청새치
+    [SerializeField] float gunBurstSize = 1f;  // 복어 터지는 그림
+
+    bool followUp; // 이번 공격 뒤에 청새치 추가공격 이펙트
+    bool eatSushi; // 그 뒤에 초밥 먹는 연출
+
+    public void SetFollowUp(bool followUpAttack, bool sushi) // Battle이 effectOn 전에 부름
+    {
+        followUp = followUpAttack;
+        eatSushi = sushi;
+    }
+
     private void Start()
     {
         baseScale = WeaponEffect.transform.localScale;
@@ -82,22 +96,141 @@ public class BattleShow : MonoBehaviour
         }
         WeaponEffect.transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
-        float size = GetSize(weapon.weaponType);
+        float size = GetSize(weapon.weaponType) * LevelSize(weapon);
         WeaponEffect.transform.localScale = baseScale * size;
 
         StartCoroutine(WeaponeffectOn(weapon));
+    }
+
+    private void FitToRange(WeaponData weapon, float size) // 지금 그림 가로를 무기 범위 가로 칸 수에 맞춤 (위치·회전은 그대로)
+    {
+        SpriteRenderer effectRenderer = WeaponEffect.GetComponent<SpriteRenderer>();
+
+        if (effectRenderer == null || effectRenderer.sprite == null)
+        {
+            return;
+        }
+
+        float spriteWidth = effectRenderer.sprite.bounds.size.x;
+        float scale = RangeWidth(weapon) * map.TileWidthSize * size / spriteWidth;
+        WeaponEffect.transform.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    private float LevelSize(WeaponData weapon) // 강화로 범위가 넓어진 만큼 이펙트도 키움 (0강 범위 = 1배)
+    {
+        WeaponData firstWeapon = WeaponDatabase.Get(weapon.weaponType + "_0");
+
+        if (firstWeapon == null)
+        {
+            return 1f;
+        }
+
+        float widthSize = (float)RangeWidth(weapon) / RangeWidth(firstWeapon);
+        float heightSize = (float)RangeHeight(weapon) / RangeHeight(firstWeapon);
+
+        // 가로·세로 중 덜 늘어난 쪽에 맞춤 (범위 밖으로 안 넘치게)
+        if (widthSize < heightSize)
+        {
+            return widthSize;
+        }
+        return heightSize;
+    }
+
+    private int RangeWidth(WeaponData weapon) // 범위 가로 칸 수
+    {
+        int left = 100;
+        int right = -100;
+
+        foreach (AttackCell attackCell in weapon.weaponRD)
+        {
+            if (attackCell.cell.x < left)
+            {
+                left = attackCell.cell.x;
+            }
+            if (attackCell.cell.x > right)
+            {
+                right = attackCell.cell.x;
+            }
+        }
+
+        if (right < left) // 범위가 비어 있으면
+        {
+            return 1;
+        }
+        return right - left + 1;
+    }
+
+    private int RangeHeight(WeaponData weapon) // 범위 세로 칸 수
+    {
+        int bottom = 100;
+        int top = -100;
+
+        foreach (AttackCell attackCell in weapon.weaponRD)
+        {
+            if (attackCell.cell.y < bottom)
+            {
+                bottom = attackCell.cell.y;
+            }
+            if (attackCell.cell.y > top)
+            {
+                top = attackCell.cell.y;
+            }
+        }
+
+        if (top < bottom)
+        {
+            return 1;
+        }
+        return top - bottom + 1;
     }
 
     private IEnumerator WeaponeffectOn(WeaponData weapon)
     {
         WeaponEffect.gameObject.SetActive(true);
 
-        string newWeapon = weapon.weaponType.ToString();
+        // 단계별 그림이 있으면 그걸 (예: Sword_3 = 청새치), 없으면 무기 종류 그림
+        string newWeapon = weapon.name;
+
+        if (!spriteAnimator.HasState(newWeapon))
+        {
+            newWeapon = weapon.weaponType.ToString();
+        }
+
         spriteAnimator.SetState(newWeapon, true);
+
+        if (weapon.weaponType == WeaponType.Sword) // 검은 범위 가로에 맞춰 크기 (swordSize 대신 sashimiSize)
+        {
+            FitToRange(weapon, sashimiSize);
+        }
 
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
+        // 총: 복어가 날아간 뒤 범위 위에서 터짐 (WeaponEffectCollection의 GunBurst)
+        if (weapon.weaponType == WeaponType.Gun && spriteAnimator.HasState("GunBurst"))
+        {
+            spriteAnimator.SetState("GunBurst", true);
+            FitToRange(weapon, gunBurstSize);
+            yield return new WaitForSeconds(spriteAnimator.Duration);
+        }
+
+        // 검 추가공격: 같은 자리에서 청새치를 한 번 더 휘두름 (WeaponEffectCollection의 FollowUp)
+        if (followUp && spriteAnimator.HasState("FollowUp"))
+        {
+            spriteAnimator.SetState("FollowUp", true);
+            FitToRange(weapon, marlinSize);
+            yield return new WaitForSeconds(spriteAnimator.Duration);
+        }
+
         WeaponEffect.gameObject.SetActive(false);
+
+        // 최대 강화: 청새치 초밥 먹기
+        if (eatSushi)
+        {
+            yield return StartCoroutine(battle.EatSushiAni());
+        }
+
+        followUp = false;
+        eatSushi = false;
 
         battle.FinishAnim(); 
     }
@@ -110,6 +243,7 @@ public class BattleShow : MonoBehaviour
 
     GameObject enemyEffect;
     SpriteAnimator enemyEffectAnimator;
+    SpriteRenderer enemyEffectRenderer;
 
     public float EnemyEffectOn(EnemySkillData skill, int direction) // 이펙트 재생하고 걸리는 시간을 돌려줌 (이펙트 없으면 0)
     {
@@ -118,7 +252,35 @@ public class BattleShow : MonoBehaviour
             MakeEnemyEffect();
         }
 
-        if (enemyEffectAnimator == null || !enemyEffectAnimator.HasState(skill.name))
+        if (enemyEffectAnimator == null)
+        {
+            return 0f;
+        }
+
+        // 이펙트 고르기
+        // 1) 스킬 key 그대로 있으면 그 그림을 방향대로 돌려서 씀
+        // 2) 없으면 방향별 그림 (key_Back 위, key_Front 아래, key_Side 옆) 을 안 돌리고 씀. 왼쪽은 좌우 뒤집기
+        string state = skill.name;
+        float angle = DirectionAngle(direction) - EnemyEffectArtAngle(skill.name);
+        bool flip = false;
+
+        if (skill.name.StartsWith("Glue")) // 딱풀은 위에서 떨어지는 그림이라 안 돌림
+        {
+            angle = 0f;
+        }
+
+        if (!enemyEffectAnimator.HasState(state))
+        {
+            state = skill.name + DirectionName(direction);
+            angle = 0f;
+
+            if (direction == 3)
+            {
+                flip = true;
+            }
+        }
+
+        if (!enemyEffectAnimator.HasState(state))
         {
             return 0f;
         }
@@ -159,22 +321,38 @@ public class BattleShow : MonoBehaviour
         // 2. 공격 방향으로 돌리고 월드 위치로 바꿈
         middle = RotateMiddle(middle, direction);
 
+        if (skill.name == "Oni_Slash") // 1스테 그림은 적을 가운데 둔 3x3 그림이라 적 위치가 가운데
+        {
+            middle = Vector2.zero;
+        }
+
         Vector3 position = enemyPosition;
         position.x += middle.x * map.TileWidthSize;
         position.y += middle.y * map.TileHeightSize;
         position.z = enemyEffect.transform.position.z;
         enemyEffect.transform.position = position;
 
-        // 3. 회전: 공격 방향 - 그림이 원래 보고 있는 방향
-        float angle = DirectionAngle(direction) - EnemyEffectArtAngle(skill.name);
+        // 3. 회전 (방향별 그림이면 0), 왼쪽 옆 그림은 뒤집기
         enemyEffect.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        enemyEffectRenderer.flipX = flip;
 
         // 4. 크기: 그림 한 칸이 맵 한 칸이 되게
         float size = map.TileWidthSize / enemyEffectTileSize;
-        enemyEffect.transform.localScale = new Vector3(size, size, 1f);
+        float stretch = 1f;
+
+        if (skill.name.StartsWith("Ruler_Memory_1")) // 자 그림은 5칸 길이 → 공격 칸 수만큼 늘림
+        {
+            stretch = skill.skillRD.Count / 5f;
+        }
+        if (skill.name.StartsWith("Ruler_Memory_2")) // 대각선은 한 칸이 1.41배 길어서
+        {
+            stretch = skill.skillRD.Count * 1.41f / 5f;
+        }
+
+        enemyEffect.transform.localScale = new Vector3(size * stretch, size, 1f);
 
         enemyEffect.SetActive(true);
-        enemyEffectAnimator.SetState(skill.name, true);
+        enemyEffectAnimator.SetState(state, true);
         float duration = enemyEffectAnimator.Duration;
 
         StartCoroutine(EnemyEffectOff(duration));
@@ -193,9 +371,9 @@ public class BattleShow : MonoBehaviour
 
         enemyEffect = new GameObject("EnemyEffect");
 
-        SpriteRenderer effectRenderer = enemyEffect.AddComponent<SpriteRenderer>();
-        effectRenderer.sortingLayerName = "Default";
-        effectRenderer.sortingOrder = 10; // 플레이어(7)·적(6)보다 위
+        enemyEffectRenderer = enemyEffect.AddComponent<SpriteRenderer>();
+        enemyEffectRenderer.sortingLayerName = "Default";
+        enemyEffectRenderer.sortingOrder = 10; // 플레이어(7)·적(6)보다 위
 
         enemyEffectAnimator = enemyEffect.AddComponent<SpriteAnimator>();
         enemyEffectAnimator.SetCollection(collection);
@@ -225,6 +403,19 @@ public class BattleShow : MonoBehaviour
             return new Vector2(-middle.y, middle.x);
         }
         return middle;
+    }
+
+    private string DirectionName(int direction) // 방향별 그림 이름 붙이는 말
+    {
+        if (direction == 1)
+        {
+            return "_Front";
+        }
+        if (direction == 2 || direction == 3)
+        {
+            return "_Side";
+        }
+        return "_Back";
     }
 
     private float DirectionAngle(int direction) // 위 0, 왼쪽 90, 아래 180, 오른쪽 -90
@@ -257,6 +448,10 @@ public class BattleShow : MonoBehaviour
         if (skillKey.StartsWith("Ruler_Memory_2")) // 같은 그림을 대각선(오른쪽 위)으로
         {
             return 135f;
+        }
+        if (skillKey.StartsWith("Wrath_Slash")) // 4스테 일반 공격: 위에서 아래로 내려치는 그림
+        {
+            return 180f;
         }
         return 0f;
     }

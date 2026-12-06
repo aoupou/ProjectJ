@@ -83,6 +83,14 @@ public static class GameSession
             upgradeLevels = updatedLevels
         });
     }
+    public static void ResetForTest() // 테스트 버튼용: 구슬 0, 강화 전부 0강, 최대 HP 기본값
+    {
+        SaveAndApply(new SaveData
+        {
+            upgradeLevels = new int[UpgradeTypeCount]
+        });
+    }
+
     private static void SaveAndApply(SaveData updatedData)
     {
         SaveManager.Save(updatedData);

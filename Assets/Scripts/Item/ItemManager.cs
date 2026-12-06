@@ -6,6 +6,7 @@ public class ItemManager : MonoBehaviour
 {
     [SerializeField] private Battle battle;
     [SerializeField] private string[] startingItems;
+    [SerializeField] private bool useStartingItems = false; // 켜면 장착 안 한 칸에 startingItems를 채움 (전투 씬만 따로 테스트할 때)
     private readonly bool[] usedSlots = new bool[Inventory.equipSlots.Length];
     private readonly Dictionary<Vector2Int, int> traps = new Dictionary<Vector2Int, int>();
     private int targetingSlot = -1;
@@ -17,7 +18,7 @@ public class ItemManager : MonoBehaviour
     private void Start()
     {
         // Keep the sample battle loadout configurable in the scene.
-        for (int slot = 0; startingItems != null && slot < startingItems.Length && slot < usedSlots.Length; slot++)
+        for (int slot = 0; useStartingItems && startingItems != null && slot < startingItems.Length && slot < usedSlots.Length; slot++)
         {
             string key = startingItems[slot];
             if (Inventory.equipSlots[slot] != null || ItemDatabase.Get(key) == null)

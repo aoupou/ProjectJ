@@ -92,6 +92,19 @@ public class Battle : MonoBehaviour
     private void Start() //HP 화면 표시, 행동 선택 시작
     {
         SetCharacterOrder(); // 그리는 순서: 타일 < 아이템·사과 < 적 < 플레이어 < 공격 이펙트
+
+        // HP 꽃 (꽃잎 1장 = HP 1): 플레이어 노랑, 적은 스테이지 색 (MapData.enemyHpColor)
+        playerFlowers = HpFlowers.Create(PHpTxt, new Color(0.94f, 0.89f, 0.53f));
+        enemyFlowers = HpFlowers.Create(EHpTxt, map.EnemyHpColor);
+
+        // 손맛 연출 (BattleJuice) + 숨쉬기 (JuiceBreath)
+        juice = gameObject.AddComponent<BattleJuice>();
+        juice.Setup(this, map, playerFlowers);
+        spriteAnimator.gameObject.AddComponent<JuiceBreath>();
+
+        if (enemyTranform != null)
+            enemyTranform.gameObject.AddComponent<JuiceBreath>();
+
         ShowPlayerHP();
         ShowEnemyHP();
         EnterActionSelection();
@@ -138,13 +151,28 @@ public class Battle : MonoBehaviour
 
             int hitChance = Mathf.Clamp(selectWeapon.hitP + PlayerStats.AccuracyBonus, 0, 100); // 명중률 검사
             if (hitChance < 100 && Random.Range(0, 100) >= hitChance)
+            {
+                StartCoroutine(TextAfterEnemyMove("빗나감!", new Color(0.4f, 0.4f, 0.45f))); // 명중률에서 빗나감
                 break;
+            }
 
             int damage = selectWeapon.weaponRD[i].damage;
-            DamageEnemy(damage + playerSkills.ConsumeSushiBonus());
+            DamageEnemy(damage);
 
-            if (EnemyHp > 0 && playerSkills.TryFollowUp(selectWeapon)) // 추가공격
+            if (EnemyHp > 0 && playerSkills.TryFollowUp(selectWeapon)) // 추가공격 (청새치)
+            {
                 DamageEnemy(damage);
+                followUpThisTurn = true;
+                StartCoroutine(TextAfterEnemyMove("추가공격!", new Color(0.55f, 0.25f, 0.85f)));
+
+                int maxHpUp = playerSkills.TryEatSushi(selectWeapon); // 최대 강화: 청새치 초밥 → 최대 HP 증가
+
+                if (maxHpUp > 0)
+                {
+                    PlayerStats.AddMaxHeal(maxHpUp);
+                    sushiThisTurn = maxHpUp;
+                }
+            }
 
             if (EnemyHp > 0) // 독
                 playerSkills.ApplyPoison(selectWeapon); 
@@ -161,6 +189,9 @@ public class Battle : MonoBehaviour
 
         List<Vector2Int> attackTiles = battlePreview.AttackTiles;
         Vector2Int direction = battlePreview.AttackDirection;
+
+        followUpThisTurn = false;
+        sushiThisTurn = 0;
 
         if (map.HasEnemyTile)
         {
@@ -179,8 +210,17 @@ public class Battle : MonoBehaviour
             map.SpawnApple();
         }
 
+        int stacksBefore = playerSkills.MagicStacks;
+
         playerSkills.RecordAttack(selectWeapon, GetWeapon(
             GameSession.GetUpgradeLevel(UpgradeType.Magic), WeaponType.Magic));
+
+        if (stacksBefore < PlayerSkills.RequiredMagicStacks && playerSkills.MagicStacks >= PlayerSkills.RequiredMagicStacks)
+        {
+            // 마도 스택 가득: 보라색 번쩍 + 글자
+            juice.Flash(spriteAnimator.transform, new Color(0.75f, 0.5f, 1f));
+            ShowFloatText(spriteAnimator.transform, "마법 준비!", new Color(0.55f, 0.25f, 0.85f));
+        }
 
         // 공격 이펙트 + 창 전진 (적이 이동했으면 이동 끝나고)
         StartCoroutine(PlayerAttackShow(selectWeapon, new List<Vector2Int>(attackTiles), direction, battlePreview.MouseTile));
@@ -193,6 +233,7 @@ public class Battle : MonoBehaviour
         while (enemyMoving) // 이동이 먼저
             yield return null;
 
+        battleShow.SetFollowUp(followUpThisTurn, sushiThisTurn > 0); // 청새치 추가공격, 초밥 연출
         battleShow.effectOn(weapon, attackTiles, direction, mouseTile); // 공격 이펙트 실행
 
         if (playerSkills.ShouldAdvance(weapon)) // 창공격 전진
@@ -227,6 +268,7 @@ public class Battle : MonoBehaviour
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
         playerTransform.position = moveTile;
+        Landing(spriteAnimator.transform);
 
         spriteAnimator.SetState("WalkingOn", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
@@ -349,6 +391,7 @@ public class Battle : MonoBehaviour
         }
 
         enemyTranform.position = target;
+        Landing(enemyTranform);
 
         if (anim != null && anim.HasState("MoveOn")) // 나타나는 애니메이션
         {
@@ -400,6 +443,15 @@ public class Battle : MonoBehaviour
         while (playerMoving || enemyMoving) // 이동이 먼저
             yield return null;
 
+        // 공격 칸 경고: 두 번 깜빡이고 공격
+        for (int blink = 0; blink < 2; blink++)
+        {
+            battlePreview.PaintEnemyAttack(tiles);
+            yield return new WaitForSeconds(0.1f);
+            battlePreview.ClearEnemyAttack(tiles);
+            yield return new WaitForSeconds(0.08f);
+        }
+
         SpriteAnimator anim = EnemyAnimator();
 
         // 스킬 key와 같은 이름의 상태가 있으면 그걸, 없으면 Attack
@@ -431,6 +483,7 @@ public class Battle : MonoBehaviour
         {
             ShowPlayerHP();
             ShowDamageText(spriteAnimator.transform, pendingPlayerDamage);
+            juice.Hit(spriteAnimator.transform, enemyTranform, pendingPlayerDamage); // 히트스톱·흔들림·번쩍·밀림
             pendingPlayerDamage = 0;
 
             if (spriteAnimator.HasState("Hit"))
@@ -470,6 +523,7 @@ public class Battle : MonoBehaviour
             yield break;
 
         ShowDamageText(enemyTranform, damage);
+        juice.Hit(enemyTranform, spriteAnimator.transform, damage); // 히트스톱·흔들림·번쩍·밀림
 
         SpriteAnimator anim = EnemyAnimator();
 
@@ -513,7 +567,61 @@ public class Battle : MonoBehaviour
     [SerializeField] private Color damageTextColor = Color.red;
     [SerializeField, Range(0f, 1f)] private float damageTextOutline = 0.25f; // 흰 테두리 두께
 
+    // ===== 청새치 초밥 =====
+
+    private bool followUpThisTurn; // 이번 공격에서 청새치 추가공격이 나갔는지
+    private int sushiThisTurn;     // 이번 공격에서 초밥으로 늘어난 최대 HP (0이면 안 먹음)
+
+    public IEnumerator EatSushiAni() // 초밥이 위에서 떨어지고 → 먹는 모션 → 최대 HP 표시 (BattleShow가 공격 이펙트 끝나고 부름)
+    {
+        playerMoving = true; // 턴 종료 기다리게
+
+        Transform player = spriteAnimator.transform;
+        Sprite sushiSprite = Resources.Load<Sprite>("Sushi/sushi");
+
+        if (sushiSprite != null)
+        {
+            GameObject sushi = new GameObject("Sushi");
+            SpriteRenderer sushiRenderer = sushi.AddComponent<SpriteRenderer>();
+            sushiRenderer.sprite = sushiSprite;
+            sushiRenderer.sortingOrder = 11; // 플레이어·이펙트보다 위
+
+            float size = map.TileWidthSize * 0.5f / sushiSprite.bounds.size.x; // 칸의 반 크기
+            sushi.transform.localScale = new Vector3(size, size, 1f);
+
+            Vector3 end = player.position;
+            Vector3 start = end + Vector3.up * map.TileHeightSize * 1.5f;
+            float time = 0f;
+
+            while (time < 0.4f) // 0.4초 동안 떨어짐
+            {
+                time += Time.deltaTime;
+                sushi.transform.position = start + (end - start) * (time / 0.4f);
+                yield return null;
+            }
+
+            Destroy(sushi);
+        }
+
+        if (spriteAnimator.HasState("Eating"))
+        {
+            spriteAnimator.SetState("Eating", true);
+            yield return new WaitForSeconds(spriteAnimator.Duration);
+            spriteAnimator.SetState("Idle", true);
+        }
+
+        ShowPlayerHP();
+        ShowFloatText(player, "최대 HP +" + sushiThisTurn, new Color(0.1f, 0.6f, 0.2f));
+
+        playerMoving = false;
+    }
+
     private void ShowDamageText(Transform target, int damage) // 머리 위에 -5 같은 숫자 띄움
+    {
+        ShowFloatText(target, "-" + damage, damageTextColor);
+    }
+
+    private void ShowFloatText(Transform target, string message, Color color) // 머리 위에 글자 띄움
     {
         SpriteRenderer body = target.GetComponent<SpriteRenderer>();
         Vector3 position = target.position;
@@ -527,9 +635,9 @@ public class Battle : MonoBehaviour
         textObject.transform.position = position;
 
         TextMeshPro text = textObject.AddComponent<TextMeshPro>();
-        text.text = "-" + damage;
+        text.text = message;
         text.fontSize = damageTextSize;
-        text.color = damageTextColor;
+        text.color = color;
         text.alignment = TextAlignmentOptions.Center;
         text.fontStyle = FontStyles.Bold;       // 굵게
         text.outlineWidth = damageTextOutline;  // 흰 테두리
@@ -552,6 +660,14 @@ public class Battle : MonoBehaviour
             time += Time.deltaTime;
             text.transform.position = start + Vector3.up * (time * 0.3f);
             text.alpha = 1f - time;
+
+            // 처음 0.15초: 크게 튀어나왔다가 원래 크기로
+            float pop = 1f;
+
+            if (time < 0.15f)
+                pop = 1.8f - (time / 0.15f) * 0.8f;
+
+            text.transform.localScale = new Vector3(pop, pop, 1f);
             yield return null;
         }
 
@@ -569,7 +685,8 @@ public class Battle : MonoBehaviour
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
         playerTransform.position = moveTile;
-         
+        Landing(spriteAnimator.transform);
+
         spriteAnimator.SetState("WalkingOn", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
@@ -602,7 +719,7 @@ public class Battle : MonoBehaviour
         // 동시에 쓰러졌을 때는 스테이지 클리어를 우선시
         if (EnemyStats.IsDead)
         {
-            stgch.ChangeStageTo(Stage_change.Stg.stg_CLR);
+            GoClear();
             return;
         }
 
@@ -744,16 +861,140 @@ public class Battle : MonoBehaviour
     public void CheckItemVictory() // 아이템 처리 후 적 죽었는지 확ㅇ니
     {
         if (EnemyStats.IsDead)
-            stgch.ChangeStageTo(Stage_change.Stg.stg_CLR);
+            GoClear();
     }
+
+    // ===== 손맛 연출 (BattleJuice) =====
+
+    private BattleJuice juice;
+    private bool clearing; // 적 쓰러짐 연출 중 (클리어 두 번 안 가게)
+
+    private void GoClear() // 적 쓰러짐 연출 후 클리어 화면
+    {
+        if (clearing)
+            return;
+
+        clearing = true;
+        StartCoroutine(ClearAfterDefeat());
+    }
+
+    private IEnumerator ClearAfterDefeat()
+    {
+        yield return juice.DefeatAni(enemyTranform);
+        stgch.ChangeStageTo(Stage_change.Stg.stg_CLR);
+    }
+
+    private void Landing(Transform body) // 착지: 찌그러짐 + 먼지
+    {
+        JuiceBreath breath = body.GetComponent<JuiceBreath>();
+
+        if (breath != null)
+            breath.Squash();
+
+        SpriteRenderer bodyRenderer = body.GetComponent<SpriteRenderer>();
+        Vector3 feet = body.position;
+
+        if (bodyRenderer != null) // 그림 맨 아래 = 발
+            feet = new Vector3(bodyRenderer.bounds.center.x, bodyRenderer.bounds.min.y, body.position.z);
+
+        juice.Dust(feet);
+    }
+
+    private IEnumerator TextAfterEnemyMove(string message, Color color) // 적 이동 끝나고 적 머리 위에 글자
+    {
+        yield return null;
+
+        while (enemyMoving)
+            yield return null;
+
+        ShowFloatText(enemyTranform, message, color);
+    }
+
+    // ===== 테스트 버튼용 (TestPanel) =====
+
+    public void TestEnemyAttack(EnemySkillData skill, int direction) // 적이 이 스킬로 공격 (direction -1 = 플레이어 쪽)
+    {
+        if (enemyAttackBusy || enemyMoving)
+            return;
+
+        if (direction < 0)
+        {
+            int distanceX = map.PlayerTileX - map.EnemyTileX;
+            int distanceY = map.PlayerTileY - map.EnemyTileY;
+
+            if (Mathf.Abs(distanceX) <= Mathf.Abs(distanceY))
+            {
+                if (distanceY >= 0)
+                    direction = 0;
+                else
+                    direction = 1;
+            }
+            else
+            {
+                if (distanceX > 0)
+                    direction = 2;
+                else
+                    direction = 3;
+            }
+        }
+
+        PlayEnemyAttack(skill, direction); // 모션 + 빨간 칸 + 이펙트만 (데미지 없음)
+    }
+
+    public void TestHealPlayer() // 플레이어 HP 가득
+    {
+        PlayerStats.Heal(PlayerStats.MaxHp);
+        ShowPlayerHP();
+    }
+
+    public void TestEnemyHpOne() // 적 HP 1로
+    {
+        if (EnemyStats.CurrentHp > 1)
+            EnemyStats.TakeDamage(EnemyStats.CurrentHp - 1);
+
+        ShowEnemyHP();
+    }
+
+    public void TestKillEnemy() // 적 쓰러뜨리고 클리어 화면으로 (쓰러짐 연출 포함)
+    {
+        EnemyStats.TakeDamage(EnemyStats.CurrentHp);
+        ShowEnemyHP();
+        GoClear();
+    }
+
+    public void TestKillPlayer() // 플레이어 쓰러지고 게임오버 화면으로
+    {
+        PlayerStats.TakeDamage(PlayerStats.CurrentHp);
+        ShowPlayerHP();
+        stgch.ChangeStageTo(Stage_change.Stg.Game_Over);
+    }
+
+    public void TestInvincible() // 플레이어 무적 (999턴)
+    {
+        PlayerStats.SetInvincibility(999);
+    }
+
+    public void TestFillMagic() // 마도 스택 가득 (마법 바로 쓸 수 있게)
+    {
+        playerSkills.TestFillMagicStacks();
+    }
+
+    private HpFlowers playerFlowers; // HP 꽃 (글자 대신)
+    private HpFlowers enemyFlowers;
 
     private void ShowPlayerHP() // 플레이어 체력 갱신
     {
-        PHpTxt.text = $"HP = {PlayerHp}/{PlayerMaxHp}";
+        PHpTxt.text = $"HP = {PlayerHp}/{PlayerMaxHp}"; // 글자는 숨겨져 있음 (꽃으로 보여줌)
+
+        if (playerFlowers != null)
+            playerFlowers.Show(PlayerHp, PlayerMaxHp);
     }
     private void ShowEnemyHP() // 적 체력 갱신
     {
         EHpTxt.text = $"HP = {EnemyHp}";
+
+        if (enemyFlowers != null)
+            enemyFlowers.Show(EnemyHp, EnemyStats.MaxHp);
     }
     private void DamageEnemy(int damage) // 적 데미지
     {

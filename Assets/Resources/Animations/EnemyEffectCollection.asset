@@ -38,4 +38,22 @@ MonoBehaviour:
     animation: {fileID: 11400000, guid: 5432a48c267243f2996d8d7649110b9b, type: 2}
   - state: Wrath_Slash_P2
     animation: {fileID: 11400000, guid: 5432a48c267243f2996d8d7649110b9b, type: 2}
+  - state: Brush_Attack_1_Front
+    animation: {fileID: 11400000, guid: e183f2bdaa5e449bbf0a396e60d248d9, type: 2}
+  - state: Brush_Attack_1_Back
+    animation: {fileID: 11400000, guid: 81410b5bf2434208a22c0283e4bef341, type: 2}
+  - state: Brush_Attack_1_Side
+    animation: {fileID: 11400000, guid: a5f9ff6c71984d2d9bf9b90edd0766e9, type: 2}
+  - state: Brush_Attack_2_Front
+    animation: {fileID: 11400000, guid: e183f2bdaa5e449bbf0a396e60d248d9, type: 2}
+  - state: Brush_Attack_2_Back
+    animation: {fileID: 11400000, guid: 81410b5bf2434208a22c0283e4bef341, type: 2}
+  - state: Brush_Attack_2_Side
+    animation: {fileID: 11400000, guid: a5f9ff6c71984d2d9bf9b90edd0766e9, type: 2}
+  - state: Oni_Slash_Front
+    animation: {fileID: 11400000, guid: 2c494915db904e60a6f1e50500f2fc37, type: 2}
+  - state: Oni_Slash_Back
+    animation: {fileID: 11400000, guid: f890d60af10c4a04b757e0c2a416f75c, type: 2}
+  - state: Oni_Slash_Side
+    animation: {fileID: 11400000, guid: 427dff56d7844b77860138e33feb14e3, type: 2}
   combos: []

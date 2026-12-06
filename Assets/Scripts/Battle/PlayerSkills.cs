@@ -5,25 +5,33 @@ public sealed class PlayerSkills
     public const int RequiredMagicStacks = 5;
     public int MagicStacks { get; private set; }
 
-    private int sushiBonus;
+    public void TestFillMagicStacks() => MagicStacks = RequiredMagicStacks; // 테스트 버튼용
+
+    public const int MaxSushi = 2; // 청새치 초밥 최대 중첩 (강화 기획서)
+    private int sushiCount;        // 이번 전투에서 먹은 초밥 수
     private int poisonDamage;
     private int poisonTurns;
     private bool poisonApplied;
 
-    public int ConsumeSushiBonus()
+    public static bool TestAlwaysFollowUp; // 테스트 버튼용: 검 공격이 맞으면 무조건 추가공격
+
+    public bool TryFollowUp(WeaponData weapon) // 검 추가공격 (청새치) 확률
     {
-        int bonus = sushiBonus;
-        sushiBonus = 0;
-        return bonus;
+        if (TestAlwaysFollowUp && weapon.weaponType == WeaponType.Sword)
+            return true;
+
+        return Roll(ReadEffect(weapon, WeaponEffectType.FollowUpChance));
     }
 
-    public bool TryFollowUp(WeaponData weapon)
+    public int TryEatSushi(WeaponData weapon) // 추가공격 성공 후 청새치 초밥: 늘어날 최대 HP (못 먹으면 0)
     {
-        if (!Roll(ReadEffect(weapon, WeaponEffectType.FollowUpChance)))
-            return false;
+        int maxHpUp = ReadEffect(weapon, WeaponEffectType.SushiDamage); // 이름은 SushiDamage지만 값 = 최대 HP 증가량
 
-        sushiBonus = ReadEffect(weapon, WeaponEffectType.SushiDamage);
-        return true;
+        if (maxHpUp <= 0 || sushiCount >= MaxSushi)
+            return 0;
+
+        sushiCount++;
+        return maxHpUp;
     }
 
     public bool ShouldSpawnApple(WeaponData weapon) =>

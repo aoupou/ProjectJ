@@ -15,7 +15,8 @@ MonoBehaviour:
   enemyData: {fileID: 11400000, guid: 730f8541320145439b948b2c30e58153, type: 2}
   width: 10
   height: 10
-  enemyColor: {r: 0.3, g: 0.3, b: 0.3, a: 0.5}
+  enemyHpColor: {r: 0.38, g: 0.38, b: 0.42, a: 1}
+  enemyColor: {r: 0.08, g: 0.08, b: 0.08, a: 0.8}
   tiles:
   - x: 0
     y: 0

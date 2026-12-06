@@ -23,6 +23,9 @@ public class MapData : ScriptableObject
     public int width;
     public int height;
 
+    [Header("적 HP 꽃잎 색 (스테이지마다)")]
+    public Color enemyHpColor = new Color(0.95f, 0.35f, 0.35f, 1f);
+
     [Header("적 공격·이동 칸 색 (스테이지마다)")]
     public Color enemyColor = new Color(1f, 0.2f, 0.2f, 0.6f);
     public List<TileData> tiles;

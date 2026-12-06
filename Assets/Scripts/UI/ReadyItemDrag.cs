@@ -13,14 +13,21 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private Transform originalParent;
     private Vector2 originalPosition;
 
+    private ItemHover hover; // 마우스 올리면 회색 + 툴팁
+
     private void Awake()
     {
         imageRect = GetComponent<RectTransform>();
         uiImage = GetComponent<Image>();
+
+        hover = gameObject.AddComponent<ItemHover>();
+        hover.itemKey = itemKey;
     }
 
     public void OnBeginDrag(PointerEventData eventData) // 드래그 시작
     {
+        hover.Leave(); // 끄는 동안은 툴팁·회색 끔
+
         // 끝나고 돌아갈 자리 기억
         originalParent = transform.parent;
         originalPosition = imageRect.anchoredPosition;

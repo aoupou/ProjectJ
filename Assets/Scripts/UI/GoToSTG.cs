@@ -28,6 +28,11 @@ public class GoToSTG : MonoBehaviour
     }
 
  
+    public static void TestSetMap(MapData map) // 테스트 버튼용: 다음 전투 씬에서 쓸 맵
+    {
+        pendingMap = map;
+    }
+
     internal static MapData TakePendingMap()
     {
         MapData map = pendingMap;
