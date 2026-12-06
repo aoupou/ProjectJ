@@ -28,9 +28,13 @@ public sealed class Upgrade : MonoBehaviour
     {
         int startingHp = Mathf.Max(1, playerData != null ? playerData.hp : fallbackHp);
         int baseMaxHp = Mathf.Max(startingHp, playerData != null ? playerData.maxHp : 0);
-        int baseMoveRange = playerData != null ? playerData.moveRange : 0;
         int index = Mathf.Clamp(healthLevel, 0, HealthBonusByLevel.Length - 1);
         return baseMaxHp + HealthBonusByLevel[index];
+    }
+    public static int GetPlayerMoveRange(CharacterData playerData, int fallbackMoveRange, int moveRangeLevel)
+    {
+        int baseMoveRange = Mathf.Max(0, playerData != null ? playerData.moveRange : fallbackMoveRange);
+        return baseMoveRange + Mathf.Max(0, moveRangeLevel);
     }
 
     [Serializable]

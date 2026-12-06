@@ -8671,7 +8671,6 @@ MonoBehaviour:
   EHpTxt: {fileID: 790504764}
   fallbackPlayerHp: 10
   hpBonusPerUpgrade: 2
-  moveBonusPerUpgrade: 1
   fallbackEnemyHp: 10
   enemyAi: {fileID: 429796458}
   selectWeapon: {fileID: 0}
