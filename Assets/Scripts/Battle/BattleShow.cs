@@ -198,6 +198,16 @@ public class BattleShow : MonoBehaviour
 
         spriteAnimator.SetState(newWeapon, true);
 
+        // 무기 소리 (Resources/Sounds/Sword_1, Gun_1 … 중 랜덤, 길면 자름)
+        if (weapon.weaponType == WeaponType.Magic)
+        {
+            GameSound.Play("Magic", 2.5f);
+        }
+        else
+        {
+            GameSound.Play(weapon.weaponType.ToString(), 1.5f);
+        }
+
         if (weapon.weaponType == WeaponType.Sword) // 검은 범위 가로에 맞춰 크기 (swordSize 대신 sashimiSize)
         {
             FitToRange(weapon, sashimiSize);
@@ -218,7 +228,16 @@ public class BattleShow : MonoBehaviour
         {
             spriteAnimator.SetState("FollowUp", true);
             FitToRange(weapon, marlinSize);
-            yield return new WaitForSeconds(spriteAnimator.Duration);
+
+            // 휘두르는 중간에 맞음 (데미지 숫자·흔들림·소리)
+            float half = spriteAnimator.Duration / 2f;
+            yield return new WaitForSeconds(half);
+            battle.FollowUpHit();
+            yield return new WaitForSeconds(half);
+        }
+        else if (followUp)
+        {
+            battle.FollowUpHit(); // 청새치 그림이 없어도 맞는 연출은 함
         }
 
         WeaponEffect.gameObject.SetActive(false);

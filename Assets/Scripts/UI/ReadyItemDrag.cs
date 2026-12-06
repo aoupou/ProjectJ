@@ -27,6 +27,7 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public void OnBeginDrag(PointerEventData eventData) // 드래그 시작
     {
         hover.Leave(); // 끄는 동안은 툴팁·회색 끔
+        GameSound.Play("Paper"); // 종이 집는 소리
 
         // 끝나고 돌아갈 자리 기억
         originalParent = transform.parent;

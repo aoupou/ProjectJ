@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: PowderBarrel
   m_EditorClassIdentifier: Assembly-CSharp::MapObjectData
   objectType: 5
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: efa6e9120681410693014e861abd1f1d, type: 3}
   supplyRewards: []
   healAmount: 1
   immobilizeTurns: 1
   moveRangePenalty: 1
   stickyLifetimeTurns: 2
   explosionRadius: 1
-  explosionDamage: 0
+  explosionDamage: 3
   laserStartsOn: 0
   laserContactDamage: 0

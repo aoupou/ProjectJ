@@ -191,7 +191,10 @@ public class TestPanel : MonoBehaviour
             string text = item.itemName + " (" + Inventory.ItemCount(item.name) + ")";
 
             if (GUILayout.Button(text, GUILayout.Width(200)))
+            {
                 Inventory.ItemPlus(item.name);
+                RefreshItemUi();
+            }
 
             count++;
 
@@ -206,7 +209,103 @@ public class TestPanel : MonoBehaviour
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
 
-        GUILayout.Label("누르면 1개씩 늘어나요. 장착은 원래 화면에서.");
+        GUILayout.Label("누르면 1개씩 늘어나요.");
+
+        EquipArea();
+    }
+
+    // 장착: 칸 3개 보여주고, 아이템마다 1·2·3칸 버튼 (없는 아이템이면 1개 주고 낌)
+    void EquipArea()
+    {
+        GUILayout.Space(10);
+        GUILayout.Label("[ 장착 ]  (전투·준비화면에 바로 반영)");
+
+        GUILayout.BeginHorizontal();
+
+        for (int slot = 0; slot < Inventory.equipSlots.Length; slot++)
+        {
+            ItemData equipped = ItemDatabase.Get(Inventory.equipSlots[slot]);
+            string name = "비어 있음";
+
+            if (equipped != null)
+                name = equipped.itemName.Replace("\n", " ");
+
+            GUILayout.Label((slot + 1) + "칸: " + name, GUILayout.Width(220));
+
+            if (GUILayout.Button("빼기", GUILayout.Width(60)))
+            {
+                Inventory.DequipItem(slot);
+                RefreshItemUi();
+            }
+        }
+
+        if (GUILayout.Button("전부 빼기", GUILayout.Width(110)))
+        {
+            for (int slot = 0; slot < Inventory.equipSlots.Length; slot++)
+                Inventory.DequipItem(slot);
+
+            RefreshItemUi();
+        }
+
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        // 아이템마다 [1][2][3] 칸 버튼, 한 줄에 2개씩
+        int count = 0;
+        GUILayout.BeginHorizontal();
+
+        foreach (ItemData item in ItemDatabase.All)
+        {
+            GUILayout.Label(item.itemName.Replace("\n", " "), GUILayout.Width(170));
+
+            for (int slot = 0; slot < Inventory.equipSlots.Length; slot++)
+            {
+                if (GUILayout.Button((slot + 1).ToString(), GUILayout.Width(40)))
+                    TestEquip(item.name, slot);
+            }
+
+            GUILayout.Space(30);
+            count++;
+
+            if (count % 2 == 0)
+            {
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+            }
+        }
+
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+    }
+
+    void TestEquip(string key, int slot)
+    {
+        if (Inventory.ItemCount(key) == 0) // 없으면 1개 줌
+            Inventory.ItemPlus(key);
+
+        // 다른 칸에 같은 아이템 있으면 빼고, 이 칸도 비우고 낌 (EquipItem은 중복·빈칸 검사함)
+        for (int i = 0; i < Inventory.equipSlots.Length; i++)
+        {
+            if (Inventory.equipSlots[i] == key)
+                Inventory.DequipItem(i);
+        }
+
+        Inventory.DequipItem(slot);
+        Inventory.EquipItem(key, slot);
+        RefreshItemUi();
+    }
+
+    void RefreshItemUi() // 지금 씬의 아이템 화면 다시 그림
+    {
+        foreach (ItemManager manager in FindObjectsByType<ItemManager>(FindObjectsSortMode.None))
+            manager.TestRefresh();
+
+        foreach (EquipSlotDrop slotDrop in FindObjectsByType<EquipSlotDrop>(FindObjectsSortMode.None))
+            slotDrop.ShowSlot();
+
+        foreach (ReadyItemUI readyUi in FindObjectsByType<ReadyItemUI>(FindObjectsSortMode.None))
+            readyUi.CheakInventory();
     }
 
     void AddAllItems(int amount)

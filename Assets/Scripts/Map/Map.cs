@@ -56,6 +56,9 @@ public class Map : MonoBehaviour
     public CharacterData EnemyData => mapDataAsset?.EnemyData;
     public Color EnemyColor => mapDataAsset.enemyColor; // 스테이지별 적 공격·이동 칸 색
     public Color EnemyHpColor => mapDataAsset.enemyHpColor; // 스테이지별 적 HP 꽃잎 색
+    public string MapName => mapDataAsset.name; // Stg1 ~ Stg4 (스테이지별 소리 고를 때)
+    public bool HasApple(int x, int y) => mapObjects.HasApple(new Vector2Int(x, y)); // 오브젝트 툴팁용
+    public List<MapObjectPlacement> Placements => mapDataAsset.objectPlacements; // 오브젝트 배치 (BattleObjects)
     public int Height => mapDataAsset.height;
 
     private void Awake()
@@ -604,7 +607,7 @@ public class Map : MonoBehaviour
         renderer.sprite = sprite;
         renderer.sortingOrder = 5;
         Vector3 size = sprite.bounds.size;
-        float scale = 0.55f * Mathf.Min(TileWidthSize / size.x, TileHeightSize / size.y);
+        float scale = BattleObjects.ObjectSize * Mathf.Min(TileWidthSize / size.x, TileHeightSize / size.y); // 칸의 0.9배
         view.transform.position = tile.worldPosition;
         view.transform.localScale = new Vector3(scale, scale, 1f);
         view.transform.SetParent(transform, worldPositionStays: true);

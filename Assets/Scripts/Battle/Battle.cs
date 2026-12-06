@@ -97,10 +97,18 @@ public class Battle : MonoBehaviour
         // 손맛 연출 (BattleJuice) + 숨쉬기 (JuiceBreath)
         juice = gameObject.AddComponent<BattleJuice>();
         juice.Setup(this, map, playerFlowers);
+
+        // 왼쪽 위 얼굴 아이콘 (평소 / 맞았을 때)
+        portraits = gameObject.AddComponent<BattlePortraits>();
+        portraits.Setup(map.MapName);
         spriteAnimator.gameObject.AddComponent<JuiceBreath>();
 
         if (enemyTranform != null)
             enemyTranform.gameObject.AddComponent<JuiceBreath>();
+
+        // 판 위 오브젝트 (보급, 압정, 끈적이, 웜홀, 화약통, 레이저)
+        objects = gameObject.AddComponent<BattleObjects>();
+        objects.Setup(this, map);
 
         ShowPlayerHP();
         ShowEnemyHP();
@@ -118,6 +126,12 @@ public class Battle : MonoBehaviour
     {
         if (CurrentStep != Battle_Step.SelectAction)
             return;
+
+        if (objects != null && objects.IsPinned) // 압정에 고정됨
+        {
+            ShowFloatText(spriteAnimator.transform, "압정에 고정됨!", new Color(0.4f, 0.4f, 0.45f));
+            return;
+        }
 
         itemManager?.CancelTargeting();
         ChangeStep(Battle_Step.SelectDirection);
@@ -153,14 +167,14 @@ public class Battle : MonoBehaviour
                 break;
             }
 
-            int damage = selectWeapon.weaponRD[i].damage;
+            int damage = selectWeapon.weaponRD[i].damage + attackBonus; // 보급 공격력
             DamageEnemy(damage);
 
             if (EnemyHp > 0 && playerSkills.TryFollowUp(selectWeapon)) // 추가공격 (청새치)
             {
-                DamageEnemy(damage);
+                EnemyStats.TakeDamage(damage); // HP는 지금 깎고, 숫자·흔들림은 청새치 휘두를 때 (FollowUpHit)
                 followUpThisTurn = true;
-                StartCoroutine(TextAfterEnemyMove("추가공격!", new Color(0.55f, 0.25f, 0.85f)));
+                followUpDamage = damage;
 
                 int maxHpUp = playerSkills.TryEatSushi(selectWeapon); // 최대 강화: 청새치 초밥 → 최대 HP 증가
 
@@ -188,6 +202,7 @@ public class Battle : MonoBehaviour
         Vector2Int direction = battlePreview.AttackDirection;
 
         followUpThisTurn = false;
+        followUpDamage = 0;
         sushiThisTurn = 0;
 
         if (map.HasEnemyTile)
@@ -230,6 +245,8 @@ public class Battle : MonoBehaviour
         while (enemyMoving) // 이동이 먼저
             yield return null;
 
+        objects.HitTiles(attackTiles); // 화약통 터짐, 레이저 켜기/끄기
+
         battleShow.SetFollowUp(followUpThisTurn, sushiThisTurn > 0); // 청새치 추가공격, 초밥 연출
         battleShow.effectOn(weapon, attackTiles, direction, mouseTile); // 공격 이펙트 실행
 
@@ -261,6 +278,7 @@ public class Battle : MonoBehaviour
     private IEnumerator SpearAdvanceAni(Vector3 moveTile) // 창 전진용 이동 애니메이션 (턴 종료는 공격 이펙트 쪽에서 함)
     {
         playerMoving = true;
+        GameSound.Play("PlayerMove", 0.8f);
         spriteAnimator.SetState("WalkingOff", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
@@ -309,10 +327,28 @@ public class Battle : MonoBehaviour
 
         CollectAppleAt(x, y); // 이것도 수정할 예정
 
+        // 오브젝트 (보급·압정·끈적이·웜홀)
+        Vector2Int warpTo;
+        bool warp = objects.PlayerEnter(x, y, out warpTo) && map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out Vector3 warpPosition) && map.SetPlayerTile(warpTo.x, warpTo.y);
+
+        if (warp)
+        {
+            CollectAppleAt(warpTo.x, warpTo.y);
+            objects.PlayerEnter(warpTo.x, warpTo.y, out _); // 도착 칸 효과 (웜홀 연속은 안 함: 빈 칸으로만 감)
+        }
+
         StartEnemyAction(); // 적 행동 시작
         ChangeStep(Battle_Step.TurnEnd); // 턴엔드
 
-        MoveAni(player.GetPositionOnTile(worldPosition)); // 애니메이션 실행
+        if (warp)
+        {
+            map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out Vector3 warpWorld);
+            StartCoroutine(PlayerWarpAni(player.GetPositionOnTile(worldPosition), player.GetPositionOnTile(warpWorld)));
+        }
+        else
+        {
+            MoveAni(player.GetPositionOnTile(worldPosition)); // 애니메이션 실행
+        }
         battlePreview.CleanPreviewColor(); // 색칠한 컬러 되돌리기
 
     }
@@ -349,6 +385,19 @@ public class Battle : MonoBehaviour
         }
         if (!map.SetEnemyTile(x, y))
             return;
+
+        // 웜홀: 일단 웜홀까지 가고, 빈 칸으로 한 번 더
+        Vector2Int warpTo;
+
+        if (objects.EnemyEnter(x, y, out warpTo) && map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out Vector3 warpWorld) && map.SetEnemyTile(warpTo.x, warpTo.y))
+        {
+            StartCoroutine(EnemyWarpAni(enemy.GetPositionOnTile(worldPosition), x, y, enemy.GetPositionOnTile(warpWorld), warpTo.x, warpTo.y));
+            itemManager?.TriggerTrap(x, y);
+            itemManager?.TriggerTrap(warpTo.x, warpTo.y);
+            battlePreview.CleanPreviewColor();
+            return;
+        }
+
         StartCoroutine(EnemyMoveAni(enemy.GetPositionOnTile(worldPosition), x, y)); // 걸어가는 애니메이션 + 이동할 칸 색칠
         itemManager?.TriggerTrap(x, y);
 
@@ -375,6 +424,8 @@ public class Battle : MonoBehaviour
 
     private IEnumerator EnemyMoveAni(Vector3 target, int tileX, int tileY) // 플레이어처럼 사라졌다가 다음 칸에서 나타남
     {
+        GameSound.Play(map.MapName + "EnemyMove", 1f); // 스테이지별 적 이동 소리 (Stg3EnemyMove 등, 없으면 조용)
+
         enemyMoving = true;
         SpriteAnimator anim = EnemyAnimator();
 
@@ -471,6 +522,7 @@ public class Battle : MonoBehaviour
 
         // 빨간 칸 위에 공격 이펙트 (EnemyEffectCollection에 스킬 key로 들어 있는 것만)
         float effectTime = battleShow.EnemyEffectOn(skill, direction);
+        objects.HitTiles(tiles); // 적 공격도 화약통·레이저에 닿음
         duration = Mathf.Max(duration, effectTime);
 
         // 맞았으면 공격 애니메이션 나오는 동안 플레이어 피격 + 데미지 숫자
@@ -489,6 +541,8 @@ public class Battle : MonoBehaviour
                 spriteAnimator.SetState("Hit", true);
                 duration = Mathf.Max(duration, spriteAnimator.Duration);
             }
+
+            portraits.PlayerHit(duration); // 맞는 동안 맞은 얼굴
         }
 
         yield return new WaitForSeconds(duration);
@@ -521,13 +575,16 @@ public class Battle : MonoBehaviour
 
         ShowDamageText(enemyTranform, damage);
         juice.Hit(enemyTranform, spriteAnimator.transform, damage); // 히트스톱·흔들림·번쩍·밀림
-
         SpriteAnimator anim = EnemyAnimator();
 
         if (anim == null || enemyAttacking || !anim.HasState("Hit"))
+        {
+            portraits.EnemyHit(0.6f); // 피격 애니가 없으면 0.6초 동안 맞은 얼굴
             yield break;
+        }
 
         anim.SetState("Hit", true);
+        portraits.EnemyHit(anim.Duration); // 피격 애니 나오는 동안 맞은 얼굴
         yield return new WaitForSeconds(anim.Duration);
 
         if (anim.State == "Hit")
@@ -567,6 +624,20 @@ public class Battle : MonoBehaviour
     // ===== 청새치 초밥 =====
 
     private bool followUpThisTurn; // 이번 공격에서 청새치 추가공격이 나갔는지
+    private int followUpDamage;    // 추가공격 데미지 (청새치 그림 나올 때 보여줌)
+
+    public void FollowUpHit() // BattleShow가 청새치 휘두르는 순간 부름: 데미지 숫자 + 히트스톱·크게 흔들림 + 글자
+    {
+        if (followUpDamage <= 0)
+            return;
+
+        StartCoroutine(EnemyDamageShow(followUpDamage));
+        juice.Shake(juice.bigShakeStrength); // 추가타는 항상 크게
+        ShowFloatText(enemyTranform, "추가공격!", new Color(0.55f, 0.25f, 0.85f));
+        GameSound.Play("Sword", 1.2f);
+
+        followUpDamage = 0;
+    }
     private int sushiThisTurn;     // 이번 공격에서 초밥으로 늘어난 최대 HP (0이면 안 먹음)
 
     public IEnumerator EatSushiAni() // 초밥이 위에서 떨어지고 → 먹는 모션 → 최대 HP 표시 (BattleShow가 공격 이펙트 끝나고 부름)
@@ -678,6 +749,7 @@ public class Battle : MonoBehaviour
     private IEnumerator CoroutineMove(Vector3 moveTile) //애니메이션 종료 후 캐릭터 옮기는 코드
     {
         playerMoving = true;
+        GameSound.Play("PlayerMove", 0.8f);
         spriteAnimator.SetState("WalkingOff", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
@@ -709,6 +781,7 @@ public class Battle : MonoBehaviour
     private void EndTurn() // 턴 종료 후 여러 해야 할 것들 실행
     {
         PlayerStats.TickItemBuffs();
+        objects.TickTurn(); // 압정·끈적이 남은 턴
         int poisonDamage = playerSkills.TickPoison();
         if (poisonDamage > 0 && map.HasEnemyTile && EnemyHp > 0)
             DamageEnemy(poisonDamage); // 버프 및 독 처리 
@@ -734,7 +807,15 @@ public class Battle : MonoBehaviour
         currentStep = nextStep;
     }
 
-    public int Moverange() => PlayerStats.MoveRange; // 이동력 가져오는 놈
+    public int Moverange() // 이동력 가져오는 놈 (보급 +, 끈적이 -)
+    {
+        int range = PlayerStats.MoveRange + moveBonus;
+
+        if (objects != null)
+            range -= objects.MovePenalty;
+
+        return Mathf.Max(1, range);
+    }
 
     //버튼이랑 연계해서 편하게 관리할 수 있게 해주는 친구들(이러면 코드 여러개 작성할 필요 X)
     public void ChooseSword() => ChooseWeapon(UpgradeType.Sword, WeaponType.Sword);
@@ -859,6 +940,84 @@ public class Battle : MonoBehaviour
     {
         if (EnemyStats.IsDead)
             GoClear();
+    }
+
+    // ===== 판 위 오브젝트 (BattleObjects가 부름) =====
+
+    private BattleObjects objects;
+    private BattlePortraits portraits; // 얼굴 아이콘
+    [HideInInspector] public int attackBonus; // 보급: 공격력 +
+    [HideInInspector] public int moveBonus;   // 보급: 이동력 +
+
+    public void ObjectText(bool onPlayer, string message, Color color)
+    {
+        ShowFloatText(onPlayer ? spriteAnimator.transform : enemyTranform, message, color);
+    }
+
+    public void ObjectHealPlayer(int amount)
+    {
+        if (amount > 0)
+            PlayerStats.Heal(Mathf.Min(amount, PlayerMaxHp - PlayerHp));
+
+        ShowPlayerHP();
+    }
+
+    public void ObjectDamagePlayer(int damage) // 화약통·레이저 피해
+    {
+        if (damage <= 0)
+            return;
+
+        PlayerStats.TakeDamage(damage);
+        ShowPlayerHP();
+        ShowDamageText(spriteAnimator.transform, damage);
+        juice.Hit(spriteAnimator.transform, null, damage);
+        portraits.PlayerHit(0.6f);
+    }
+
+    public void ObjectDamageEnemy(int damage)
+    {
+        if (damage <= 0 || EnemyStats.IsDead)
+            return;
+
+        DamageEnemy(damage);
+    }
+
+    public void ObjectShake()
+    {
+        juice.Shake(juice.bigShakeStrength);
+    }
+
+    private IEnumerator PlayerWarpAni(Vector3 holePosition, Vector3 warpPosition) // 웜홀까지 가서 빈 칸으로 한 번 더
+    {
+        playerMoving = true;
+        GameSound.Play("PlayerMove", 0.8f);
+
+        spriteAnimator.SetState("WalkingOff", true);
+        yield return new WaitForSeconds(spriteAnimator.Duration);
+        playerTransform.position = holePosition;
+        spriteAnimator.SetState("WalkingOn", true);
+        yield return new WaitForSeconds(spriteAnimator.Duration);
+
+        ShowFloatText(spriteAnimator.transform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
+
+        spriteAnimator.SetState("WalkingOff", true);
+        yield return new WaitForSeconds(spriteAnimator.Duration);
+        playerTransform.position = warpPosition;
+        Landing(spriteAnimator.transform);
+        spriteAnimator.SetState("WalkingOn", true);
+        yield return new WaitForSeconds(spriteAnimator.Duration);
+
+        spriteAnimator.SetState("Idle", true);
+        playerMoving = false;
+        FinishAnim();
+    }
+
+    private IEnumerator EnemyWarpAni(Vector3 holePosition, int holeX, int holeY, Vector3 warpPosition, int warpX, int warpY)
+    {
+        yield return StartCoroutine(EnemyMoveAni(holePosition, holeX, holeY));
+        enemyMoving = true; // 두 번 사이에 턴이 안 끝나게
+        ShowFloatText(enemyTranform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
+        yield return StartCoroutine(EnemyMoveAni(warpPosition, warpX, warpY));
     }
 
     // ===== 손맛 연출 (BattleJuice) =====

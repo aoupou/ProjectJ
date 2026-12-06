@@ -13,8 +13,23 @@ MonoBehaviour:
   m_Name: SupplyStation
   m_EditorClassIdentifier: Assembly-CSharp::MapObjectData
   objectType: 1
-  sprite: {fileID: 0}
-  supplyRewards: []
+  sprite: {fileID: 21300000, guid: 3af0ede0528749cea3cb48d6fdad40e8, type: 3}
+  supplyRewards:
+  - type: 0
+    amount: 3
+    itemId: 
+  - type: 1
+    amount: 1
+    itemId: 
+  - type: 2
+    amount: 1
+    itemId: 
+  - type: 3
+    amount: 1
+    itemId: 
+  - type: 4
+    amount: 1
+    itemId: 
   healAmount: 1
   immobilizeTurns: 1
   moveRangePenalty: 1
