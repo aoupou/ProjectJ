@@ -860,6 +860,7 @@ MonoBehaviour:
   Success: {fileID: 419337613}
   Fail: {fileID: 1483752999}
   selectedUpgradeImage: {fileID: 764525564}
+  skillRangeImage: {fileID: 627968319}
   upgradeSprites:
   - {fileID: 3463658362275521134, guid: 2d73285446a272e4896989d6523db12e, type: 3}
   - {fileID: 8136247919447479856, guid: 329ec5f58fad5b94abfab729f245d7df, type: 3}
@@ -1971,6 +1972,10 @@ GameObject:
   - component: {fileID: 627968318}
   - component: {fileID: 627968320}
   - component: {fileID: 627968319}
+  - component: {fileID: 627968324}
+  - component: {fileID: 627968323}
+  - component: {fileID: 627968322}
+  - component: {fileID: 627968321}
   m_Layer: 5
   m_Name: SkilRange
   m_TagString: Untagged
@@ -2005,13 +2010,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 627968317}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.7075472, g: 0.7075472, b: 0.7075472, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2020,7 +2025,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 0}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -2036,6 +2041,84 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 627968317}
   m_CullTransparentMesh: 1
+--- !u!114 &627968321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627968317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b21de0c2df2564485c47d85f58d844, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSkillInfo
+  weaponType: 3
+  descriptionText: {fileID: 0}
+  RangeImage: {fileID: 0}
+  SkillRange:
+  - {fileID: 4130640169021434097, guid: 507a84136915917419a5844676319fd9, type: 3}
+  - {fileID: 3465286685962602723, guid: c7285716a6b070e4ea0612baa7fcde6f, type: 3}
+--- !u!114 &627968322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627968317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b21de0c2df2564485c47d85f58d844, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSkillInfo
+  weaponType: 2
+  descriptionText: {fileID: 0}
+  RangeImage: {fileID: 0}
+  SkillRange:
+  - {fileID: -6470460504253458178, guid: b920ac53f8010ae4899b0338e53525be, type: 3}
+  - {fileID: -6470460504253458178, guid: b920ac53f8010ae4899b0338e53525be, type: 3}
+  - {fileID: -4178046375966092550, guid: 0da913d4b1906454aa77ae5ea8e27a6d, type: 3}
+--- !u!114 &627968323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627968317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b21de0c2df2564485c47d85f58d844, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSkillInfo
+  weaponType: 1
+  descriptionText: {fileID: 0}
+  RangeImage: {fileID: 0}
+  SkillRange:
+  - {fileID: 6937817954938267909, guid: 94fde12531d1b30438d6047a8ee679c2, type: 3}
+  - {fileID: 6937817954938267909, guid: 94fde12531d1b30438d6047a8ee679c2, type: 3}
+  - {fileID: 6937817954938267909, guid: 94fde12531d1b30438d6047a8ee679c2, type: 3}
+  - {fileID: 6937817954938267909, guid: 94fde12531d1b30438d6047a8ee679c2, type: 3}
+--- !u!114 &627968324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627968317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b21de0c2df2564485c47d85f58d844, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSkillInfo
+  weaponType: 0
+  descriptionText: {fileID: 0}
+  RangeImage: {fileID: 0}
+  SkillRange:
+  - {fileID: -855298285791758126, guid: 23b12fc6350c5ef439a0c3a9243bc0b5, type: 3}
+  - {fileID: -855298285791758126, guid: 23b12fc6350c5ef439a0c3a9243bc0b5, type: 3}
+  - {fileID: -855298285791758126, guid: 23b12fc6350c5ef439a0c3a9243bc0b5, type: 3}
+  - {fileID: -855298285791758126, guid: 23b12fc6350c5ef439a0c3a9243bc0b5, type: 3}
+  - {fileID: -855298285791758126, guid: 23b12fc6350c5ef439a0c3a9243bc0b5, type: 3}
 --- !u!1 &690289326
 GameObject:
   m_ObjectHideFlags: 0
@@ -2404,7 +2487,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &847502645
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3856,8 +3939,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

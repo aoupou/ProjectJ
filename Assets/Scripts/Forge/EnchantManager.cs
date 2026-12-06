@@ -32,11 +32,19 @@ public class EnchantManager : MonoBehaviour
 
     [Header("강화 항목 이미지")]
     [SerializeField] private Image selectedUpgradeImage;
+    [SerializeField] private Image skillRangeImage;
     [SerializeField] private List<Sprite> upgradeSprites = new List<Sprite>();
 
     // null이면 아직 강화할 항목을 선택하지 않은 상태야.
     private UpgradeType? selectedUpgrade;
     private Coroutine enchantResultRoutine;
+    private WeaponSkillInfo[] weaponRangePreviews;
+
+    private void Awake()
+    {
+        if (skillRangeImage != null)
+            weaponRangePreviews = skillRangeImage.GetComponents<WeaponSkillInfo>();
+    }
 
     private void OnEnable()
     {
@@ -108,6 +116,7 @@ public class EnchantManager : MonoBehaviour
         int level = GameSession.GetUpgradeLevel(type);
         int maxLevel = upgrade.GetMaxLevel(type);
         bool hasNext = upgrade.TryGetUpgradeInfo(type, level, out int cost, out int chance);
+        RefreshSkillRange(type, level);
 
         if (currentLevelText != null)
             if (level == 0)
@@ -146,6 +155,25 @@ public class EnchantManager : MonoBehaviour
                     break;
             }
         }
+    }
+
+    private void RefreshSkillRange(UpgradeType type, int level)
+    {
+        if (skillRangeImage == null || weaponRangePreviews == null)
+            return;
+
+        Sprite sprite = null;
+        foreach (WeaponSkillInfo preview in weaponRangePreviews)
+        {
+            if (preview.WeaponType == type)
+            {
+                sprite = preview.GetRangeSprite(level);
+                break;
+            }
+        }
+
+        skillRangeImage.sprite = sprite;
+        skillRangeImage.enabled = sprite != null;
     }
 
     private void RefreshEnchantButton()

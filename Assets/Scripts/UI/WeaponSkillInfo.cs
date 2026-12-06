@@ -15,26 +15,32 @@ public class WeaponSkillInfo : MonoBehaviour
         ShowDescription();
     }
 
+    public UpgradeType WeaponType => weaponType;
+
+    public Sprite GetRangeSprite(int level)
+    {
+        return SkillRange != null && level >= 0 && level < SkillRange.Length
+            ? SkillRange[level]
+            : null;
+    }
+
     public void ShowDescription()
     {
-        if (descriptionText == null)
-            return;
-        if (SkillRange == null)
+        if (descriptionText == null && RangeImage == null)
             return;
 
         int level = GameSession.GetUpgradeLevel(weaponType);
-        WeaponData weapon = WeaponDatabase.Get($"{weaponType}_{level}");
 
-        descriptionText.text = weapon != null
-            ? weapon.weaponText
-            : "스킬 설명이 없습니다.";
+        if (descriptionText != null)
+        {
+            WeaponData weapon = WeaponDatabase.Get($"{weaponType}_{level}");
+            descriptionText.text = weapon != null ? weapon.weaponText : "스킬 설명이 없습니다.";
+        }
 
-        Sprite RangeSprite = SkillRange != null && level < SkillRange.Length ? SkillRange[level] : null;
-
-        if (RangeImage == null) // 범위 그림 칸이 아직 인스펙터에 안 넣어져 있으면 설명 글만
-            return;
-
-        RangeImage.sprite = RangeSprite;
-        RangeImage.enabled = RangeSprite != null;
+        if (RangeImage != null)
+        {
+            RangeImage.sprite = GetRangeSprite(level);
+            RangeImage.enabled = RangeImage.sprite != null;
+        }
     }
 }
