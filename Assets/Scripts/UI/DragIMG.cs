@@ -59,6 +59,7 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     public void OnBeginDrag(PointerEventData eventData) // 드래그 시작
     {
         dragStartPosition = imageRect.anchoredPosition;
+        GameSound.Play("Paper"); // 쪽지 집는 소리
     }
 
     public void OnDrag(PointerEventData eventData) // 드래그 중

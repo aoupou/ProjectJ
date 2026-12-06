@@ -718,4 +718,19 @@ MonoBehaviour:
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
-  objectPlacements: []
+  objectPlacements:
+  - objectData: {fileID: 11400000, guid: 9e856d244b3647dcbe961410b47c6ea1, type: 2}
+    mode: 1
+    position: {x: 0, y: 0}
+    randomCount: 1
+    laserReceiverPosition: {x: 0, y: 0}
+  - objectData: {fileID: 11400000, guid: 8d6040ea8a964315b38bc3a12c1713fd, type: 2}
+    mode: 1
+    position: {x: 0, y: 0}
+    randomCount: 2
+    laserReceiverPosition: {x: 0, y: 0}
+  - objectData: {fileID: 11400000, guid: 80d41ce03962434b9f56c847a8e32db5, type: 2}
+    mode: 1
+    position: {x: 0, y: 0}
+    randomCount: 2
+    laserReceiverPosition: {x: 0, y: 0}

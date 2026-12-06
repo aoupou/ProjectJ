@@ -32,6 +32,14 @@ public class ItemManager : MonoBehaviour
         SlotsChanged?.Invoke();
     }
 
+    public void TestRefresh() // 테스트 창에서 장착 바꿨을 때: 다 쓴 칸 표시 지우고 아이템 칸 다시 그림
+    {
+        for (int i = 0; i < usedSlots.Length; i++)
+            usedSlots[i] = false;
+
+        SlotsChanged?.Invoke();
+    }
+
     public ItemData GetSlotItem(int slot)
     {
         if (slot < 0 || slot >= usedSlots.Length || usedSlots[slot])
@@ -107,15 +115,22 @@ public class ItemManager : MonoBehaviour
             return false;
 
         traps.Add(tile, item.value);
-        if (item.icon != null)
+
+        // 판 위 그림: 폴라로이드 아이콘 말고 연필깎이만 오려낸 그림 (Resources/Traps/아이템키), 없으면 아이콘
+        Sprite trapSprite = Resources.Load<Sprite>("Traps/" + item.name);
+
+        if (trapSprite == null)
+            trapSprite = item.icon;
+
+        if (trapSprite != null)
         {
             var marker = new GameObject("Sharpener");
             marker.transform.SetParent(transform);
             marker.transform.position = position;
-            float iconSize = Mathf.Max(item.icon.bounds.size.x, item.icon.bounds.size.y);
-            marker.transform.localScale = Vector3.one * (tileSize * 0.5f / iconSize);
+            float iconSize = Mathf.Max(trapSprite.bounds.size.x, trapSprite.bounds.size.y);
+            marker.transform.localScale = Vector3.one * (tileSize * BattleObjects.ObjectSize / iconSize); // 칸의 0.9배
             SpriteRenderer renderer = marker.AddComponent<SpriteRenderer>();
-            renderer.sprite = item.icon;
+            renderer.sprite = trapSprite;
             renderer.sortingOrder = 2;
         }
         return true;

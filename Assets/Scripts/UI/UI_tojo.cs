@@ -64,22 +64,54 @@ public class UI_tojo : MonoBehaviour
     {
         ui.SetActive(true);
         map_size.text = "스테이지1 정보";
+        ShowStageCard(1);
     }
     private void OpenStage2()
     {
         ui.SetActive(true);
         map_size.text = "스테이지2 정보";
+        ShowStageCard(2);
     }
     private void OpenStage3()
     {
         ui.SetActive(true);
         map_size.text = "스테이지3 정보";
+        ShowStageCard(3);
     }
     private void OpenStage4()
     {
         ui.SetActive(true);
         map_size.text = "스테이지4 정보";
+        ShowStageCard(4);
     }
+    // 스테이지 정보 카드 (Resources/StageInfo/stage_1~4.png)
+    // 쪽지 4개가 각자 UI_tojo를 가지고 있어서 카드는 하나만 만들어 같이 씀
+    private static Image stageCard;
+
+    private void ShowStageCard(int stage)
+    {
+        if (stageCard == null) // 처음엔 코드로 만듦 (씬 수정 없음)
+        {
+            GameObject cardObject = new GameObject("StageCard", typeof(RectTransform));
+            cardObject.transform.SetParent(map_size.transform.parent, false);
+            cardObject.transform.SetSiblingIndex(map_size.transform.GetSiblingIndex()); // 화이트보드 위, 쪽지 아래
+
+            stageCard = cardObject.AddComponent<Image>();
+            stageCard.preserveAspect = true;
+            stageCard.raycastTarget = false;
+
+            // 화이트보드 오른쪽 빈 곳 (네모칸 옆)
+            RectTransform cardRect = cardObject.GetComponent<RectTransform>();
+            cardRect.anchoredPosition = new Vector2(515f, 314f);
+            cardRect.sizeDelta = new Vector2(740f, 324f);
+        }
+
+        stageCard.sprite = Resources.Load<Sprite>("StageInfo/stage_" + stage);
+        stageCard.gameObject.SetActive(true);
+
+        map_size.gameObject.SetActive(false); // "스테이지N 정보" 글자 대신 카드
+    }
+
     private void Only_UI()
     {
         ui.SetActive(true);

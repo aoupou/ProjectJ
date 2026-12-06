@@ -21,6 +21,7 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
     public void OnDrop(PointerEventData eventData) // 이 칸 위에서 드래그를 놓았을 때
     {
         ReadyItemDrag drag = eventData.pointerDrag.GetComponent<ReadyItemDrag>();
+        GameSound.Play("Paper"); // 장착 칸에 놓는 소리
 
         if (drag == null) // 아이템 아이콘이 아니면 무시
         {
@@ -54,7 +55,7 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
         ShowSlot();
     }
 
-    private void ShowSlot() // 지금 칸에 낀 아이템대로 아이콘 보여주기
+    public void ShowSlot() // 지금 칸에 낀 아이템대로 아이콘 보여주기 (테스트 창에서도 부름)
     {
         string key = Inventory.equipSlots[slotIndex];
 

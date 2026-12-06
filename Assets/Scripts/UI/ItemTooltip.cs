@@ -37,6 +37,19 @@ public class ItemTooltip : MonoBehaviour
         instance.FollowMouse();
     }
 
+    // 아이템 말고 아무 글이나 (판 위 오브젝트 툴팁)
+    public static void ShowText(string title, string body)
+    {
+        if (instance == null)
+        {
+            Make();
+        }
+
+        instance.text.text = "<b>" + title + "</b>\n<size=80%>" + body + "</size>";
+        instance.box.gameObject.SetActive(true);
+        instance.FollowMouse();
+    }
+
     public static void Hide()
     {
         if (instance != null)

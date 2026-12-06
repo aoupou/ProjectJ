@@ -23,6 +23,7 @@ public class ReadyItemUI : MonoBehaviour
             else
             {
                 int count = Inventory.ItemCount(itemKeys[i]);
+                itemDatas[i].gameObject.SetActive(true); // 테스트 창에서 늘렸을 때 다시 보이게
                 ItemCount[i].text = count.ToString() + "개";
             } 
         }

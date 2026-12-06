@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Thumbtack
   m_EditorClassIdentifier: Assembly-CSharp::MapObjectData
   objectType: 2
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 02ea743ec0ee42fca87c942591cab9c3, type: 3}
   supplyRewards: []
   healAmount: 1
   immobilizeTurns: 1
