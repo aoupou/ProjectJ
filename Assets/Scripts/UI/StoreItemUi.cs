@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
 
@@ -41,8 +42,14 @@ public class StoreItemUi : MonoBehaviour
 
         if (SelectItem == null)
             return;
-        if (otherWindow.gameObject.activeSelf) // 반대쪽 창이 열려 있으면 그건 닫고 이걸 엶 (원래는 아무 반응 없었음)
-            otherWindow.HideDetail();
+        if (otherWindow.gameObject.activeSelf)
+        {
+            // 반대쪽 창 위(구매 버튼 근처 등)를 누른 거면 무시 (창 밑에 깔린 아이템이 눌려서 바뀌는 것 막기)
+            if (otherWindow.MouseOnWindow())
+                return;
+
+            otherWindow.HideDetail(); // 창 밖 아이템을 누르면 반대쪽 창 닫고 이걸 엶
+        }
 
         icon.sprite = SelectItem.icon;
         Title.text = SelectItem.itemName;
@@ -85,6 +92,20 @@ public class StoreItemUi : MonoBehaviour
     /// 상세보기 창 끄기 함수 
     /// </summary>
     /// <param name="key"></param>
+    public bool MouseOnWindow() // 마우스가 이 창 위에 있는지
+    {
+        if (Mouse.current == null)
+            return false;
+
+        Canvas canvas = GetComponentInParent<Canvas>();
+        Camera camera = null;
+
+        if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            camera = canvas.worldCamera;
+
+        return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, Mouse.current.position.ReadValue(), camera);
+    }
+
     public void HideDetail()
     {
         gameObject.SetActive(false);
