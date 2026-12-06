@@ -30,6 +30,11 @@ public abstract class CharacterStats
         CurrentHp = startingHp;
         MoveRange = moveRange;
     }
+    public void TestSetHp(int hp) // 테스트 창: HP 바로 정하기 (최대 HP까지)
+    {
+        CurrentHp = Math.Max(0, Math.Min(hp, MaxHp));
+    }
+
     public void TakeDamage(int damage)
     {
         if (damage < 0)

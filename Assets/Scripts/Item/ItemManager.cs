@@ -51,17 +51,31 @@ public class ItemManager : MonoBehaviour
 
     public bool ItemUse(int slot)
     {
-        if (battle == null || battle.CurrentStep != Battle.Battle_Step.SelectAction)
+        if (battle == null)
             return false;
+
+        if (battle.CurrentStep != Battle.Battle_Step.SelectAction)
+        {
+            UiJuice.Toast("지금은 아이템을 쓸 수 없어요");
+            return false;
+        }
 
         bool cancel = targetingSlot == slot;
         CancelTargeting();
+
+        if (slot >= 0 && slot < usedSlots.Length && usedSlots[slot])
+        {
+            UiJuice.Toast("이번 전투에서 이미 쓴 아이템이에요");
+            return false;
+        }
+
         ItemData item = GetSlotItem(slot);
         if (item == null || cancel)
             return false;
 
         if (!CanUse(item)) // 지금 못 쓰는 아이템 (예: 복구할 칸이 없는 포스트잇)
         {
+            UiJuice.Toast("복구할 칸이 없어요");
             return false;
         }
 
@@ -94,8 +108,14 @@ public class ItemManager : MonoBehaviour
     {
         int slot = targetingSlot;
         ItemData item = GetSlotItem(slot);
-        if (item == null || !battle.TryApplyItemAt(item, x, y))
+        if (item == null)
             return;
+
+        if (!battle.TryApplyItemAt(item, x, y))
+        {
+            UiJuice.Toast(battle.ItemFailReason(item, x, y));
+            return;
+        }
 
         CancelTargeting();
         Consume(slot);
@@ -104,6 +124,7 @@ public class ItemManager : MonoBehaviour
 
     private void Consume(int slot)
     {
+        BattleRecord.Item(GetSlotItem(slot)); // 테스트 창 기록: 쓴 아이템
         Inventory.UseItem(Inventory.equipSlots[slot], slot);
         usedSlots[slot] = true;
         SlotsChanged?.Invoke();

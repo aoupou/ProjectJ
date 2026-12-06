@@ -16,11 +16,19 @@ public class StoreItemUi : MonoBehaviour
     
 
     private ItemData SelectItem;
+    private bool opened; // ShowDetail로 열린 적 있음 (Start가 닫지 않게)
+
+    void Awake() // 새 공책 그림으로 바꾸고 글자·버튼 위치 맞춤 (ShopBookLayout)
+    {
+        ShopBookLayout.Apply(this, icon, Title, Concept, Detailstring, price, haveCount, buyMessage);
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        gameObject.SetActive(false);
+        // 씬에서 꺼져 있던 창은 처음 열릴 때 Start가 불림 → 그때 끄면 처음 한 번은 열리자마자 닫힘 (상세창 가끔 안 뜨던 버그)
+        if (!opened)
+            gameObject.SetActive(false);
     }
 
     /// <summary>
@@ -33,8 +41,8 @@ public class StoreItemUi : MonoBehaviour
 
         if (SelectItem == null)
             return;
-        if (otherWindow.gameObject.activeSelf)
-            return;
+        if (otherWindow.gameObject.activeSelf) // 반대쪽 창이 열려 있으면 그건 닫고 이걸 엶 (원래는 아무 반응 없었음)
+            otherWindow.HideDetail();
 
         icon.sprite = SelectItem.icon;
         Title.text = SelectItem.itemName;
@@ -45,7 +53,9 @@ public class StoreItemUi : MonoBehaviour
 
         buyMessage.text = "";
 
+        opened = true;
         gameObject.SetActive(true);
+        UiJuice.PopIn(this); // 창이 톡 열림
     }
     /// <summary>
     /// 아이템 구매 버튼 함수 
@@ -58,6 +68,7 @@ public class StoreItemUi : MonoBehaviour
         {
             buyMessage.color = Color.red;
             buyMessage.text = "구슬이 부족해요";
+            UiJuice.Shake(buyMessage); // 덜덜
             return;
         }
 
@@ -66,6 +77,9 @@ public class StoreItemUi : MonoBehaviour
 
         buyMessage.color = Color.black;
         buyMessage.text = "구매 완료";
+        UiJuice.Punch(haveCount); // 보유 개수 톡
+        UiJuice.Punch(icon, 0.15f);
+        UiJuice.Punch(buyMessage);
     }
     /// <summary>
     /// 상세보기 창 끄기 함수 

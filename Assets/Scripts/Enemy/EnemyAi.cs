@@ -3,6 +3,11 @@ using System.Collections.Generic;
 
 public class EnemyAi : MonoBehaviour
 {
+    // 테스트 창 '상황' 탭 토글 (이번 플레이 동안만)
+    public static bool TestStayStill;          // 적 제자리 (이동 안 함)
+    public static bool TestNoAttack;           // 적 공격 안 함
+    public static EnemySkillData TestOnlySkill; // 이 스킬만 씀 (null이면 원래대로)
+
     [SerializeField] CharacterData characterData;
     public CharacterData StatsData => map != null && map.EnemyData != null
         ? map.EnemyData : characterData;
@@ -42,6 +47,9 @@ public class EnemyAi : MonoBehaviour
     }
     public void Active()
     {
+        aggression = StatsData.aggression; // 테스트 창에서 바꾼 값이 바로 들어가게 매번 읽음
+        distance = StatsData.distance;
+
         playerX = map.PlayerTileX;
         playerY = map.PlayerTileY;
 
@@ -52,6 +60,12 @@ public class EnemyAi : MonoBehaviour
         enemyCanMove = true;
 
         FindAbleSkill(); // b  
+
+        if (TestOnlySkill != null) // 테스트: 이 스킬만
+            ableEnemySkills.RemoveAll(skill => skill != TestOnlySkill);
+
+        if (TestNoAttack) // 테스트: 공격 안 함
+            ableEnemySkills.Clear();
         if (ableEnemySkills.Count > 0) //b-1 
         {
             bool aggaressTest = AggressionTest();
@@ -81,7 +95,7 @@ public class EnemyAi : MonoBehaviour
         {
             enemyCanMove = TryMoveEnemy(DistanceMove());
 
-            if (!enemyCanMove && enemySkills.Count > 0) // 이동 못 하면 플레이어 쪽으로 공격 (안 닿아서 모션·빨간 칸만)
+            if (!enemyCanMove && enemySkills.Count > 0 && !TestNoAttack) // 이동 못 하면 플레이어 쪽으로 공격 (안 닿아서 모션·빨간 칸만)
             {
                 EnemySkillData missSkill = AtpTest(enemySkills);
                 battle.PlayEnemyAttack(missSkill, PlayerDirection());
@@ -370,6 +384,9 @@ public class EnemyAi : MonoBehaviour
     }
     private bool TryMoveEnemy(Vector2Int destination)
     {
+        if (TestStayStill) // 테스트: 제자리
+            return false;
+
         int startX = map.EnemyTileX;
         int startY = map.EnemyTileY;
 

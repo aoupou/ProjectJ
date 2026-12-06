@@ -51,6 +51,7 @@ public class BattleJuice : MonoBehaviour
 
     public void Setup(Battle owner, Map battleMap, HpFlowers flowers)
     {
+        TakeSettings();
         battle = owner;
         map = battleMap;
         playerFlowers = flowers;
@@ -100,7 +101,7 @@ public class BattleJuice : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(time);
 
-        Time.timeScale = slowScale; // 슬로우모션 중이었으면 그 속도로
+        Time.timeScale = slowScale * JuiceSettings.gameSpeed; // 슬로우모션 중이었으면 그 속도로 (테스트 창 게임 속도 곱함)
         stopping = false;
     }
 
@@ -119,6 +120,8 @@ public class BattleJuice : MonoBehaviour
 
     void LateUpdate()
     {
+        TakeSettings(); // 테스트 창에서 바꾼 숫자 바로 적용
+
         // 흔들림: 지난 프레임에 더한 만큼 빼고, 새로 더함 (카메라를 다른 데서 옮겨도 안 꼬이게)
         if (shakeCamera != null)
         {
@@ -139,6 +142,21 @@ public class BattleJuice : MonoBehaviour
         }
 
         LowHpBlink();
+    }
+
+    void TakeSettings() // JuiceSettings(테스트 창 '연출' 탭) 숫자 가져오기
+    {
+        hitStopTime = JuiceSettings.hitStopTime;
+        bigHitStopTime = JuiceSettings.bigHitStopTime;
+        bigDamage = JuiceSettings.bigDamage;
+        shakeStrength = JuiceSettings.shakeStrength;
+        bigShakeStrength = JuiceSettings.bigShakeStrength;
+        shakeTime = JuiceSettings.shakeTime;
+        flashTime = JuiceSettings.flashTime;
+        nudgeDistance = JuiceSettings.nudgeDistance;
+        lowHpRate = JuiceSettings.lowHpRate;
+        defeatSlowScale = JuiceSettings.defeatSlowScale;
+        defeatTime = JuiceSettings.defeatTime;
     }
 
     // ===== 번쩍임 =====
@@ -293,7 +311,7 @@ public class BattleJuice : MonoBehaviour
     public IEnumerator DefeatAni(Transform target) // 슬로우모션 + 납작해지면서 투명하게
     {
         slowScale = defeatSlowScale;
-        Time.timeScale = slowScale;
+        Time.timeScale = slowScale * JuiceSettings.gameSpeed;
 
         Shake(bigShakeStrength);
 
@@ -327,11 +345,11 @@ public class BattleJuice : MonoBehaviour
         }
 
         slowScale = 1f;
-        Time.timeScale = 1f;
+        Time.timeScale = JuiceSettings.gameSpeed;
     }
 
     void OnDestroy()
     {
-        Time.timeScale = 1f; // 씬 바뀔 때 멈춘 채로 남지 않게
+        Time.timeScale = JuiceSettings.gameSpeed; // 씬 바뀔 때 멈춘 채로 남지 않게
     }
 }

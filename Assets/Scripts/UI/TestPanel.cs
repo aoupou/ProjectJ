@@ -4,8 +4,8 @@ using UnityEngine.SceneManagement;
 
 // 플레이 테스트용 버튼 (에디터, 개발 빌드에서만 나옴)
 // 씬에 안 붙여도 게임 시작하면 저절로 생김. F1 또는 왼쪽 위 "테스트" 버튼으로 열고 닫음
-// 탭: 기본 / 강화 / 아이템 / 이동 / 전투 / 적 공격
-public class TestPanel : MonoBehaviour
+// 탭: 기본 / 강화 / 아이템 / 이동 / 전투 / 적 공격 / 연출 / 밸런스 / 상황 / 기록 / 편의
+public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상황·기록·편의)은 TestPanelPlan.cs
 {
     bool open;
     int tab;
@@ -15,7 +15,8 @@ public class TestPanel : MonoBehaviour
 
     List<EnemySkillData> skills; // 스테이지 보스 스킬 전부 (보스 → 스킬 이름 순)
 
-    string[] tabNames = { "기본", "강화", "아이템", "이동", "전투", "적 공격" };
+    string[] tabNames = { "기본", "강화", "아이템", "이동", "전투", "적 공격", "연출", "밸런스", "상황", "기록", "편의" };
+    string copiedText = ""; // 연출 탭: 방금 복사한 값 목록
 
     // 강화 종류별 이름과 최대 단계 (Upgrade.cs 기본 규칙 개수, 무기는 Resources/Weapons 에셋 개수와 같음)
     UpgradeType[] upgradeTypes = { UpgradeType.Sword, UpgradeType.Spear, UpgradeType.Gun, UpgradeType.Magic, UpgradeType.Health, UpgradeType.MoveRange };
@@ -58,7 +59,9 @@ public class TestPanel : MonoBehaviour
             return;
 
         float height = screenHeight * 0.5f; // 화면 아래 절반
-        GUILayout.BeginArea(new Rect(10, screenHeight - height - 10, screenWidth - 20, height), GUI.skin.box);
+        panelRect = new Rect(10, screenHeight - height - 10, screenWidth - 20, height);
+        panelScale = scale;
+        GUILayout.BeginArea(panelRect, GUI.skin.box);
 
         tab = GUILayout.Toolbar(tab, tabNames, GUILayout.Height(30));
         scroll = GUILayout.BeginScrollView(scroll);
@@ -75,8 +78,18 @@ public class TestPanel : MonoBehaviour
             MoveTab();
         else if (tab == 4)
             BattleTab(battle);
-        else
+        else if (tab == 5)
             EnemyAttackTab(battle);
+        else if (tab == 6)
+            JuiceTab();
+        else if (tab == 7)
+            BalanceTab();
+        else if (tab == 8)
+            SituationTab(battle);
+        else if (tab == 9)
+            RecordTab();
+        else
+            ToolTab(battle);
 
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -165,6 +178,98 @@ public class TestPanel : MonoBehaviour
     void SetUpgrade(int index, int level)
     {
         GameSession.SaveUpgradeResult(upgradeTypes[index], GameSession.Beads, level); // 구슬은 그대로
+    }
+
+    // ===== 연출 (손맛 숫자) =====
+    // 플레이하면서 바로 바꿔 보고, 마음에 들면 "값 복사" → 기획서에 붙여 넣기
+
+    void JuiceTab()
+    {
+        GUILayout.BeginHorizontal();
+
+        if (GUILayout.Button("기본값으로", GUILayout.Width(130)))
+        {
+            JuiceSettings.ResetAll();
+            GameSound.volume = 1f;
+            GameSound.groupVolumes.Clear();
+        }
+
+
+
+        if (GUILayout.Button("값 복사 (기획서용)", GUILayout.Width(180)))
+        {
+            copiedText = JuiceSettings.ToText();
+            GUIUtility.systemCopyBuffer = copiedText;
+        }
+
+        GUILayout.Label("  바꾸면 바로 적용 (이번 플레이 동안만). 정한 값은 '값 복사'로");
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        GUILayout.Label("[ 전투 - 맞을 때 ]");
+        JuiceSettings.hitStopTime = Slider("히트스톱 보통 (초)", JuiceSettings.hitStopTime, 0f, 0.3f);
+        JuiceSettings.bigHitStopTime = Slider("히트스톱 센 공격 (초)", JuiceSettings.bigHitStopTime, 0f, 0.5f);
+        JuiceSettings.bigDamage = Mathf.RoundToInt(Slider("센 공격 기준 피해", JuiceSettings.bigDamage, 1f, 20f));
+        JuiceSettings.shakeStrength = Slider("화면 흔들림 보통", JuiceSettings.shakeStrength, 0f, 0.4f);
+        JuiceSettings.bigShakeStrength = Slider("화면 흔들림 센 공격", JuiceSettings.bigShakeStrength, 0f, 0.6f);
+        JuiceSettings.shakeTime = Slider("흔들림 시간 (초)", JuiceSettings.shakeTime, 0.02f, 0.6f);
+        JuiceSettings.flashTime = Slider("피격 번쩍 시간 (초)", JuiceSettings.flashTime, 0f, 0.5f);
+        JuiceSettings.nudgeDistance = Slider("맞고 밀리는 거리 (칸)", JuiceSettings.nudgeDistance, 0f, 0.6f);
+
+        GUILayout.Label("[ 전투 - 기타 ]");
+        JuiceSettings.lowHpRate = Slider("HP 깜빡임 기준 (최대 HP 비율)", JuiceSettings.lowHpRate, 0f, 1f);
+        JuiceSettings.defeatSlowScale = Slider("적 쓰러짐 슬로우 (배속)", JuiceSettings.defeatSlowScale, 0.05f, 1f);
+        JuiceSettings.defeatTime = Slider("적 쓰러짐 시간 (초)", JuiceSettings.defeatTime, 0.1f, 3f);
+        JuiceSettings.breathSize = Slider("숨쉬기 크기", JuiceSettings.breathSize, 0f, 0.1f);
+        JuiceSettings.breathSpeed = Slider("숨쉬기 빠르기", JuiceSettings.breathSpeed, 0f, 8f);
+
+        GUILayout.Label("[ 전투 - 칸 ]");
+        JuiceSettings.hoverAlpha = Slider("마우스 칸 밝기", JuiceSettings.hoverAlpha, 0f, 1f);
+        JuiceSettings.hoverDimAlpha = Slider("마우스 칸 밝기 (못 가는 칸)", JuiceSettings.hoverDimAlpha, 0f, 1f);
+        JuiceSettings.clickRingSize = Slider("클릭 테두리 크기 (칸)", JuiceSettings.clickRingSize, 1f, 3f);
+        JuiceSettings.clickRingTime = Slider("클릭 테두리 시간 (초)", JuiceSettings.clickRingTime, 0.05f, 1f);
+        JuiceSettings.badClickTime = Slider("못 가는 칸 깜빡임 (초)", JuiceSettings.badClickTime, 0.05f, 1f);
+
+        GUILayout.Label("[ 소리 ]");
+        GameSound.volume = Slider("효과음 전체 크기", GameSound.volume, 0f, 1f);
+
+        foreach (string group in GameSound.GroupNames()) // 소리 종류별 + 들어보기 버튼
+        {
+            GUILayout.BeginHorizontal();
+            float value = Slider("  " + group, GameSound.GroupVolume(group), 0f, 2f);
+            GameSound.groupVolumes[group] = value;
+
+            if (GUILayout.Button("▶", GUILayout.Width(40)))
+                GameSound.Play(group, 1.5f);
+
+            GUILayout.EndHorizontal();
+        }
+
+        GUILayout.Label("[ UI ]");
+        JuiceSettings.buttonHoverScale = Slider("버튼 올림 크기 (배)", JuiceSettings.buttonHoverScale, 1f, 1.3f);
+        JuiceSettings.buttonPressScale = Slider("버튼 누름 크기 (배)", JuiceSettings.buttonPressScale, 0.7f, 1f);
+        JuiceSettings.buttonReleaseScale = Slider("버튼 뗌 크기 (배)", JuiceSettings.buttonReleaseScale, 1f, 1.4f);
+        JuiceSettings.fadeTime = Slider("화면 전환 페이드 (초)", JuiceSettings.fadeTime, 0.05f, 1.5f);
+        JuiceSettings.popInTime = Slider("창 열림 시간 (초)", JuiceSettings.popInTime, 0.05f, 1f);
+        JuiceSettings.toastTime = Slider("안내 쪽지 시간 (초)", JuiceSettings.toastTime, 0.5f, 4f);
+
+        if (copiedText != "")
+        {
+            GUILayout.Label("복사됨 ↓ (기획서에 붙여 넣기)");
+            GUILayout.TextArea(copiedText);
+        }
+    }
+
+    float Slider(string label, float value, float min, float max) // 이름 + 슬라이더 + 숫자
+    {
+        GUILayout.BeginHorizontal();
+        GUILayout.Label(label, GUILayout.Width(280));
+        value = GUILayout.HorizontalSlider(value, min, max, GUILayout.Width(300));
+        value = Mathf.Round(value * 1000f) / 1000f; // 소수 셋째 자리까지
+        GUILayout.Label(value.ToString(), GUILayout.Width(80));
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+        return value;
     }
 
     // ===== 아이템 =====

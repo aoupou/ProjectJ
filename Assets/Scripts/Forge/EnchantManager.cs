@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class EnchantManager : MonoBehaviour
@@ -194,11 +195,11 @@ public class EnchantManager : MonoBehaviour
                 break;
 
             case UpgradeResult.NotEnoughBeads:
-                Debug.Log("구슬 부족.", this);
+                UiJuice.Toast("구슬이 부족해요");
                 break;
 
             case UpgradeResult.MaxLevel:
-                Debug.Log("최대 강화 단계.", this);
+                UiJuice.Toast("이미 최대 강화예요");
                 break;
 
             case UpgradeResult.InvalidRule:
@@ -217,7 +218,34 @@ public class EnchantManager : MonoBehaviour
         Success.SetActive(succeeded);
         Fail.SetActive(!succeeded);
 
-        yield return new WaitForSecondsRealtime(3f);
+        // 손맛: 성공은 톡 튀며 등장, 실패는 덜덜
+        if (succeeded)
+        {
+            UiJuice.PopIn(Success.transform);
+            UiJuice.FlashImage(selectedUpgradeImage, new Color(1f, 0.95f, 0.5f), 0.5f); // 무기 그림 노랗게 번쩍
+            UiJuice.Punch(selectedUpgradeImage, 0.35f);                             // 크게 톡
+            UiJuice.Punch(currentLevelText, 0.4f);
+        }
+        else
+        {
+            // 실패는 살짝만 (너무 과격하다고 해서 줄임): 창 조금 흔들기 + 무기 그림 살짝 회색
+            UiJuice.Shake(Fail.transform, 8f);
+            UiJuice.Shake(selectedUpgradeImage, 4f);
+            UiJuice.FlashImage(selectedUpgradeImage, new Color(0.6f, 0.6f, 0.6f), 0.6f);
+        }
+
+        // 클릭하면 바로 닫힘 (안 누르면 3초 뒤 닫힘). 닫히면 바로 다시 강화 가능
+        yield return null; // 강화 버튼 누른 그 클릭은 빼고
+        float time = 0f;
+
+        while (time < 3f)
+        {
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                break;
+
+            time += Time.unscaledDeltaTime;
+            yield return null;
+        }
 
         Success.SetActive(false);
         Fail.SetActive(false);

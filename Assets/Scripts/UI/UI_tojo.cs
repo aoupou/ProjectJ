@@ -108,6 +108,7 @@ public class UI_tojo : MonoBehaviour
 
         stageCard.sprite = Resources.Load<Sprite>("StageInfo/stage_" + stage);
         stageCard.gameObject.SetActive(true);
+        UiJuice.PopIn(stageCard); // 카드 톡
 
         map_size.gameObject.SetActive(false); // "스테이지N 정보" 글자 대신 카드
     }

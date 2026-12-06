@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using System;
 using System.IO;
@@ -163,7 +164,48 @@ public sealed class Upgrade : MonoBehaviour
 
     public int GetMaxLevel(UpgradeType type) => GetRules(type)?.Length ?? 0;
 
+    // ===== 테스트 창 '밸런스'에서 바꾼 강화 규칙 (이번 플레이 동안만) =====
+    // 키 "Sword_0" = 칼 0강 → 1강, 값 x = 비용, y = 성공 확률
+    public static Dictionary<string, Vector2Int> TestRules = new Dictionary<string, Vector2Int>();
+
+    public int RuleCount(UpgradeType type)
+    {
+        UpgradeRule[] rules = GetRules(type);
+        return rules == null ? 0 : rules.Length;
+    }
+
+    public Vector2Int Rule(UpgradeType type, int level) // (비용, 확률)
+    {
+        UpgradeRule[] rules = GetRules(type);
+
+        if (rules == null || level < 0 || level >= rules.Length)
+            return Vector2Int.zero;
+
+        return new Vector2Int(rules[level].costBeads, rules[level].successPercent);
+    }
+
     private UpgradeRule[] GetRules(UpgradeType type)
+    {
+        UpgradeRule[] rules = GetBaseRules(type);
+
+        if (rules == null || TestRules.Count == 0)
+            return rules;
+
+        // 테스트 값이 있으면 복사본에 덮어써서 돌려줌 (원래 배열은 그대로)
+        UpgradeRule[] copy = (UpgradeRule[])rules.Clone();
+
+        for (int i = 0; i < copy.Length; i++)
+        {
+            Vector2Int rule;
+
+            if (TestRules.TryGetValue(type + "_" + i, out rule))
+                copy[i] = new UpgradeRule(rule.x, rule.y);
+        }
+
+        return copy;
+    }
+
+    private UpgradeRule[] GetBaseRules(UpgradeType type)
     {
         switch (type)
         {

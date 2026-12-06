@@ -10,9 +10,35 @@ using UnityEngine.UI;
 // 씬이 열릴 때마다 모든 버튼에 클릭음(Click)을 붙임
 public class GameSound : MonoBehaviour
 {
-    public static float volume = 0.7f; // 전체 효과음 크기
+    public static float volume = 1f; // 전체 효과음 크기 (테스트 창 '연출' 탭에서 조절)
+
+    // 파일마다 녹음 크기가 달라서, 시작할 때 소리마다 크기를 재서 맞춤 (큰 소리는 줄여서 작은 쪽에 맞춤)
+    Dictionary<AudioClip, float> clipGains = new Dictionary<AudioClip, float>();
 
     static GameSound instance;
+
+    // 소리 종류별 크기 (테스트 창 '연출' 탭에서 조절, 없으면 1)
+    public static Dictionary<string, float> groupVolumes = new Dictionary<string, float>();
+
+    public static float GroupVolume(string group)
+    {
+        float value;
+
+        if (groupVolumes.TryGetValue(group, out value))
+            return value;
+
+        return 1f;
+    }
+
+    public static List<string> GroupNames() // 있는 소리 종류 이름들 (Click, Gun ...)
+    {
+        if (instance == null)
+            Make();
+
+        List<string> names = new List<string>(instance.groups.Keys);
+        names.Sort();
+        return names;
+    }
 
     Dictionary<string, List<AudioClip>> groups = new Dictionary<string, List<AudioClip>>();
     List<AudioSource> sources = new List<AudioSource>();
@@ -33,7 +59,11 @@ public class GameSound : MonoBehaviour
         AudioClip clip = clips[Random.Range(0, clips.Count)];
         AudioSource source = instance.FreeSource();
         source.clip = clip;
-        source.volume = volume * groupVolume;
+        float gain;
+
+        if (!instance.clipGains.TryGetValue(clip, out gain)) // 못 잰 소리는 그대로
+            gain = 1f;
+        source.volume = volume * groupVolume * gain * GroupVolume(group);
         source.Play();
 
         if (maxTime > 0f && clip.length > maxTime)
@@ -54,6 +84,7 @@ public class GameSound : MonoBehaviour
 
     static void Make()
     {
+
         GameObject root = new GameObject("GameSound");
         DontDestroyOnLoad(root);
         instance = root.AddComponent<GameSound>();
@@ -82,6 +113,76 @@ public class GameSound : MonoBehaviour
 
             groups[group].Add(clip);
         }
+
+        MeasureLoudness(clips);
+    }
+
+    // 소리마다 "제일 큰 순간"의 크기를 재고, 작은 편(아래에서 1/4쯤) 소리에 맞춰 나머지를 줄임
+    void MeasureLoudness(AudioClip[] clips)
+    {
+        Dictionary<AudioClip, float> loudness = new Dictionary<AudioClip, float>();
+        List<float> values = new List<float>();
+
+        foreach (AudioClip clip in clips)
+        {
+            float loud = Loudness(clip);
+
+            if (loud > 0.0001f)
+            {
+                loudness[clip] = loud;
+                values.Add(loud);
+            }
+        }
+
+        if (values.Count == 0)
+            return;
+
+        values.Sort();
+        float target = values[values.Count / 4]; // 작은 편 소리 크기
+
+        foreach (AudioClip clip in clips)
+        {
+            float gain = 1f;
+
+            if (loudness.ContainsKey(clip))
+                gain = Mathf.Clamp(target / loudness[clip], 0.05f, 1f); // 키우는 건 못 해서 1이 최대
+
+            clipGains[clip] = gain;
+        }
+    }
+
+    // 0.05초씩 잘라서 크기(RMS)를 재고 제일 큰 구간 값 (짧은 효과음은 제일 센 순간이 체감 크기)
+    float Loudness(AudioClip clip)
+    {
+        if (clip.loadState != AudioDataLoadState.Loaded)
+            clip.LoadAudioData();
+
+        if (clip.loadState != AudioDataLoadState.Loaded)
+            return 0f;
+
+        float[] samples = new float[clip.samples * clip.channels];
+
+        if (!clip.GetData(samples, 0))
+            return 0f;
+
+        int window = Mathf.Max(1, (int)(clip.frequency * 0.05f) * clip.channels);
+        float best = 0f;
+
+        for (int start = 0; start < samples.Length; start += window)
+        {
+            int end = Mathf.Min(samples.Length, start + window);
+            float sum = 0f;
+
+            for (int i = start; i < end; i++)
+                sum += samples[i] * samples[i];
+
+            float rms = Mathf.Sqrt(sum / (end - start));
+
+            if (rms > best)
+                best = rms;
+        }
+
+        return best;
     }
 
     AudioSource FreeSource() // 쉬고 있는 스피커, 없으면 하나 더 만듦

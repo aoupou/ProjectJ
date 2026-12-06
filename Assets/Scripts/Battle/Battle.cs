@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 
@@ -98,6 +99,11 @@ public class Battle : MonoBehaviour
         juice = gameObject.AddComponent<BattleJuice>();
         juice.Setup(this, map, playerFlowers);
 
+        // 판 칸 연출 (마우스 올린 칸, 클릭 테두리)
+        BattleTileFx tileFx = gameObject.AddComponent<BattleTileFx>();
+        tileFx.Setup(this, map, battlePreview);
+        battlePreview.TileFx = tileFx;
+
         // 왼쪽 위 얼굴 아이콘 (평소 / 맞았을 때)
         portraits = gameObject.AddComponent<BattlePortraits>();
         portraits.Setup(map.MapName);
@@ -139,6 +145,27 @@ public class Battle : MonoBehaviour
         battlePreview.PlayerMovePreview(); // 배틀 프리뷰의 이동범위 보여주는 코드
     }
 
+    public void GoBack() // 뒤로가기: 이동 범위 보기 → 행동 선택, 무기 고르기 → 행동 선택, 공격 방향 고르기 → 무기 고르기
+    {
+        if (CurrentStep == Battle_Step.SelectDirection)
+        {
+            battlePreview.CleanPreviewColor();
+            EnterActionSelection();
+        }
+        else if (CurrentStep == Battle_Step.SelectWeapon)
+        {
+            EnterActionSelection();
+        }
+        else if (CurrentStep == Battle_Step.SelectAttack)
+        {
+            battlePreview.CleanPreviewColor();
+            selectWeapon = null;
+            ChangeStep(Battle_Step.SelectWeapon);
+            WeaponUI.SetActive(true);
+            GrayMagicButton(); // 마도 스택 부족하면 회색
+        }
+    }
+
     public void ChooseAttack() // 어택 버튼을 눌렀을 시 실행. 셀렉 웨폰으로 바꾸고, 무기 선택창 열기
     {
         if (CurrentStep != Battle_Step.SelectAction)
@@ -148,6 +175,7 @@ public class Battle : MonoBehaviour
         ChangeStep(Battle_Step.SelectWeapon);
         ActionUI.SetActive(false);
         WeaponUI.SetActive(true);
+        GrayMagicButton(); // 마도 스택 부족하면 회색
     }
 
     private void ApplyPlayerAttackDamage(List<Vector2Int> attackTiles) // 적 행동이 끝난 뒤 적의 칸이 플레이어 공격범위 내에 있는지 확인. 조건이랑, 명중률 검사도 함.
@@ -161,6 +189,8 @@ public class Battle : MonoBehaviour
                 continue;
 
             int hitChance = Mathf.Clamp(selectWeapon.hitP + PlayerStats.AccuracyBonus, 0, 100); // 명중률 검사
+            if (TestAlwaysHit) // 테스트 창: 항상 명중
+                hitChance = 100;
             if (hitChance < 100 && Random.Range(0, 100) >= hitChance)
             {
                 StartCoroutine(TextAfterEnemyMove("빗나감!", new Color(0.4f, 0.4f, 0.45f))); // 명중률에서 빗나감
@@ -204,6 +234,7 @@ public class Battle : MonoBehaviour
         followUpThisTurn = false;
         followUpDamage = 0;
         sushiThisTurn = 0;
+        BattleRecord.Weapon(selectWeapon); // 테스트 창 기록: 무기 사용 횟수
 
         if (map.HasEnemyTile)
         {
@@ -780,6 +811,7 @@ public class Battle : MonoBehaviour
 
     private void EndTurn() // 턴 종료 후 여러 해야 할 것들 실행
     {
+        BattleRecord.Turn(); // 테스트 창 기록: 턴 수
         PlayerStats.TickItemBuffs();
         objects.TickTurn(); // 압정·끈적이 남은 턴
         int poisonDamage = playerSkills.TickPoison();
@@ -818,6 +850,41 @@ public class Battle : MonoBehaviour
     }
 
     //버튼이랑 연계해서 편하게 관리할 수 있게 해주는 친구들(이러면 코드 여러개 작성할 필요 X)
+    // 무기 창의 마법 버튼: 마도 스택이 모자라면 회색 (누르면 '마도 스택이 부족해요 (1/3)' 뜨게 버튼은 살려 둠)
+    private Dictionary<Graphic, Color> magicButtonColors = new Dictionary<Graphic, Color>(); // 마법 버튼 원래 색
+
+    private void GrayMagicButton()
+    {
+        bool ready = playerSkills.MagicStacks >= PlayerSkills.RequiredMagicStacks;
+
+        foreach (Button button in WeaponUI.GetComponentsInChildren<Button>(true))
+        {
+            bool isMagic = false;
+
+            for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+            {
+                if (button.onClick.GetPersistentMethodName(i) == "ChooseMagic")
+                    isMagic = true;
+            }
+
+            if (!isMagic)
+                continue;
+
+            foreach (Graphic graphic in button.GetComponentsInChildren<Graphic>(true)) // 버튼 그림 + 글자 다
+            {
+                if (!magicButtonColors.ContainsKey(graphic)) // 처음 한 번 원래 색 기억
+                    magicButtonColors[graphic] = graphic.color;
+
+                Color original = magicButtonColors[graphic];
+
+                if (ready)
+                    graphic.color = original;
+                else
+                    graphic.color = new Color(original.r * 0.5f, original.g * 0.5f, original.b * 0.5f, original.a);
+            }
+        }
+    }
+
     public void ChooseSword() => ChooseWeapon(UpgradeType.Sword, WeaponType.Sword);
     public void ChooseSpear() => ChooseWeapon(UpgradeType.Spear, WeaponType.Spear);
     public void ChooseGun() => ChooseWeapon(UpgradeType.Gun, WeaponType.Gun);
@@ -831,7 +898,7 @@ public class Battle : MonoBehaviour
         if (weaponType == WeaponType.Magic &&
             playerSkills.MagicStacks < PlayerSkills.RequiredMagicStacks)
         {
-            Debug.Log($"마도 스택 부족 ({playerSkills.MagicStacks}/{PlayerSkills.RequiredMagicStacks})");
+            UiJuice.Toast($"마도 스택이 부족해요 ({playerSkills.MagicStacks}/{PlayerSkills.RequiredMagicStacks})");
             return;
         }
 
@@ -868,7 +935,10 @@ public class Battle : MonoBehaviour
         {
             case ItemEffectType.Bandage: // 반창고
                 if (PlayerHp >= PlayerMaxHp)
+                {
+                    UiJuice.Toast("체력이 이미 가득 차 있어요");
                     return false;
+                }
                 PlayerStats.Heal(item.value);
                 break;
             case ItemEffectType.Candy: // 사탕
@@ -886,6 +956,37 @@ public class Battle : MonoBehaviour
 
         ShowPlayerHP(); // 플레이어 체력 갱신
         return true;
+    }
+
+    public string ItemFailReason(ItemData item, int x, int y) // 칸에 쓰는 아이템이 안 될 때 이유 (TryApplyItemAt이랑 같은 순서로 검사)
+    {
+        if (!map.TryGetTile(x, y, out TileData tile))
+            return "거기엔 쓸 수 없어요";
+
+        if (item.effectType == ItemEffectType.PostIt)
+            return "무너진 칸에만 쓸 수 있어요";
+
+        if (!tile.Visitable)
+            return "없는 칸이에요";
+
+        if (tile.OnPlayer || tile.OnEnemy)
+            return "빈 칸에만 쓸 수 있어요";
+
+        if (item.effectType == ItemEffectType.PaperPlane && !tile.CanPlayerGo)
+            return "플레이어가 갈 수 없는 칸이에요";
+
+        if (item.effectType == ItemEffectType.Eraser && !tile.CanEnemyGo)
+            return "적이 갈 수 없는 칸이에요";
+
+        if (item.effectType == ItemEffectType.Sharpener)
+        {
+            if (!tile.CanEnemyGo)
+                return "적이 갈 수 없는 칸엔 못 깔아요";
+
+            return "이미 함정이 있어요";
+        }
+
+        return "거기엔 쓸 수 없어요";
     }
 
     public bool TryApplyItemAt(ItemData item, int x, int y) // 아이템 (칸)
@@ -910,6 +1011,17 @@ public class Battle : MonoBehaviour
 
                 playerTransform.position = player.GetPositionOnTile(position);
                 CollectAppleAt(x, y);
+
+                // 오브젝트 칸이면 효과 (보급·압정·끈적이·웜홀)
+                if (objects.PlayerEnter(x, y, out Vector2Int planeWarp) &&
+                    map.TryGetTileWorldPosition(planeWarp.x, planeWarp.y, out Vector3 planeWarpPosition) &&
+                    map.SetPlayerTile(planeWarp.x, planeWarp.y))
+                {
+                    playerTransform.position = player.GetPositionOnTile(planeWarpPosition);
+                    ShowFloatText(spriteAnimator.transform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
+                    CollectAppleAt(planeWarp.x, planeWarp.y);
+                    objects.PlayerEnter(planeWarp.x, planeWarp.y, out _);
+                }
                 return true;
             case ItemEffectType.Eraser: // 지우개
                 if (!map.HasEnemyTile || EnemyStats.IsDead || !tile.CanEnemyGo ||
@@ -918,6 +1030,16 @@ public class Battle : MonoBehaviour
 
                 enemy.transform.position = enemy.GetPositionOnTile(position);
                 itemManager?.TriggerTrap(x, y);
+
+                // 웜홀 칸으로 보냈으면 한 번 더
+                if (objects.EnemyEnter(x, y, out Vector2Int eraserWarp) &&
+                    map.TryGetTileWorldPosition(eraserWarp.x, eraserWarp.y, out Vector3 eraserWarpPosition) &&
+                    map.SetEnemyTile(eraserWarp.x, eraserWarp.y))
+                {
+                    enemy.transform.position = enemy.GetPositionOnTile(eraserWarpPosition);
+                    ShowFloatText(enemyTranform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
+                    itemManager?.TriggerTrap(eraserWarp.x, eraserWarp.y);
+                }
                 return true;
             case ItemEffectType.Sharpener: 
                 return tile.CanEnemyGo && itemManager != null &&
@@ -1133,6 +1255,68 @@ public class Battle : MonoBehaviour
     public void TestFillMagic() // 마도 스택 가득 (마법 바로 쓸 수 있게)
     {
         playerSkills.TestFillMagicStacks();
+    }
+
+    public static bool TestAlwaysHit; // 테스트 창: 플레이어 공격 항상 명중
+
+    public BattleObjects Objects => objects; // 테스트 창 '상황' 탭이 오브젝트 놓기·지우기에 씀
+    public Map BoardMap => map;
+
+    public void TestSetHp(bool player, int hp) // HP 바로 정하기
+    {
+        if (player)
+        {
+            PlayerStats.TestSetHp(hp);
+            ShowPlayerHP();
+        }
+        else
+        {
+            EnemyStats.TestSetHp(hp);
+            ShowEnemyHP();
+        }
+    }
+
+    public bool TestPlacePlayer(int x, int y) // 플레이어를 x,y로 바로 옮김 (애니메이션·오브젝트 효과 없음)
+    {
+        if (!map.TryGetTile(x, y, out TileData tile) || tile == null || !tile.Visitable || tile.OnEnemy)
+            return false;
+
+        if (!map.TryGetTileWorldPosition(x, y, out Vector3 world) || !map.SetPlayerTile(x, y))
+            return false;
+
+        Player_SAndP player = playerTransform.GetComponent<Player_SAndP>();
+        if (player != null)
+            playerTransform.position = player.GetPositionOnTile(world);
+
+        battlePreview.CleanPreviewColor();
+        return true;
+    }
+
+    public bool TestPlaceEnemy(int x, int y) // 적을 x,y로 바로 옮김
+    {
+        if (!map.TryGetTile(x, y, out TileData tile) || tile == null || !tile.Visitable || tile.OnPlayer)
+            return false;
+
+        if (!map.TryGetTileWorldPosition(x, y, out Vector3 world) || !map.SetEnemyTile(x, y))
+            return false;
+
+        enemy_SAndP enemy = enemyTranform.GetComponent<enemy_SAndP>();
+        if (enemy != null)
+            enemyTranform.position = enemy.GetPositionOnTile(world);
+
+        battlePreview.CleanPreviewColor();
+        return true;
+    }
+
+    public void TestSkipTurn() // 플레이어 행동 없이 적 차례로 넘김 (행동 고르는 중일 때만)
+    {
+        if (CurrentStep != Battle_Step.SelectAction)
+            return;
+
+        battlePreview.CleanPreviewColor();
+        StartEnemyAction();
+        ChangeStep(Battle_Step.TurnEnd);
+        FinishAnim(); // 적 애니메이션 끝나면 턴 끝 (EndTurnAfterAnim이 기다림)
     }
 
     private HpFlowers playerFlowers; // HP 꽃 (글자 대신)

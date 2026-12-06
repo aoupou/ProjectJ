@@ -39,6 +39,8 @@ public class BattleObjects : MonoBehaviour
     int pinTurns;   // 압정: 남은 고정 턴
     int glueTurns;  // 끈적이: 남은 턴
     int gluePenalty;
+    bool pinFresh;  // 이번 턴에 막 밟음 → 이번 턴 끝에는 안 깎음 (안 그러면 다음 턴 되기 전에 풀림)
+    bool glueFresh;
 
     public bool IsPinned => pinTurns > 0;
     public int MovePenalty => glueTurns > 0 ? gluePenalty : 0;
@@ -215,6 +217,90 @@ public class BattleObjects : MonoBehaviour
         }
     }
 
+    // ===== 테스트 창 '상황' 탭: 오브젝트 놓기·지우기 =====
+
+    public bool TestAdd(MapObjectData data, Vector2Int tile, Vector2Int receiver) // 레이저는 receiver = 수신기 칸
+    {
+        if (!CanPlaceAt(tile))
+        {
+            return false;
+        }
+
+        if (data.objectType == MapObjectType.PlasmaLaser && !CanPlaceAt(receiver))
+        {
+            return false;
+        }
+
+        Place(data, tile, receiver);
+        return true;
+    }
+
+    public bool TestRemove(Vector2Int tile) // 이 칸 오브젝트 지움 (레이저는 수신기 칸 눌러도 됨)
+    {
+        PlacedObject found = null;
+
+        foreach (PlacedObject placed in objects)
+        {
+            if (placed.tile == tile || (placed.receiverView != null && placed.receiver == tile))
+            {
+                found = placed;
+            }
+        }
+
+        if (found == null)
+        {
+            return false;
+        }
+
+        if (found.data.objectType == MapObjectType.PlasmaLaser)
+        {
+            SetLaser(found, false); // 막아 둔 줄 칸 풀기
+            SetBlocked(found.receiver, false);
+
+            if (found.receiverView != null)
+            {
+                Destroy(found.receiverView);
+            }
+
+            if (found.beam != null)
+            {
+                Destroy(found.beam);
+            }
+        }
+
+        if (found.data.objectType == MapObjectType.PowderBarrel || found.data.objectType == MapObjectType.PlasmaLaser)
+        {
+            SetBlocked(found.tile, false);
+        }
+
+        Remove(found);
+        return true;
+    }
+
+    public string TestPlacementText() // 지금 판 위 오브젝트 위치 목록 (기획서·MapData 옮기기용)
+    {
+        string text = "";
+
+        foreach (PlacedObject placed in objects)
+        {
+            text += placed.data.name + " (" + placed.tile.x + "," + placed.tile.y + ")";
+
+            if (placed.receiverView != null)
+            {
+                text += " → 수신기 (" + placed.receiver.x + "," + placed.receiver.y + ")";
+            }
+
+            text += "\n";
+        }
+
+        if (text == "")
+        {
+            text = "(오브젝트 없음)\n";
+        }
+
+        return text;
+    }
+
     // ===== 플레이어·적이 칸에 들어옴 =====
 
     // 플레이어가 x,y에 들어옴. 웜홀이면 도착 칸을 돌려줌 (true)
@@ -238,12 +324,14 @@ public class BattleObjects : MonoBehaviour
         else if (type == MapObjectType.Thumbtack)
         {
             pinTurns = Mathf.Max(pinTurns, placed.data.immobilizeTurns);
+            pinFresh = true;
             battle.ObjectText(true, "압정! " + placed.data.immobilizeTurns + "턴 고정", new Color(0.4f, 0.4f, 0.45f));
         }
         else if (type == MapObjectType.StickyGlue)
         {
             glueTurns = Mathf.Max(glueTurns, placed.data.stickyLifetimeTurns);
             gluePenalty = placed.data.moveRangePenalty;
+            glueFresh = true;
             battle.ObjectText(true, "끈적! 이동력 -" + gluePenalty, new Color(0.45f, 0.45f, 0.5f));
         }
         else if (type == MapObjectType.Wormhole)
@@ -360,12 +448,20 @@ public class BattleObjects : MonoBehaviour
 
     public void TickTurn() // 턴 끝날 때
     {
-        if (pinTurns > 0)
+        if (pinFresh)
+        {
+            pinFresh = false;
+        }
+        else if (pinTurns > 0)
         {
             pinTurns--;
         }
 
-        if (glueTurns > 0)
+        if (glueFresh)
+        {
+            glueFresh = false;
+        }
+        else if (glueTurns > 0)
         {
             glueTurns--;
         }
@@ -604,12 +700,27 @@ public class BattleObjects : MonoBehaviour
 
     bool showingTip; // 내가 띄운 툴팁인지 (아이템 툴팁 안 건드리게)
 
+    bool PickingTile() // 칸 고르는 중 (이동 칸, 공격 방향, 아이템 쓸 칸) → 툴팁 안 띄움
+    {
+        if (battle == null)
+        {
+            return false;
+        }
+
+        if (battle.CurrentStep == Battle.Battle_Step.SelectDirection || battle.CurrentStep == Battle.Battle_Step.SelectAttack)
+        {
+            return true;
+        }
+
+        return battle.Items != null && battle.Items.IsTargeting;
+    }
+
     void Update()
     {
         string title;
         string body;
 
-        if (TryMouseObject(out title, out body))
+        if (!PickingTile() && TryMouseObject(out title, out body))
         {
             ItemTooltip.ShowText(title, body);
             showingTip = true;

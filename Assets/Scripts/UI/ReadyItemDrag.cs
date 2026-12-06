@@ -14,6 +14,7 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private Vector2 originalPosition;
 
     private ItemHover hover; // 마우스 올리면 회색 + 툴팁
+    private Vector3 baseScale = Vector3.one; // 집기 전 크기
 
     private void Awake()
     {
@@ -32,6 +33,7 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         // 끝나고 돌아갈 자리 기억
         originalParent = transform.parent;
         originalPosition = imageRect.anchoredPosition;
+        baseScale = transform.localScale; // 부모 옮기기 전 크기 (부모마다 크기 기준이 달라서 옮기기 전에 잼)
 
         // 다른 UI보다 위에 그려지게 Canvas 맨 아래로 옮김
         transform.SetParent(transform.root);
@@ -39,6 +41,9 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
         // 끄는 동안 아이콘이 클릭을 먹으면 장착 칸이 OnDrop을 못 받음
         uiImage.raycastTarget = false;
+
+        // 집으면 살짝 커짐 (옮긴 부모 기준 지금 크기의 1.15배)
+        transform.localScale = transform.localScale * 1.15f;
 
         // 놓을 수 있는 장착 칸 보여주기
         foreach (GameObject area in dropAreas)
@@ -50,6 +55,15 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public void OnDrag(PointerEventData eventData) // 드래그 중
     {
         imageRect.anchoredPosition += eventData.delta;
+
+        // 끄는 방향으로 살짝 기울어짐 (빨리 끌수록 많이, 최대 15도)
+        float tilt = Mathf.Clamp(-eventData.delta.x * 0.8f, -15f, 15f);
+        float now = transform.localEulerAngles.z;
+
+        if (now > 180f)
+            now -= 360f;
+
+        transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(now, tilt, 0.3f));
     }
 
     public void OnEndDrag(PointerEventData eventData) // 드래그 종료
@@ -65,5 +79,10 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         {
             area.SetActive(false);
         }
+
+        // 크기·기울기 원래대로 (원래 부모로 돌아온 다음이라 원래 값 그대로) + 톡
+        transform.localScale = baseScale;
+        transform.localRotation = Quaternion.identity;
+        UiJuice.Punch(this, 0.15f);
     }
 }

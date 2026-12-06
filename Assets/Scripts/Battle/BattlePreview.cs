@@ -32,6 +32,24 @@ public class BattlePreview : MonoBehaviour
     public List<Vector2Int> AttackTiles => attackTiles;
     public Vector2Int AttackDirection => lastDirection;
     public Vector2Int MouseTile => new Vector2Int(lastTileX, lastTileY); // 마법 공격 중심 칸
+    public Camera MainCamera => mainCamera;   // BattleTileFx가 씀
+    public LayerMask TileLayer => tileLayer;
+    public BattleTileFx TileFx;               // 클릭 연출 (Battle.Start에서 넣어줌)
+    public static bool TestBlockInput;        // 테스트 창이 판 클릭을 쓰는 동안 true
+
+    public bool TryMouseTile(out int x, out int y) // 마우스 밑 칸 (테스트 창이 씀)
+    {
+        x = 0;
+        y = 0;
+
+        if (Mouse.current == null || mainCamera == null)
+            return false;
+
+        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+        RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, tileLayer);
+
+        return hit.collider != null && map.TryGetTileCoordinate(hit.collider, out x, out y);
+    }
 
     private void Awake()
     {
@@ -52,6 +70,9 @@ public class BattlePreview : MonoBehaviour
         if (Mouse.current == null || mainCamera == null || map == null || battle == null)
             return;
 
+        if (TestBlockInput) // 테스트 창 '상황' 탭에서 판을 클릭해 옮기는 중
+            return;
+
         if (battle.Items != null && battle.Items.IsTargeting)
         {
             if (Mouse.current.rightButton.wasPressedThisFrame)
@@ -68,10 +89,19 @@ public class BattlePreview : MonoBehaviour
             return;
         }
 
+        if (WantsBack()) // 뒤로가기 (바깥 클릭, 우클릭, ESC)
+        {
+            battle.GoBack();
+            return;
+        }
+
         RefreshAttackPreview();
         if (Mouse.current.leftButton.wasPressedThisFrame &&
             battle.CurrentStep == Battle.Battle_Step.SelectAttack)
         {
+            if (TileFx != null)
+                TileFx.ClickOk(lastTileX, lastTileY); // 누른 칸 테두리 퍼짐
+
             battle.AttackPlayer();
             return;
         }
@@ -89,10 +119,56 @@ public class BattlePreview : MonoBehaviour
 
         PlayerMovePreview();
         if (!CanMoveTo(x, y))
+        {
+            if (TileFx != null && !(x == map.PlayerTileX && y == map.PlayerTileY)) // 못 가는 칸: 빨갛게 깜빡 + 이유
+            {
+                TileFx.ClickBad(x, y);
+                UiJuice.Toast("갈 수 없는 칸이에요");
+            }
             return;
+        }
+
+        if (TileFx != null)
+            TileFx.ClickOk(x, y);
 
         battle.MovePlayer(x, y);
 
+    }
+
+    // 뒤로가기 할지: 우클릭·ESC는 언제나, 왼쪽 클릭은 바깥을 눌렀을 때
+    //  - 이동 고르는 중 / 공격 방향 고르는 중: 판 밖(칸이 아닌 곳)을 누름
+    //  - 무기 고르는 중: 무기 창(UI) 말고 아무 데나 누름
+    private bool WantsBack()
+    {
+        Battle.Battle_Step step = battle.CurrentStep;
+
+        if (step != Battle.Battle_Step.SelectDirection &&
+            step != Battle.Battle_Step.SelectWeapon &&
+            step != Battle.Battle_Step.SelectAttack)
+            return false;
+
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+            return true;
+
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            return true;
+
+        if (!Mouse.current.leftButton.wasPressedThisFrame)
+            return false;
+
+        bool onUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+        if (onUi) // 버튼 누른 거면 뒤로 안 감
+            return false;
+
+        if (step == Battle.Battle_Step.SelectWeapon)
+            return true;
+
+        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+        RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, tileLayer);
+        bool onTile = hit.collider != null && map.TryGetTileCoordinate(hit.collider, out int x, out int y);
+
+        return !onTile;
     }
 
     private Vector2Int Rotate(Vector2Int cell, int direction)

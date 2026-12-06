@@ -25,6 +25,8 @@ public class JuiceBreath : MonoBehaviour
             hasBase = true;
         }
 
+        breathSize = JuiceSettings.breathSize; // 테스트 창 '연출' 탭 값
+        breathSpeed = JuiceSettings.breathSpeed;
         float breath = Mathf.Sin(Time.time * breathSpeed) * breathSize;
 
         float scaleY = 1f + breath + squash;

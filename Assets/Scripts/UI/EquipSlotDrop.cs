@@ -33,8 +33,21 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
         {
             if (i != slotIndex && Inventory.equipSlots[i] == drag.itemKey)
             {
+                UiJuice.Toast("이미 " + (i + 1) + "번 칸에 장착한 아이템이에요");
+                UiJuice.Shake(transform);
                 return;
             }
+        }
+
+        if (Inventory.ItemCount(drag.itemKey) == 0) // 개수가 0이면 못 낌
+        {
+            UiJuice.Toast("가지고 있는 아이템이 없어요");
+            return;
+        }
+
+        if (Inventory.equipSlots[slotIndex] == drag.itemKey) // 같은 칸에 같은 아이템
+        {
+            return;
         }
 
         // 이 칸에 다른 아이템이 있으면 빼고 새 아이템으로 바꿔 끼우기
@@ -46,6 +59,7 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
         Inventory.EquipItem(drag.itemKey, slotIndex);
 
         ShowSlot();
+        UiJuice.Punch(slotIcon); // 끼우면 톡
     }
 
     public void Unequip() // 칸 버튼 OnClick에 연결 - 누르면 빼기
