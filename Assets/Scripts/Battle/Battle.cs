@@ -311,7 +311,7 @@ public class Battle : MonoBehaviour
         }
         if (!map.SetEnemyTile(x, y))
             return;
-        StartCoroutine(EnemyMoveAni(enemy.GetPositionOnTile(worldPosition))); // 걸어가는 애니메이션
+        StartCoroutine(EnemyMoveAni(enemy.GetPositionOnTile(worldPosition), x, y)); // 걸어가는 애니메이션 + 이동할 칸 색칠
         itemManager?.TriggerTrap(x, y);
 
         battlePreview.CleanPreviewColor();
@@ -335,10 +335,13 @@ public class Battle : MonoBehaviour
         return enemyTranform.GetComponent<SpriteAnimator>();
     }
 
-    private IEnumerator EnemyMoveAni(Vector3 target) // 플레이어처럼 사라졌다가 다음 칸에서 나타남
+    private IEnumerator EnemyMoveAni(Vector3 target, int tileX, int tileY) // 플레이어처럼 사라졌다가 다음 칸에서 나타남
     {
         enemyMoving = true;
         SpriteAnimator anim = EnemyAnimator();
+
+        yield return null; // 같은 프레임에 미리보기 색이 지워져서 한 프레임 기다렸다 칠함
+        battlePreview.PaintEnemyMove(tileX, tileY); // 이동할 칸 색칠
 
         if (anim != null && anim.HasState("Move")) // 사라지는 애니메이션
         {
@@ -353,6 +356,8 @@ public class Battle : MonoBehaviour
             anim.SetState("MoveOn", true);
             yield return new WaitForSeconds(anim.Duration);
         }
+
+        battlePreview.ClearEnemyMove(tileX, tileY);
 
         if (anim != null && !enemyAttacking)
             anim.SetState("Idle", true);
@@ -372,7 +377,7 @@ public class Battle : MonoBehaviour
         }
 
         enemyAttackBusy = true;
-        StartCoroutine(EnemyAttackAni(skill.name, tiles));
+        StartCoroutine(EnemyAttackAni(skill, direction, tiles));
     }
 
     private Vector2Int RotateCell(Vector2Int cell, int direction) // EnemyAi.Rotate와 같은 계산
@@ -389,7 +394,7 @@ public class Battle : MonoBehaviour
         return cell; // 위
     }
 
-    private IEnumerator EnemyAttackAni(string skillKey, List<Vector2Int> tiles)
+    private IEnumerator EnemyAttackAni(EnemySkillData skill, int direction, List<Vector2Int> tiles)
     {
         yield return null; // 같은 프레임에 플레이어 이동이 시작되고 미리보기 색도 지워져서 한 프레임 기다림
 
@@ -401,8 +406,8 @@ public class Battle : MonoBehaviour
         // 스킬 key와 같은 이름의 상태가 있으면 그걸, 없으면 Attack
         string state = "Attack";
 
-        if (anim != null && anim.HasState(skillKey))
-            state = skillKey;
+        if (anim != null && anim.HasState(skill.name))
+            state = skill.name;
 
         bool hasAnim = anim != null && anim.HasState(state);
         float duration = 0.6f; // 공격 애니메이션 없을 때 빨간 칸 보여주는 시간
@@ -415,6 +420,10 @@ public class Battle : MonoBehaviour
         }
 
         battlePreview.PaintEnemyAttack(tiles);
+
+        // 빨간 칸 위에 공격 이펙트 (EnemyEffectCollection에 스킬 key로 들어 있는 것만)
+        float effectTime = battleShow.EnemyEffectOn(skill, direction);
+        duration = Mathf.Max(duration, effectTime);
 
         // 맞았으면 공격 애니메이션 나오는 동안 플레이어 피격 + 데미지 숫자
         bool playerHit = false;
