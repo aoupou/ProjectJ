@@ -125,15 +125,19 @@ public class EnchantManager : MonoBehaviour
             switch (type)
             {
                 case UpgradeType.Health:
-                    SkillInfo.text = hasNext ? "최대 체력을 N증가 시킵니다. (현재 최대 체력 N)" : "현재 최대 체력 N";
+                    CharacterData playerData = CharacterDatabase.Get(CharacterDatabase.PlayerKey);
+                    int currentMaxHp = GameSession.GetPlayerMaxHp(playerData, 10);
+                    int nextMaxHp = Upgrade.GetPlayerMaxHp(playerData, 10, level + 1);
+
+                    SkillInfo.text = hasNext ? $"최대 체력을 {nextMaxHp - currentMaxHp}증가 시킵니다. (현재 최대 체력 {currentMaxHp})" : $"현재 최대 체력 {currentMaxHp}"; // 체력 설명
                     break;
 
                 case UpgradeType.MoveRange:
-                    SkillInfo.text = hasNext ? "최대 이동 가능 칸 수를 1 증가시킵니다. \n (현재 최대 이동 가능 칸 수 1칸)" : "현재 최대 이동 가능 칸 수 2칸";
+                    SkillInfo.text = hasNext ? "최대 이동 가능 칸 수를 1 증가시킵니다. \n (현재 최대 이동 가능 칸 수 1칸)" : "현재 최대 이동 가능 칸 수 2칸"; // 이동력 설명
                     break;
 
                 default:
-                    WeaponData weapon = WeaponDatabase.Get($"{type}_{level+1}");
+                    WeaponData weapon = hasNext ? WeaponDatabase.Get($"{type}_{level + 1}") : WeaponDatabase.Get($"{type}_{level}");
                     if (weapon != null)
                         SkillInfo.text = weapon.weaponText;
                     else
