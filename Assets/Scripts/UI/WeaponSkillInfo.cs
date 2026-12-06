@@ -31,6 +31,9 @@ public class WeaponSkillInfo : MonoBehaviour
 
         Sprite RangeSprite = SkillRange != null && level < SkillRange.Length ? SkillRange[level] : null;
 
+        if (RangeImage == null) // 범위 그림 칸이 아직 인스펙터에 안 넣어져 있으면 설명 글만
+            return;
+
         RangeImage.sprite = RangeSprite;
         RangeImage.enabled = RangeSprite != null;
     }

@@ -33,14 +33,16 @@ public class BattlePortraits : MonoBehaviour
 
     Image FindIcon(string name)
     {
-        GameObject icon = GameObject.Find(name);
-
-        if (icon == null)
+        // 꺼져 있는 것도 찾음 (정보창 접기/펼치기로 부모가 꺼져 있을 수 있어서. GameObject.Find는 꺼진 건 못 찾음)
+        foreach (Image image in FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            return null;
+            if (image.name == name)
+            {
+                return image;
+            }
         }
 
-        return icon.GetComponent<Image>();
+        return null;
     }
 
     void SetFace(Image icon, Sprite face)
