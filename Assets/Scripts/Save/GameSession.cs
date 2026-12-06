@@ -15,6 +15,10 @@ public static class GameSession
         Upgrade.GetPlayerMaxHp(playerData, fallbackHp, GetUpgradeLevel(UpgradeType.Health));
     public static event Action<int> BeadsChanged;
 
+    public static int GetPlayerMoveRange(CharacterData playerData, int fallbackMoveRange) =>
+        Data.Moverange > 0 ? Data.Moverange :
+        Upgrade.GetPlayerMoveRange(playerData, fallbackMoveRange, GetUpgradeLevel(UpgradeType.MoveRange));
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSession()
     {
@@ -75,11 +79,15 @@ public static class GameSession
         if (type == UpgradeType.Health && level > GetUpgradeLevel(type))
             maxHp = Upgrade.GetPlayerMaxHp(CharacterDatabase.Get(CharacterDatabase.PlayerKey), 10, level);
 
+        int moveRange = Data.Moverange;
+        if (type == UpgradeType.MoveRange && level > GetUpgradeLevel(type))
+            moveRange = Upgrade.GetPlayerMoveRange(CharacterDatabase.Get(CharacterDatabase.PlayerKey), 1, level);
+
         SaveAndApply(new SaveData
         {
             beads = remainingBeads,
             PlayerMaxHp = maxHp,
-            Moverange = Data.Moverange,
+            Moverange = moveRange,
             upgradeLevels = updatedLevels
         });
     }

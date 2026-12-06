@@ -41,7 +41,6 @@ public class Battle : MonoBehaviour
     public int moverange;
     [Header("플레이어 강화 효과")]
 
-    [SerializeField, Min(0)] private int moveBonusPerUpgrade = 1;
     [Header("플레이어 스킬")]
 
     private readonly PlayerSkills playerSkills = new PlayerSkills();
@@ -72,8 +71,6 @@ public class Battle : MonoBehaviour
         if (enemyData == null)
             enemyData = CharacterDatabase.Get(CharacterDatabase.EnemyKey);
 
-        int moveBonus = GameSession.GetUpgradeLevel(UpgradeType.MoveRange) * moveBonusPerUpgrade;
-
         // 기존 데이터의 maxHp가 누락됐거나 시작 HP보다 작아도 초기화할 수 있게 함.
         int playerHp = Mathf.Max(1, playerData != null ? playerData.hp : fallbackPlayerHp);
         int basePlayerMaxHp = Upgrade.GetPlayerMaxHp(playerData, fallbackPlayerHp, 0);
@@ -83,7 +80,7 @@ public class Battle : MonoBehaviour
 
         PlayerStats = new PlayerStats(
             Mathf.Clamp(playerMaxHp - (basePlayerMaxHp - playerHp), 1, playerMaxHp), playerMaxHp,
-            Mathf.Max(0, playerData != null ? playerData.moveRange : moverange) + moveBonus);
+            GameSession.GetPlayerMoveRange(playerData, moverange));
         EnemyStats = new EnemyStats(
             enemyHp, enemyMaxHp, Mathf.Max(0, enemyData != null ? enemyData.moveRange : 0));
         moverange = PlayerStats.MoveRange;
