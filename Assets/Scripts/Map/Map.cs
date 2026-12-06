@@ -54,6 +54,7 @@ public class Map : MonoBehaviour
 
     public int Width => mapDataAsset.width;
     public CharacterData EnemyData => mapDataAsset?.EnemyData;
+    public Color EnemyColor => mapDataAsset.enemyColor; // 스테이지별 적 공격·이동 칸 색
     public int Height => mapDataAsset.height;
 
     private void Awake()
@@ -317,8 +318,22 @@ public class Map : MonoBehaviour
         tileDataByCollider[tileCollider] = mapData[x, y];
     }
 
+    private Sprite[] tileSprites; // 손그림 테두리 여러 장 (Resources/TileSprites), 칸마다 랜덤
+
     private void SetupTileVisuals(GameObject tile, int x, int y)
     {
+        if (tileSprites == null)
+        {
+            tileSprites = Resources.LoadAll<Sprite>("TileSprites");
+        }
+
+        SpriteRenderer line = tile.GetComponent<SpriteRenderer>();
+
+        if (line != null && tileSprites.Length > 0)
+        {
+            line.sprite = tileSprites[Random.Range(0, tileSprites.Length)];
+        }
+
         SpriteRenderer fill =
             tile.transform.Find("Fill").GetComponent<SpriteRenderer>();
 

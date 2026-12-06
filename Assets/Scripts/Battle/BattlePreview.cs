@@ -18,9 +18,8 @@ public class BattlePreview : MonoBehaviour
 
     private bool[,] reachableTiles;
 
-    public Color movePreviewColor;
+    public Color movePreviewColor; // 지금은 안 씀 (이동도 attackPreviewColor)
     public Color attackPreviewColor;
-    public Color enemyAttackColor = new Color(1f, 0.2f, 0.2f, 0.6f); // 적 공격 칸 색
 
     // 공격 미리보기용: 지금 고른 무기, 마지막으로 칠한 방향, 마우스가 올라간 칸
     private WeaponData currentWeapon;
@@ -311,7 +310,7 @@ public class BattlePreview : MonoBehaviour
             for (int y = 0; y < moveRange.GetLength(1); y++)
             {
                 if (moveRange[x, y] && CanMoveTo(x, y))
-                    Paint(x, y, movePreviewColor);
+                    Paint(x, y, attackPreviewColor); // 플레이어 이동도 공격 미리보기와 같은 색
             }
         }
     }
@@ -340,10 +339,10 @@ public class BattlePreview : MonoBehaviour
         tileFill[x, y].color = color;
     }
 
-    public void PaintEnemyAttack(List<Vector2Int> tiles) // 적 공격 칸 빨갛게
+    public void PaintEnemyAttack(List<Vector2Int> tiles) // 적 공격 칸 칠하기
     {
         foreach (Vector2Int tile in tiles)
-            Paint(tile.x, tile.y, enemyAttackColor);
+            Paint(tile.x, tile.y, map.EnemyColor); // 스테이지별 색 (MapData)
     }
 
     public void ClearEnemyAttack(List<Vector2Int> tiles) // 적 공격 칸 원래 색으로 (그 사이 다른 색 칠해졌으면 안 건드림)
@@ -356,9 +355,26 @@ public class BattlePreview : MonoBehaviour
             if (tile.x < 0 || tile.x >= map.Width || tile.y < 0 || tile.y >= map.Height)
                 continue;
 
-            if (tileFill[tile.x, tile.y] != null && tileFill[tile.x, tile.y].color == enemyAttackColor)
+            if (tileFill[tile.x, tile.y] != null && tileFill[tile.x, tile.y].color == map.EnemyColor)
                 tileFill[tile.x, tile.y].color = originalTileColors[tile.x, tile.y];
         }
+    }
+
+    public void PaintEnemyMove(int x, int y) // 적이 이동할 칸 칠하기
+    {
+        Paint(x, y, map.EnemyColor); // 스테이지별 색 (MapData)
+    }
+
+    public void ClearEnemyMove(int x, int y) // 적 이동 칸 원래 색으로 (그 사이 다른 색 칠해졌으면 안 건드림)
+    {
+        if (tileFill == null)
+            return;
+
+        if (x < 0 || x >= map.Width || y < 0 || y >= map.Height)
+            return;
+
+        if (tileFill[x, y] != null && tileFill[x, y].color == map.EnemyColor)
+            tileFill[x, y].color = originalTileColors[x, y];
     }
 
     private void ResetPreviewColors()

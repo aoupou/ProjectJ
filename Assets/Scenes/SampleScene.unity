@@ -8694,7 +8694,7 @@ MonoBehaviour:
   battle: {fileID: 1731515876}
   map: {fileID: 241752802}
   movePreviewColor: {r: 0.24390352, g: 0.8207547, b: 0.3088057, a: 0.49803922}
-  attackPreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  attackPreviewColor: {r: 0.62, g: 0.25, b: 0.9, a: 0.75}
 --- !u!114 &1731515878
 MonoBehaviour:
   m_ObjectHideFlags: 0
