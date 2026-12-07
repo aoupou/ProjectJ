@@ -595,10 +595,15 @@ public class Battle : MonoBehaviour
 
     private IEnumerator EnemyDamageShow(int damage) // 적 HP·피격·데미지 숫자 (적이 이동 중이면 이동 끝나고)
     {
+        EnemyStats damagedEnemy = EnemyStats;
         yield return null;
 
         while (enemyMoving)
             yield return null;
+
+        if (damagedEnemy != EnemyStats)
+
+            yield break;
 
         ShowEnemyHP();
 
@@ -619,7 +624,7 @@ public class Battle : MonoBehaviour
         portraits.EnemyHit(anim.Duration); // 피격 애니 나오는 동안 맞은 얼굴
         yield return new WaitForSeconds(anim.Duration);
 
-        if (anim.State == "Hit")
+        if (damagedEnemy == EnemyStats && anim.State == "Hit")
             anim.SetState("Idle", true);
     }
 
@@ -1153,6 +1158,25 @@ public class Battle : MonoBehaviour
     {
         if (clearing)
             return;
+
+        if (map.TryAdvanceEnemyPhase())
+        {
+            if (PlayerStats.IsDead)
+            {
+                stgch.ChangeStageTo(Stage_change.Stg.Game_Over);
+                return;
+            }
+
+            CharacterData phase = map.EnemyData;
+            int hp = Mathf.Max(1, phase.hp);
+            EnemyStats = new EnemyStats(hp, Mathf.Max(hp, phase.maxHp), Mathf.Max(0, phase.moveRange));
+            playerSkills.ClearPoison();
+            enemyAi.RefreshEnemyData();
+            EnemyAnimator()?.SetCollection(phase.enemyAnimations);
+            ShowEnemyHP();
+            EnterActionSelection();
+            return;
+        }
 
         clearing = true;
         StartCoroutine(ClearAfterDefeat());

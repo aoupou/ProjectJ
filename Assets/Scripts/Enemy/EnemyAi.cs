@@ -36,6 +36,11 @@ public class EnemyAi : MonoBehaviour
         = new Dictionary<EnemySkillData, (int direction, AttackCell cell)> ();
     private void Start()
     {
+        RefreshEnemyData();
+    }
+
+    public void RefreshEnemyData()
+    {
         CharacterData selectedData = StatsData;
         moveRangePower = battle != null && battle.EnemyStats != null
             ? battle.EnemyStats.MoveRange : selectedData.moveRange;

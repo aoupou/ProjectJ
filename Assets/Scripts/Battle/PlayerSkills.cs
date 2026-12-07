@@ -52,6 +52,13 @@ public sealed class PlayerSkills
         poisonApplied = true;
     }
 
+    public void ClearPoison()
+    {
+        poisonDamage = 0;
+        poisonTurns = 0;
+        poisonApplied = false;
+    }
+
     public int TickPoison()
     {
         if (poisonApplied)

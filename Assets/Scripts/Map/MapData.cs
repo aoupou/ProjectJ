@@ -20,6 +20,8 @@ public class MapData : ScriptableObject
     [Header("등장 적")]
     [SerializeField] private CharacterData enemyData;
     public CharacterData EnemyData => enemyData;
+    [SerializeField] private CharacterData secondPhaseEnemy;
+    public CharacterData SecondPhaseEnemy => secondPhaseEnemy;
     public int width;
     public int height;
 

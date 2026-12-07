@@ -14,6 +14,7 @@ MonoBehaviour:
   clearData: {fileID: 11400000, guid: 729c1fe2eccbce148856fdfc7ef608c0, type: 2}
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   enemyData: {fileID: 11400000, guid: 9fb1e6f1b16c4868a7f1dddac734aba9, type: 2}
+  secondPhaseEnemy: {fileID: 11400000, guid: b0345a81e721497484e2dd013d35ee7c, type: 2}
   width: 8
   height: 8
   enemyHpColor: {r: 0.35, g: 0.55, b: 0.95, a: 1}

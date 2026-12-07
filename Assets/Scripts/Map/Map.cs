@@ -53,7 +53,17 @@ public class Map : MonoBehaviour
     public float FrameThickness = 0.08f;
 
     public int Width => mapDataAsset.width;
-    public CharacterData EnemyData => mapDataAsset?.EnemyData;
+    private CharacterData phaseEnemyData;
+    public CharacterData EnemyData => phaseEnemyData != null ? phaseEnemyData : mapDataAsset?.EnemyData;
+
+    public bool TryAdvanceEnemyPhase()
+    {
+        if (phaseEnemyData != null || mapDataAsset == null || mapDataAsset.SecondPhaseEnemy == null)
+            return false;
+
+        phaseEnemyData = mapDataAsset.SecondPhaseEnemy;
+        return true;
+    }
     public Color EnemyColor => mapDataAsset.enemyColor; // 스테이지별 적 공격·이동 칸 색
     public Color EnemyHpColor => mapDataAsset.enemyHpColor; // 스테이지별 적 HP 꽃잎 색
     public string MapName => mapDataAsset.name; // Stg1 ~ Stg4 (스테이지별 소리 고를 때)
