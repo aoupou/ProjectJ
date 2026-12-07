@@ -61,7 +61,8 @@ public static class GameSession
             beads = updatedWallet.Balance,
             PlayerMaxHp = Data.PlayerMaxHp,
             Moverange = Data.Moverange,
-            upgradeLevels = Data.upgradeLevels
+            upgradeLevels = Data.upgradeLevels,
+            clearedStageIds = Data.clearedStageIds
         });
     }
     public static void SaveUpgradeResult(
@@ -88,9 +89,37 @@ public static class GameSession
             beads = remainingBeads,
             PlayerMaxHp = maxHp,
             Moverange = moveRange,
-            upgradeLevels = updatedLevels
+            upgradeLevels = updatedLevels,
+            clearedStageIds = Data.clearedStageIds
         });
     }
+    public static bool IsStageCleared(string stageId)
+    {
+        return !string.IsNullOrEmpty(stageId)
+            && Data.clearedStageIds != null
+            && Array.IndexOf(Data.clearedStageIds, stageId) >= 0;
+    }
+
+    public static void RecordStageClear(string stageId)
+    {
+        if (string.IsNullOrEmpty(stageId) || IsStageCleared(stageId))
+            return;
+
+        string[] clearedStages = Data.clearedStageIds ?? Array.Empty<string>();
+        var updatedStages = new string[clearedStages.Length + 1];
+        Array.Copy(clearedStages, updatedStages, clearedStages.Length);
+        updatedStages[clearedStages.Length] = stageId;
+
+        SaveAndApply(new SaveData
+        {
+            beads = Data.beads,
+            PlayerMaxHp = Data.PlayerMaxHp,
+            Moverange = Data.Moverange,
+            upgradeLevels = Data.upgradeLevels,
+            clearedStageIds = updatedStages
+        });
+    }
+
     public static void ResetForTest() // 테스트 버튼용: 구슬 0, 강화 전부 0강, 최대 HP 기본값
     {
         SaveAndApply(new SaveData

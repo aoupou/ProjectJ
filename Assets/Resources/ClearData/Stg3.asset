@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50180ce74f53cec489927c63d3e040b7, type: 3}
+  m_Name: Stg3
+  m_EditorClassIdentifier: Assembly-CSharp::ClearData
+  FirstGold: 160
+  Gold: 40
+  Unlock:
+  - "4\uC2A4\uD14C\uC774\uC9C0 \uD574\uAE08"
+  - "\uCC45\uBC1B\uCE68 \uD574\uAE08"
+  - "\uC21C\uAC04\uC774\uB3D9 \uC885\uC774 \uBE44\uD589\uAE30 \uD574\uAE08"
+  - "\uCC28\uC6D0 \uC9C0\uC6B0\uAC1C \uD574\uAE08"
+  - "\uAC15\uD654 \uB808\uBCA8 \uD655\uC7A5"
+  UnlockSprite:
+  - {fileID: -6117349157436459603, guid: f391d098e276f39419ed7255197e10a1, type: 3}
+  - {fileID: -8577214796119953093, guid: c1ba8833a0635884a94edbe53b038d12, type: 3}
+  - {fileID: -6544507773396417855, guid: 510b4f5d79a327e419d24fd34ded336d, type: 3}
+  - {fileID: -51872875127853659, guid: 5d2a0c48c21044d48839d9af25d9f46e, type: 3}
+  - {fileID: 0}

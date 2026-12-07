@@ -60,7 +60,8 @@ public class Map : MonoBehaviour
     public bool HasApple(int x, int y) => mapObjects.HasApple(new Vector2Int(x, y)); // 오브젝트 툴팁용
     public List<MapObjectPlacement> Placements => mapDataAsset.objectPlacements; // 오브젝트 배치 (BattleObjects)
     public int Height => mapDataAsset.height;
-
+    public string[] ClearUnlocks => mapDataAsset.Unlock;
+    public ClearData StageClearData => mapDataAsset != null ? mapDataAsset.ClearData : null;
     private void Awake()
     {
         MapData selectedMap = GoToSTG.TakePendingMap();

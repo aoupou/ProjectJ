@@ -11,6 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7049e73e6b218b8489a72255e63547a2, type: 3}
   m_Name: Stg1
+  clearData: {fileID: 11400000, guid: 6ba42485f1be48dfa28cac3eceaf150c, type: 2}
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   enemyData: {fileID: 11400000, guid: 7ba8488760594dfa8206bd1996bac0f7, type: 2}
   width: 5

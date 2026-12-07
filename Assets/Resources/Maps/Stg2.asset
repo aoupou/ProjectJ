@@ -11,6 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7049e73e6b218b8489a72255e63547a2, type: 3}
   m_Name: Stg2
+  clearData: {fileID: 11400000, guid: 729c1fe2eccbce148856fdfc7ef608c0, type: 2}
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   enemyData: {fileID: 11400000, guid: 9fb1e6f1b16c4868a7f1dddac734aba9, type: 2}
   width: 8
@@ -472,7 +473,7 @@ MonoBehaviour:
     position: {x: 0, y: 0}
     randomCount: 1
     laserReceiverPosition: {x: 0, y: 0}
-  - objectData: {fileID: 11400000, guid: 8d6040ea8a964315b38bc3a12c1713fd, type: 2}
+  - objectData: {fileID: 11400000, guid: 80d41ce03962434b9f56c847a8e32db5, type: 2}
     mode: 1
     position: {x: 0, y: 0}
     randomCount: 2
@@ -482,3 +483,4 @@ MonoBehaviour:
     position: {x: 0, y: 0}
     randomCount: 2
     laserReceiverPosition: {x: 0, y: 0}
+  Unlock: []

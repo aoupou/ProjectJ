@@ -9,6 +9,7 @@ public sealed class SaveData
     public int PlayerMaxHp;
     public int Moverange;
     public int[] upgradeLevels;
+    public string[] clearedStageIds;
 }
 
 public static class SaveManager 

@@ -10275,6 +10275,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa91a4875c560ff4e914724c817bacb8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Battle
+  clearData: {fileID: 11400000, guid: 6ba42485f1be48dfa28cac3eceaf150c, type: 2}
   stgch: {fileID: 1731515874}
   spriteAnimator: {fileID: 838436035}
   battleShow: {fileID: 1731515878}
