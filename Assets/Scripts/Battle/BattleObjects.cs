@@ -715,6 +715,15 @@ public class BattleObjects : MonoBehaviour
         return battle.Items != null && battle.Items.IsTargeting;
     }
 
+    void OnDisable() // 전투 끝나서 꺼질 때 내가 띄운 툴팁 끄기
+    {
+        if (showingTip)
+        {
+            ItemTooltip.Hide();
+            showingTip = false;
+        }
+    }
+
     void Update()
     {
         string title;
@@ -776,7 +785,7 @@ public class BattleObjects : MonoBehaviour
         if (map.HasApple(tile.x, tile.y))
         {
             title = "사과";
-            body = "올라가면 HP를 회복해요.";
+            body = "밟으면 HP가 1 회복됩니다.\n창 공격 시 일정 확률로 생성됩니다.";
             return true;
         }
 
@@ -799,34 +808,34 @@ public class BattleObjects : MonoBehaviour
             if (data.objectType == MapObjectType.SupplyStation)
             {
                 title = "보급 스테이션";
-                body = "올라가면 체력 회복, 최대 체력 증가, 공격력 증가, 이동력 증가, 아이템 획득 중 하나를 랜덤으로 얻어요. 한 번 쓰면 사라져요.";
+                body = "밟으면 보급 효과 1개를 무작위로 획득합니다.\n(이동력, HP 회복, 최대 HP, 공격력, 아이템)";
             }
             else if (data.objectType == MapObjectType.Thumbtack)
             {
                 title = "압정";
-                body = "올라가면 " + data.immobilizeTurns + "턴 동안 이동할 수 없어요.";
+                body = "밟으면 " + data.immobilizeTurns + "턴 동안 고정됩니다.\n고정 중에는 일반 이동을 할 수 없습니다.";
             }
             else if (data.objectType == MapObjectType.StickyGlue)
             {
                 title = "끈적이";
-                body = "올라가면 " + data.stickyLifetimeTurns + "턴 동안 이동력이 " + data.moveRangePenalty + " 줄어요.";
+                body = "밟으면 이동력이 " + data.moveRangePenalty + " 감소합니다.\n" + data.stickyLifetimeTurns + "턴 뒤 사라집니다.";
             }
             else if (data.objectType == MapObjectType.Wormhole)
             {
                 title = "웜홀";
-                body = "플레이어나 적이 올라가면 빈 칸 아무 데로나 이동해요.";
+                body = "플레이어나 적이 밟으면 무작위 칸으로 이동합니다.";
             }
             else if (data.objectType == MapObjectType.PowderBarrel)
             {
                 int size = data.explosionRadius * 2 + 1;
                 title = "화약통";
-                body = "공격이 닿으면 터져서 주변 " + size + "x" + size + " 칸에 " + data.explosionDamage + " 피해를 줘요. 올라갈 수 없어요.";
+                body = "공격이 닿으면 폭발합니다.\n주변 " + size + "x" + size + " 칸에 " + data.explosionDamage + " 피해를 줍니다.";
             }
             else if (data.objectType == MapObjectType.PlasmaLaser)
             {
                 string state = placed.laserOn ? "켜짐" : "꺼짐";
                 title = "플라즈마 레이저 (" + state + ")";
-                body = "켜져 있으면 레이저 줄을 지나갈 수 없고, 켜질 때 줄 위에 있으면 " + data.laserContactDamage + " 피해를 받아요. 공격이 닿으면 켜지거나 꺼져요.";
+                body = "켜져 있으면 가로질러 이동할 수 없고, 닿으면 " + data.laserContactDamage + " 피해를 받습니다.\n공격하면 켜짐/꺼짐이 전환됩니다.";
             }
 
             return title != "";

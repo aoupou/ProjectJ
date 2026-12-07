@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 아이템 툴팁: 마우스 옆에 이름 + 효과 설명
@@ -12,6 +13,14 @@ public class ItemTooltip : MonoBehaviour
     RectTransform box;
     TMP_Text text;
     Canvas canvas;
+
+    // 오브젝트 설명은 포스트잇 모양 (아이템은 원래 종이 상자)
+    Image background;
+    Outline outline;
+    VerticalLayoutGroup layout;
+    GameObject tape;
+    Sprite noteSprite;
+    TMP_FontAsset normalFont;
 
     public static void Show(ItemData item)
     {
@@ -33,6 +42,7 @@ public class ItemTooltip : MonoBehaviour
         }
 
         instance.text.text = "<b>" + item.itemName + "</b>\n<size=80%>" + effect + "</size>";
+        instance.PostItLook(false);
         instance.box.gameObject.SetActive(true);
         instance.FollowMouse();
     }
@@ -46,6 +56,7 @@ public class ItemTooltip : MonoBehaviour
         }
 
         instance.text.text = "<b>" + title + "</b>\n<size=80%>" + body + "</size>";
+        instance.PostItLook(true);
         instance.box.gameObject.SetActive(true);
         instance.FollowMouse();
     }
@@ -64,6 +75,10 @@ public class ItemTooltip : MonoBehaviour
         DontDestroyOnLoad(root);
         instance = root.AddComponent<ItemTooltip>();
 
+        // 씬 넘어가면 툴팁 끄기 (띄운 오브젝트가 사라져서 Hide를 못 부르고 남는 버그)
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+
         // 맨 위에 그리는 캔버스
         instance.canvas = root.AddComponent<Canvas>();
         instance.canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -79,14 +94,17 @@ public class ItemTooltip : MonoBehaviour
         boxObject.transform.SetParent(root.transform, false);
 
         Image background = boxObject.AddComponent<Image>();
+        instance.background = background;
         background.color = new Color(1f, 0.98f, 0.9f, 0.97f);
         background.raycastTarget = false; // 툴팁이 마우스를 가리면 깜빡거림
 
         Outline outline = boxObject.AddComponent<Outline>();
+        instance.outline = outline;
         outline.effectColor = new Color(0.1f, 0.1f, 0.12f);
         outline.effectDistance = new Vector2(3f, -3f);
 
         VerticalLayoutGroup layout = boxObject.AddComponent<VerticalLayoutGroup>();
+        instance.layout = layout;
         layout.padding = new RectOffset(18, 18, 14, 14);
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -105,8 +123,69 @@ public class ItemTooltip : MonoBehaviour
         instance.text.fontSize = 30;
         instance.text.color = new Color(0.15f, 0.15f, 0.18f);
         instance.text.raycastTarget = false;
+        instance.normalFont = instance.text.font;
+
+        // 포스트잇 위에 붙일 테이프 (글자 배치에는 안 끼게)
+        instance.noteSprite = Resources.Load<Sprite>("Juice/postit_yellow");
+
+        instance.tape = new GameObject("Tape", typeof(RectTransform));
+        instance.tape.transform.SetParent(boxObject.transform, false);
+
+        LayoutElement ignore = instance.tape.AddComponent<LayoutElement>();
+        ignore.ignoreLayout = true;
+
+        RectTransform tapeRect = instance.tape.GetComponent<RectTransform>();
+        tapeRect.anchorMin = new Vector2(0.5f, 1f);
+        tapeRect.anchorMax = new Vector2(0.5f, 1f);
+        tapeRect.sizeDelta = new Vector2(120f, 32f);
+        tapeRect.anchoredPosition = new Vector2(0f, -4f);
+        tapeRect.localRotation = Quaternion.Euler(0f, 0f, 4f);
+
+        Image tapeImage = instance.tape.AddComponent<Image>();
+        tapeImage.sprite = Resources.Load<Sprite>("Juice/tape_red");
+        tapeImage.raycastTarget = false;
+        instance.tape.SetActive(false);
 
         boxObject.SetActive(false);
+    }
+
+    // true: 포스트잇 (오브젝트 설명), false: 종이 상자 (아이템)
+    void PostItLook(bool postIt)
+    {
+        if (postIt)
+        {
+            background.sprite = noteSprite;
+            background.color = Color.white;
+            outline.enabled = false;
+            tape.SetActive(true);
+            layout.padding = new RectOffset(28, 28, 34, 30);
+            box.sizeDelta = new Vector2(340f, box.sizeDelta.y);
+            box.localRotation = Quaternion.Euler(0f, 0f, -2f);
+            text.font = GameFont.Font;
+            text.color = new Color(0.2f, 0.2f, 0.25f); // 연필색
+
+            if (noteSprite == null)
+            {
+                background.color = new Color(1f, 0.9f, 0.3f);
+            }
+        }
+        else
+        {
+            background.sprite = null;
+            background.color = new Color(1f, 0.98f, 0.9f, 0.97f);
+            outline.enabled = true;
+            tape.SetActive(false);
+            layout.padding = new RectOffset(18, 18, 14, 14);
+            box.sizeDelta = new Vector2(420f, box.sizeDelta.y);
+            box.localRotation = Quaternion.identity;
+            text.font = normalFont;
+            text.color = new Color(0.15f, 0.15f, 0.18f);
+        }
+    }
+
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Hide();
     }
 
     void Update()
