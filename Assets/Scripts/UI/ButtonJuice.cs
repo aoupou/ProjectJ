@@ -1,62 +1,123 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// 버튼 하나에 붙는 것: 올리면 1.06배, 누르면 0.92배, 떼면 톡
+// 버튼에 붙음 (UiJuice가 씬 열릴 때 붙여 줌)
+// 마우스 올리면 종이 카드 집는 것처럼 살짝 커지고 기울어짐, 누르면 꾹, 떼면 톡
 public class ButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    Vector3 baseScale;
-    float target = 1f;
-    float now = 1f;
-    bool inside;
+    Vector3 startScale;
+    float startAngle;
+    float tilt; // 버튼마다 기우는 방향 다르게
+
+    float size = 1f;
+    float angle = 0f;
+    float targetSize = 1f;
+    float targetAngle = 0f;
+    bool mouseOn;
+    bool moving;
 
     void Awake()
     {
-        baseScale = transform.localScale;
+        startScale = transform.localScale;
+        startAngle = transform.localEulerAngles.z;
+
+        tilt = 2.5f;
+
+        if (Random.value < 0.5f)
+        {
+            tilt = -2.5f;
+        }
     }
 
     void OnDisable()
     {
-        if (Mathf.Abs(now - 1f) > 0.001f) // 연출 중이었으면 원래 크기로
-            transform.localScale = baseScale;
+        // 움직이는 중에 꺼지면 원래대로
+        if (moving)
+        {
+            transform.localScale = startScale;
+            transform.localRotation = Quaternion.Euler(0f, 0f, startAngle);
+        }
 
-        now = 1f;
-        target = 1f;
-        inside = false;
+        size = 1f;
+        angle = 0f;
+        targetSize = 1f;
+        targetAngle = 0f;
+        mouseOn = false;
+        moving = false;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        // 가만히 있을 때 크기를 원래 크기로 다시 잼 (다른 코드가 크기를 바꿨을 수도 있어서, 상점 상세창 버튼)
-        if (Mathf.Abs(now - 1f) < 0.001f && Mathf.Abs(target - 1f) < 0.001f)
-            baseScale = transform.localScale;
+        // 가만히 있을 때 원래 크기를 다시 잼 (상점 상세창 버튼은 다른 코드가 크기를 바꿈)
+        if (moving == false)
+        {
+            startScale = transform.localScale;
+            startAngle = transform.localEulerAngles.z;
+        }
 
-        inside = true;
-        target = JuiceSettings.buttonHoverScale;
+        mouseOn = true;
+        targetSize = JuiceSettings.buttonHoverScale;
+        targetAngle = tilt;
+        moving = true;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        inside = false;
-        target = 1f;
+        mouseOn = false;
+        targetSize = 1f;
+        targetAngle = 0f;
+        moving = true;
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        target = JuiceSettings.buttonPressScale;
+        targetSize = JuiceSettings.buttonPressScale;
+        targetAngle = 0f;
+        moving = true;
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        now = JuiceSettings.buttonReleaseScale; // 떼는 순간 톡
-        target = inside ? JuiceSettings.buttonHoverScale : 1f;
+        size = JuiceSettings.buttonReleaseScale; // 떼는 순간 톡
+
+        if (mouseOn)
+        {
+            targetSize = JuiceSettings.buttonHoverScale;
+            targetAngle = tilt;
+        }
+        else
+        {
+            targetSize = 1f;
+            targetAngle = 0f;
+        }
+
+        moving = true;
     }
 
     void Update()
     {
-        if (Mathf.Abs(now - target) < 0.001f)
+        if (moving == false)
+        {
             return;
+        }
 
-        now = Mathf.Lerp(now, target, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
-        transform.localScale = baseScale * now;
+        // 목표 쪽으로 조금씩
+        size = Mathf.Lerp(size, targetSize, Time.unscaledDeltaTime * 15f);
+        angle = Mathf.Lerp(angle, targetAngle, Time.unscaledDeltaTime * 15f);
+
+        // 거의 다 왔으면 멈춤
+        if (Mathf.Abs(size - targetSize) < 0.001f && Mathf.Abs(angle - targetAngle) < 0.01f)
+        {
+            size = targetSize;
+            angle = targetAngle;
+
+            if (targetSize == 1f && targetAngle == 0f)
+            {
+                moving = false;
+            }
+        }
+
+        transform.localScale = startScale * size;
+        transform.localRotation = Quaternion.Euler(0f, 0f, startAngle + angle);
     }
 }

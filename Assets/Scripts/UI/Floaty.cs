@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 // 천천히 위아래로 둥실 + 살짝 기우뚱 (타이틀 종이들, UiJuice가 붙임)
 public class Floaty : MonoBehaviour
@@ -8,20 +9,33 @@ public class Floaty : MonoBehaviour
     public float speed = 1.2f;
 
     Vector3 startPosition;
-    Quaternion startRotation;
-    float phase; // 종이마다 다르게 움직이게
+    float startAngle;
+    float wait;       // 종이마다 다르게 움직이게
+    bool isButton;    // 버튼은 ButtonJuice가 기울이니까 여기선 안 기울임
 
     void Start()
     {
         startPosition = transform.localPosition;
-        startRotation = transform.localRotation;
-        phase = Random.Range(0f, Mathf.PI * 2f);
+        startAngle = transform.localEulerAngles.z;
+        wait = Random.Range(0f, 6f);
+
+        if (GetComponent<Button>() != null)
+        {
+            isButton = true;
+        }
     }
 
     void Update()
     {
-        float wave = Mathf.Sin(Time.unscaledTime * speed + phase);
-        transform.localPosition = startPosition + new Vector3(0f, wave * height, 0f);
-        transform.localRotation = startRotation * Quaternion.Euler(0f, 0f, Mathf.Sin(Time.unscaledTime * speed * 0.7f + phase) * angle);
+        float time = Time.unscaledTime * speed + wait;
+
+        float y = Mathf.Sin(time) * height;
+        transform.localPosition = startPosition + new Vector3(0f, y, 0f);
+
+        if (isButton == false)
+        {
+            float nowAngle = Mathf.Sin(time * 0.7f) * angle;
+            transform.localRotation = Quaternion.Euler(0f, 0f, startAngle + nowAngle);
+        }
     }
 }

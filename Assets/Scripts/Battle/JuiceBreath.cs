@@ -19,7 +19,7 @@ public class JuiceBreath : MonoBehaviour
     void LateUpdate()
     {
         // 다른 스크립트(Player_SAndP, enemy_SAndP)가 Start에서 크기를 정한 뒤에 기억
-        if (!hasBase)
+        if (hasBase == false)
         {
             baseScale = transform.localScale;
             hasBase = true;

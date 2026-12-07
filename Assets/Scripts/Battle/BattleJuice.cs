@@ -2,15 +2,8 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// 전투 손맛 연출 모음 (소리 빼고)
-// Battle.Start에서 저절로 붙음 (씬 수정 없음). 숫자는 인스펙터에서 바꿀 수 있음 (플레이 중 Battle 오브젝트에 생김)
-//  - 히트스톱: 맞는 순간 잠깐 멈춤
-//  - 화면 흔들림
-//  - 피격 번쩍임 (빨갛게)
-//  - 맞은 쪽 살짝 밀렸다 돌아옴
-//  - 착지 먼지
-//  - HP 낮으면 HP 꽃잎 빨갛게 깜빡임
-//  - 적 쓰러질 때 슬로우모션 + 납작해지며 사라짐
+// 전투 손맛 (Battle.Start에서 붙음)
+// 히트스톱, 화면 흔들림, 맞으면 빨갛게, 밀림, 착지 먼지, HP 낮으면 깜빡, 적 쓰러질 때 슬로우
 public class BattleJuice : MonoBehaviour
 {
     [Header("히트스톱")]
@@ -57,7 +50,7 @@ public class BattleJuice : MonoBehaviour
         playerFlowers = flowers;
     }
 
-    // ===== 맞았을 때 한 번에 =====
+    // 맞았을 때 한 번에
 
     public void Hit(Transform target, Transform attacker, int damage) // 히트스톱 + 흔들림 + 번쩍 + 밀림
     {
@@ -84,11 +77,11 @@ public class BattleJuice : MonoBehaviour
         }
     }
 
-    // ===== 히트스톱 =====
+    // 히트스톱
 
     public void HitStop(float time)
     {
-        if (!stopping)
+        if (stopping == false)
         {
             StartCoroutine(HitStopAni(time));
         }
@@ -105,7 +98,7 @@ public class BattleJuice : MonoBehaviour
         stopping = false;
     }
 
-    // ===== 화면 흔들림 =====
+    // 화면 흔들림
 
     public void Shake(float strength)
     {
@@ -114,7 +107,11 @@ public class BattleJuice : MonoBehaviour
             shakeCamera = Camera.main;
         }
 
-        shakeNow = Mathf.Max(shakeNow, strength);
+        if (strength > shakeNow)
+        {
+            shakeNow = strength;
+        }
+
         shakeLeft = shakeTime;
     }
 
@@ -122,7 +119,7 @@ public class BattleJuice : MonoBehaviour
     {
         TakeSettings(); // 테스트 창에서 바꾼 숫자 바로 적용
 
-        // 흔들림: 지난 프레임에 더한 만큼 빼고, 새로 더함 (카메라를 다른 데서 옮겨도 안 꼬이게)
+        // 흔들림: 지난 프레임에 더한 만큼 빼고 새로 더함
         if (shakeCamera != null)
         {
             shakeCamera.transform.position -= shakeOffset;
@@ -159,7 +156,7 @@ public class BattleJuice : MonoBehaviour
         defeatTime = JuiceSettings.defeatTime;
     }
 
-    // ===== 번쩍임 =====
+    // 번쩍임
 
     public void Flash(Transform target, Color color)
     {
@@ -178,7 +175,7 @@ public class BattleJuice : MonoBehaviour
         body.color = Color.white;
     }
 
-    // ===== 밀렸다 돌아오기 =====
+    // 밀렸다 돌아오기
 
     public void Nudge(Transform target, Vector3 direction)
     {
@@ -206,7 +203,7 @@ public class BattleJuice : MonoBehaviour
         target.position -= added;
     }
 
-    // ===== 착지 먼지 =====
+    // 착지 먼지
 
     public void Dust(Vector3 feet)
     {
@@ -283,7 +280,7 @@ public class BattleJuice : MonoBehaviour
         return Sprite.Create(texture, new Rect(0, 0, 16, 16), new Vector2(0.5f, 0.5f), 16f); // 1 x 1 크기
     }
 
-    // ===== HP 낮음 =====
+    // HP 낮음
 
     void LowHpBlink()
     {
@@ -306,7 +303,7 @@ public class BattleJuice : MonoBehaviour
         }
     }
 
-    // ===== 적 쓰러짐 =====
+    // 적 쓰러짐
 
     public IEnumerator DefeatAni(Transform target) // 슬로우모션 + 납작해지면서 투명하게
     {
