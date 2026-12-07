@@ -100,8 +100,8 @@ public class HpFlowers : MonoBehaviour
             }
         }
 
-        // HP가 줄거나 늘면 바뀐 송이가 톡 튐
-        if (lastHp >= 0 && hp != lastHp)
+        // HP가 줄거나 늘면 바뀐 송이가 톡 튐 (꺼져 있으면 코루틴 못 돌려서 건너뜀)
+        if (lastHp >= 0 && hp != lastHp && gameObject.activeInHierarchy)
         {
             int changed = Mathf.Min(hp, lastHp) / PetalsPerFlower;
 
@@ -130,6 +130,15 @@ public class HpFlowers : MonoBehaviour
             }
 
             flower.color = Color.Lerp(petalColor, new Color(1f, 0.3f, 0.3f), blink);
+        }
+    }
+
+    void OnDisable()
+    {
+        // 튀는 도중에 꺼지면 커진 채로 남아서 원래 크기로 돌려놓음
+        foreach (Image flower in flowers)
+        {
+            flower.transform.localScale = Vector3.one;
         }
     }
 
