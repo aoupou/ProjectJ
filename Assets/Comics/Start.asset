@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c503e712fae04163b7b4afb93e08e4ee, type: 3}
+  m_Name: Start
+  m_EditorClassIdentifier: Assembly-CSharp::ComicData
+  pages:
+  - page: {fileID: -7170100719186275077, guid: 32c03bbc303967c46bd610eb53225a29, type: 3}
+    cuts:
+    - serializedVersion: 2
+      x: 23
+      y: 32
+      width: 804
+      height: 452.25
+    - serializedVersion: 2
+      x: 831
+      y: 18
+      width: 1003
+      height: 564.1875
+    - serializedVersion: 2
+      x: 463
+      y: 581
+      width: 808
+      height: 454.5
+    - serializedVersion: 2
+      x: 994
+      y: 550
+      width: 930
+      height: 523.125

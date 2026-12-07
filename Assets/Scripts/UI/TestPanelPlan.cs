@@ -733,6 +733,18 @@ public partial class TestPanel
         }
 
         GUILayout.Space(8);
+        GUILayout.BeginHorizontal();
+
+        if (GUILayout.Button("만화 본 기록 지우기", GUILayout.Width(220)))
+        {
+            ComicPlayer.ResetSeen();
+        }
+
+        GUILayout.Label("  지우면 시작·스테이지 입장·클리어 만화가 다시 나와요");
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        GUILayout.Space(8);
         GUILayout.Label("[ 설정 묶음 ] 연출·소리·밸런스·강화 값을 통째로 기억했다가 바꿔 끼우기 (예: A 쉬운 버전, B 어려운 버전). 게임 끄면 사라짐");
 
         for (int i = 0; i < presets.Length; i++)

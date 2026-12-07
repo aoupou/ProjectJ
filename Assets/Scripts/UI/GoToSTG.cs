@@ -60,7 +60,7 @@ public class GoToSTG : MonoBehaviour
         }
 
         pendingMap = stageMaps[index];
-        stage_change.ChangeStageTo(Stage_change.Stg.Sample);
+        ComicPlayer.Play(pendingMap.name + "_Start", "SampleScene"); // 처음 들어가면 만화 (Stg1_Start 등) 보고 전투로
     }
 
     public void STG1Sellect() => stg = Stg.stg1;

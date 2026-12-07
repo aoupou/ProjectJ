@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c503e712fae04163b7b4afb93e08e4ee, type: 3}
+  m_Name: Stg4_Start
+  m_EditorClassIdentifier: Assembly-CSharp::ComicData
+  pages:
+  - page: {fileID: 2796082406436413948, guid: b9e89f28ae3db1647925336ef9cf0910, type: 3}
+    cuts:
+    - serializedVersion: 2
+      x: -13
+      y: 5
+      width: 531
+      height: 298.6875
+    - serializedVersion: 2
+      x: 418
+      y: 41
+      width: 531
+      height: 298.6875
+    - serializedVersion: 2
+      x: 14
+      y: 286
+      width: 921
+      height: 518.0625
+    - serializedVersion: 2
+      x: 5
+      y: 840
+      width: 409
+      height: 230.0625
+    - serializedVersion: 2
+      x: 517
+      y: 835
+      width: 409
+      height: 230.0625
+    - serializedVersion: 2
+      x: 938
+      y: 13
+      width: 409
+      height: 230.0625
+    - serializedVersion: 2
+      x: 1324
+      y: 12
+      width: 291
+      height: 163.6875
+    - serializedVersion: 2
+      x: 1586
+      y: 34
+      width: 291
+      height: 163.6875
+    - serializedVersion: 2
+      x: 894
+      y: 186
+      width: 604
+      height: 339.75
+    - serializedVersion: 2
+      x: 1315
+      y: 158
+      width: 604
+      height: 339.75
+    - serializedVersion: 2
+      x: 863
+      y: 536
+      width: 540
+      height: 303.75
+    - serializedVersion: 2
+      x: 1130
+      y: 458
+      width: 540
+      height: 303.75
+    - serializedVersion: 2
+      x: 1388
+      y: 484
+      width: 540
+      height: 303.75
+    - serializedVersion: 2
+      x: 940
+      y: 717
+      width: 640
+      height: 360
+    - serializedVersion: 2
+      x: 1530
+      y: 726
+      width: 386
+      height: 217.125
+    - serializedVersion: 2
+      x: 1520
+      y: 857
+      width: 386
+      height: 217.125
+  - page: {fileID: -1066696717153449795, guid: dd4df158f7e2c994dace62f762090287, type: 3}
+    cuts:
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1920
+      height: 1080

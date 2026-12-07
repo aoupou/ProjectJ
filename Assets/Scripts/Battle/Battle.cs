@@ -1159,7 +1159,7 @@ public class Battle : MonoBehaviour
     private IEnumerator ClearAfterDefeat()
     {
         yield return juice.DefeatAni(enemyTranform);
-        stgch.ChangeStageTo(Stage_change.Stg.stg_CLR);
+        ComicPlayer.Play(map.MapName + "_End", "stg_CLR"); // 처음 깨면 만화 (Stg1_End 등) 보고 클리어 화면
     }
 
     private void Landing(Transform body) // 착지: 찌그러짐 + 먼지

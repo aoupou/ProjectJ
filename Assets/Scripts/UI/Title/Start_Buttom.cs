@@ -25,7 +25,7 @@ public class Start_Buttom : MonoBehaviour
 
     public void StartGame() // 씬을 이동시키는 코드
     {
-        SceneManager.LoadScene("stage_choice");
+        ComicPlayer.Play("Start", "stage_choice"); // 처음 시작하면 만화 보고 스테이지 선택
     }
 
     bool MposSensor()
