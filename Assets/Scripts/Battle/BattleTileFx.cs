@@ -3,10 +3,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 전투 판 칸 손맛 (Battle.Start에서 저절로 붙음, 숫자는 JuiceSettings = 테스트 창 '연출' 탭)
-//  - 마우스 올린 칸: 흰 테두리 + 살짝 밝게 (갈 수 있는 칸은 진하게, 못 가는 칸은 연하게). 칸 바뀌면 톡
-//  - 클릭한 칸: 흰 테두리가 퍼지면서 사라짐
-//  - 못 가는 칸 클릭: 빨갛게 깜빡 + "갈 수 없는 칸이에요"
+// 전투 판 칸 표시 (Battle.Start에서 붙음)
+// 마우스 올린 칸 흰 테두리, 클릭한 칸 테두리 퍼짐, 못 가는 칸 빨갛게 깜빡
 public class BattleTileFx : MonoBehaviour
 {
     Battle battle;
@@ -38,38 +36,57 @@ public class BattleTileFx : MonoBehaviour
     void Update()
     {
         if (hover == null)
+        {
             return;
+        }
 
         Vector2Int tile;
-        bool onTile = TryMouseTile(out tile);
-        bool show = onTile && IsPlayerChoosing();
+        bool show = false;
+
+        if (TryMouseTile(out tile) && IsPlayerChoosing())
+        {
+            show = true;
+        }
 
         hover.enabled = show;
 
-        if (!show)
+        if (show == false)
         {
             hoverTile = new Vector2Int(-1, -1);
             return;
         }
 
-        if (tile != hoverTile) // 다른 칸으로 옮김 → 톡
+        // 다른 칸으로 옮기면 톡
+        if (tile != hoverTile)
         {
             hoverTile = tile;
             hoverPop = 0.15f;
 
-            if (map.TryGetTileWorldPosition(tile.x, tile.y, out Vector3 position))
+            Vector3 position;
+
+            if (map.TryGetTileWorldPosition(tile.x, tile.y, out position))
+            {
                 hover.transform.position = new Vector3(position.x, position.y, position.z - 0.01f);
+            }
         }
 
         // 갈 수 있는 칸(이동 고르는 중)이면 진하게, 아니면 연하게
         float alpha = JuiceSettings.hoverAlpha;
 
-        if (battle.CurrentStep == Battle.Battle_Step.SelectDirection && !preview.CanMoveTo(tile.x, tile.y))
+        if (battle.CurrentStep == Battle.Battle_Step.SelectDirection && preview.CanMoveTo(tile.x, tile.y) == false)
+        {
             alpha = JuiceSettings.hoverDimAlpha;
+        }
 
         hover.color = new Color(1f, 1f, 1f, alpha);
 
-        hoverPop = Mathf.MoveTowards(hoverPop, 0f, Time.unscaledDeltaTime);
+        hoverPop -= Time.unscaledDeltaTime;
+
+        if (hoverPop < 0f)
+        {
+            hoverPop = 0f;
+        }
+
         float size = 1f + hoverPop;
         hover.transform.localScale = new Vector3(map.TileWidthSize * size, map.TileHeightSize * size, 1f);
     }
@@ -79,11 +96,16 @@ public class BattleTileFx : MonoBehaviour
         Battle.Battle_Step step = battle.CurrentStep;
 
         if (battle.Items != null && battle.Items.IsTargeting)
+        {
             return true;
+        }
 
-        return step == Battle.Battle_Step.SelectAction ||
-               step == Battle.Battle_Step.SelectDirection ||
-               step == Battle.Battle_Step.SelectAttack;
+        if (step == Battle.Battle_Step.SelectAction || step == Battle.Battle_Step.SelectDirection || step == Battle.Battle_Step.SelectAttack)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     bool TryMouseTile(out Vector2Int tile)
@@ -91,22 +113,37 @@ public class BattleTileFx : MonoBehaviour
         tile = new Vector2Int(-1, -1);
 
         if (Mouse.current == null || preview.MainCamera == null)
+        {
             return false;
+        }
 
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) // 버튼 위면 안 보여줌
+        // 버튼 위면 안 보여줌
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
             return false;
+        }
 
         Ray ray = preview.MainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, preview.TileLayer);
 
-        if (hit.collider == null || !map.TryGetTileCoordinate(hit.collider, out int x, out int y))
+        if (hit.collider == null)
+        {
             return false;
+        }
+
+        int x;
+        int y;
+
+        if (map.TryGetTileCoordinate(hit.collider, out x, out y) == false)
+        {
+            return false;
+        }
 
         tile = new Vector2Int(x, y);
         return true;
     }
 
-    // ===== 클릭 =====
+    // 클릭
 
     public void ClickOk(int x, int y) // 제대로 누름: 흰 테두리 퍼짐
     {
@@ -120,8 +157,12 @@ public class BattleTileFx : MonoBehaviour
 
     IEnumerator Ring(int x, int y, Color color, float endSize, float time)
     {
-        if (!map.TryGetTileWorldPosition(x, y, out Vector3 position))
+        Vector3 position;
+
+        if (map.TryGetTileWorldPosition(x, y, out position) == false)
+        {
             yield break;
+        }
 
         GameObject ring = new GameObject("ClickRing");
         ring.transform.SetParent(transform);
@@ -156,8 +197,15 @@ public class BattleTileFx : MonoBehaviour
         {
             for (int y = 0; y < size; y++)
             {
-                bool border = x < 3 || y < 3 || x >= size - 3 || y >= size - 3;
-                texture.SetPixel(x, y, border ? Color.white : new Color(1f, 1f, 1f, 0.5f));
+                Color pixel = new Color(1f, 1f, 1f, 0.5f);
+
+                // 바깥 3칸은 테두리
+                if (x < 3 || y < 3 || x >= size - 3 || y >= size - 3)
+                {
+                    pixel = Color.white;
+                }
+
+                texture.SetPixel(x, y, pixel);
             }
         }
 

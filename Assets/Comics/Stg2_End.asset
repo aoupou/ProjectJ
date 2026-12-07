@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c503e712fae04163b7b4afb93e08e4ee, type: 3}
+  m_Name: Stg2_End
+  m_EditorClassIdentifier: Assembly-CSharp::ComicData
+  pages:
+  - page: {fileID: -2204125931294125955, guid: b16d872c0e212d74b8c52b13f7616279, type: 3}
+    cuts:
+    - serializedVersion: 2
+      x: 23
+      y: 14
+      width: 499
+      height: 280.6875
+    - serializedVersion: 2
+      x: 22
+      y: 295
+      width: 499
+      height: 280.6875
+    - serializedVersion: 2
+      x: 499
+      y: 23
+      width: 468
+      height: 263.25
+    - serializedVersion: 2
+      x: 504
+      y: 313
+      width: 468
+      height: 263.25
+    - serializedVersion: 2
+      x: 45
+      y: 572
+      width: 409
+      height: 230.0625
+    - serializedVersion: 2
+      x: 448
+      y: 598
+      width: 409
+      height: 230.0625
+    - serializedVersion: 2
+      x: 29
+      y: 805
+      width: 341
+      height: 191.8125
+    - serializedVersion: 2
+      x: 28
+      y: 890
+      width: 341
+      height: 191.8125
+    - serializedVersion: 2
+      x: 318
+      y: 795
+      width: 427
+      height: 240.1875
+    - serializedVersion: 2
+      x: 485
+      y: 836
+      width: 427
+      height: 240.1875
+    - serializedVersion: 2
+      x: 962
+      y: 23
+      width: 572
+      height: 321.75
+    - serializedVersion: 2
+      x: 1475
+      y: 96
+      width: 454
+      height: 255.375
+    - serializedVersion: 2
+      x: 1090
+      y: 318
+      width: 640
+      height: 360
+    - serializedVersion: 2
+      x: 872
+      y: 709
+      width: 286
+      height: 160.875
+    - serializedVersion: 2
+      x: 876
+      y: 899
+      width: 286
+      height: 160.875
+    - serializedVersion: 2
+      x: 889
+      y: 722
+      width: 527
+      height: 296.4375
+    - serializedVersion: 2
+      x: 1294
+      y: 699
+      width: 640
+      height: 360

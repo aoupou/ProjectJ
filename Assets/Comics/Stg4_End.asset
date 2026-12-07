@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c503e712fae04163b7b4afb93e08e4ee, type: 3}
+  m_Name: Stg4_End
+  m_EditorClassIdentifier: Assembly-CSharp::ComicData
+  pages:
+  - page: {fileID: -2483804081223525693, guid: 814b49e95a8b583409e574970433b1f8, type: 3}
+    cuts:
+    - serializedVersion: 2
+      x: 0
+      y: 20
+      width: 658
+      height: 370
+    - serializedVersion: 2
+      x: 346
+      y: 25
+      width: 658
+      height: 370.125
+    - serializedVersion: 2
+      x: 690
+      y: 2
+      width: 604
+      height: 339.75
+    - serializedVersion: 2
+      x: 1240
+      y: 0
+      width: 680
+      height: 382.5
+    - serializedVersion: 2
+      x: 6
+      y: 133
+      width: 950
+      height: 534.375
+    - serializedVersion: 2
+      x: 918
+      y: 360
+      width: 533
+      height: 300
+    - serializedVersion: 2
+      x: 1387
+      y: 360
+      width: 533
+      height: 300
+    - serializedVersion: 2
+      x: 10
+      y: 744
+      width: 366
+      height: 205.875
+    - serializedVersion: 2
+      x: 370
+      y: 616
+      width: 600
+      height: 337.5
+    - serializedVersion: 2
+      x: 327
+      y: 880
+      width: 356
+      height: 200
+    - serializedVersion: 2
+      x: 627
+      y: 880
+      width: 356
+      height: 200
+    - serializedVersion: 2
+      x: 568
+      y: 660
+      width: 747
+      height: 420.1875
+    - serializedVersion: 2
+      x: 1173
+      y: 660
+      width: 747
+      height: 420.1875
+  - page: {fileID: -3433720170755332469, guid: 9999d990b95361141a05035aee512e07, type: 3}
+    cuts:
+    - serializedVersion: 2
+      x: -9
+      y: 32
+      width: 454
+      height: 255.375
+    - serializedVersion: 2
+      x: 362
+      y: 40
+      width: 454
+      height: 255.375
+    - serializedVersion: 2
+      x: -29
+      y: 425
+      width: 454
+      height: 255.375
+    - serializedVersion: 2
+      x: 377
+      y: 372
+      width: 445
+      height: 250.3125
+    - serializedVersion: 2
+      x: 372
+      y: 521
+      width: 445
+      height: 250.3125
+    - serializedVersion: 2
+      x: -6
+      y: 765
+      width: 445
+      height: 250.3125
+    - serializedVersion: 2
+      x: 343
+      y: 791
+      width: 445
+      height: 250.3125
+    - serializedVersion: 2
+      x: 910
+      y: -18
+      width: 713
+      height: 401.0625
+    - serializedVersion: 2
+      x: 781
+      y: 359
+      width: 477
+      height: 268.3125
+    - serializedVersion: 2
+      x: 1216
+      y: 376
+      width: 395
+      height: 222.1875
+    - serializedVersion: 2
+      x: 1515
+      y: 384
+      width: 395
+      height: 222.1875
+    - serializedVersion: 2
+      x: 820
+      y: 587
+      width: 422
+      height: 237.375
+    - serializedVersion: 2
+      x: 1209
+      y: 604
+      width: 422
+      height: 237.375
+    - serializedVersion: 2
+      x: 1526
+      y: 644
+      width: 358
+      height: 201.375
+    - serializedVersion: 2
+      x: 767
+      y: 830
+      width: 440
+      height: 247.5
+    - serializedVersion: 2
+      x: 1120
+      y: 816
+      width: 440
+      height: 247.5
+    - serializedVersion: 2
+      x: 1428
+      y: 847
+      width: 440
+      height: 247.5

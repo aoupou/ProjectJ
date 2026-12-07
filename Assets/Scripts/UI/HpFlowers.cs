@@ -18,7 +18,8 @@ public class HpFlowers : MonoBehaviour
 
     static Sprite[] flowerSprites; // [1]~[5] = 꽃잎 1~5장
 
-    List<Image> flowers = new List<Image>();
+    List<Image> flowers = new List<Image>();     // 뒤에 깔린 회색 꽃 (꽃잎 5장)
+    List<Image> petalImages = new List<Image>(); // 그 위에 남은 꽃잎
     int lastHp = -1;
     float blink; // HP 낮을 때 빨간 깜빡임 정도 (0~1, BattleJuice가 정함)
 
@@ -71,6 +72,21 @@ public class HpFlowers : MonoBehaviour
             image.preserveAspect = true;
             image.raycastTarget = false;
             flowers.Add(image);
+
+            // 꽃잎은 회색 꽃 위에 같은 크기로 겹침
+            GameObject petalObject = new GameObject("Petals", typeof(RectTransform));
+            petalObject.transform.SetParent(flowerObject.transform, false);
+
+            RectTransform petalRect = petalObject.GetComponent<RectTransform>();
+            petalRect.anchorMin = Vector2.zero;
+            petalRect.anchorMax = Vector2.one;
+            petalRect.offsetMin = Vector2.zero;
+            petalRect.offsetMax = Vector2.zero;
+
+            Image petalImage = petalObject.AddComponent<Image>();
+            petalImage.preserveAspect = true;
+            petalImage.raycastTarget = false;
+            petalImages.Add(petalImage);
         }
 
         for (int i = 0; i < flowers.Count; i++)
@@ -88,20 +104,24 @@ public class HpFlowers : MonoBehaviour
                 petals = PetalsPerFlower;
             }
 
+            // 뒤에는 항상 회색 꽃 (빠진 꽃잎 자리가 보이게)
+            flowers[i].sprite = flowerSprites[PetalsPerFlower];
+            flowers[i].color = emptyColor;
+
             if (petals > 0)
             {
-                flowers[i].sprite = flowerSprites[petals];
-                flowers[i].color = petalColor;
+                petalImages[i].enabled = true;
+                petalImages[i].sprite = flowerSprites[petals];
+                petalImages[i].color = petalColor;
             }
             else
             {
-                flowers[i].sprite = flowerSprites[PetalsPerFlower];
-                flowers[i].color = emptyColor;
+                petalImages[i].enabled = false;
             }
         }
 
-        // HP가 줄거나 늘면 바뀐 송이가 톡 튐
-        if (lastHp >= 0 && hp != lastHp)
+        // HP가 줄거나 늘면 바뀐 송이가 톡 튐 (꺼져 있으면 코루틴 못 돌려서 건너뜀)
+        if (lastHp >= 0 && hp != lastHp && gameObject.activeInHierarchy)
         {
             int changed = Mathf.Min(hp, lastHp) / PetalsPerFlower;
 
@@ -122,14 +142,23 @@ public class HpFlowers : MonoBehaviour
     void Update()
     {
         // 꽃잎 있는 송이만 빨강 쪽으로 깜빡임
-        foreach (Image flower in flowers)
+        foreach (Image petal in petalImages)
         {
-            if (flower.sprite == null || flower.color == emptyColor)
+            if (petal.enabled == false)
             {
                 continue;
             }
 
-            flower.color = Color.Lerp(petalColor, new Color(1f, 0.3f, 0.3f), blink);
+            petal.color = Color.Lerp(petalColor, new Color(1f, 0.3f, 0.3f), blink);
+        }
+    }
+
+    void OnDisable()
+    {
+        // 튀는 도중에 꺼지면 커진 채로 남아서 원래 크기로 돌려놓음
+        foreach (Image flower in flowers)
+        {
+            flower.transform.localScale = Vector3.one;
         }
     }
 

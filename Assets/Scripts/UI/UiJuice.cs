@@ -1,45 +1,33 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 게임 전체 손맛 연출 (전투 말고 다른 화면도). 씬에 안 붙여도 저절로 생김
-//  - 씬 바뀔 때 종이색 화면이 걷히면서 들어옴 (페이드 인)
-//  - 모든 버튼: 마우스 올리면 살짝 커지고, 누르면 꾹 눌리고, 떼면 톡 튐
-//  - 다른 스크립트에서 UiJuice.Punch(글자나 그림) / UiJuice.Shake(창) / UiJuice.PopIn(창) / UiJuice.Toast("안 되는 이유") 불러서 씀
+// 화면 연출 (전투 말고 다른 화면도). 씬에 안 붙여도 게임 시작하면 생김
+// 버튼, 창 열기(종이 놓기), 포스트잇 쪽지, 결과 화면
 public class UiJuice : MonoBehaviour
 {
     static UiJuice instance;
 
     Canvas canvas;
-    Image fade;
-    Dictionary<Transform, Vector3> baseScales = new Dictionary<Transform, Vector3>(); // 원래 크기 (연출이 겹쳐도 원래 크기로 돌아오게)
-    Dictionary<Transform, Vector3> basePositions = new Dictionary<Transform, Vector3>();
+    GameObject lastNote;  // 지금 붙어 있는 포스트잇
 
-    Vector3 BaseScale(Transform target)
-    {
-        if (!baseScales.ContainsKey(target))
-            baseScales[target] = target.localScale;
-
-        return baseScales[target];
-    }
+    Sprite noteSprite;
+    Sprite tapeSprite;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        Make();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
-        AddButtonJuice();
-        instance.StartCoroutine(instance.FadeIn());
-        instance.StartCoroutine(instance.SceneJuice(SceneManager.GetActiveScene().name));
+
+        StartScene(SceneManager.GetActiveScene().name);
     }
 
-    // 이 프로젝트는 플레이 다시 눌러도 static 값이 안 지워짐(도메인 리로드 꺼짐) → 시작할 때 직접 비움
+    // 플레이 다시 눌러도 static 값이 안 지워져서(도메인 리로드 꺼짐) 직접 비움
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
@@ -49,19 +37,30 @@ public class UiJuice : MonoBehaviour
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        Make(); // 지난 플레이에서 지워진 거면 새로 만듦
-        AddButtonJuice();
+        StartScene(scene.name);
+    }
+
+    static void StartScene(string sceneName)
+    {
+        Make();
         instance.StopAllCoroutines();
-        instance.baseScales.Clear(); // 씬 바뀌면 옛 오브젝트 지움
-        instance.basePositions.Clear();
-        instance.StartCoroutine(instance.FadeIn());
-        instance.StartCoroutine(instance.SceneJuice(scene.name));
+        AddButtonJuice();
+
+        // 지난 씬 포스트잇 치움
+        if (instance.lastNote != null)
+        {
+            Destroy(instance.lastNote);
+        }
+
+        instance.StartCoroutine(instance.SceneJuice(sceneName));
     }
 
     static void Make()
     {
         if (instance != null)
+        {
             return;
+        }
 
         GameObject root = new GameObject("UiJuice");
         DontDestroyOnLoad(root);
@@ -76,41 +75,11 @@ public class UiJuice : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
 
-        // 화면 전체 덮는 종이색 판 (페이드용)
-        GameObject fadeObject = new GameObject("Fade", typeof(RectTransform));
-        fadeObject.transform.SetParent(root.transform, false);
-        RectTransform rect = fadeObject.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-
-        instance.fade = fadeObject.AddComponent<Image>();
-        instance.fade.color = new Color(0.98f, 0.96f, 0.9f, 0f);
-        instance.fade.raycastTarget = false; // 클릭 안 막음
+        instance.noteSprite = Resources.Load<Sprite>("Juice/postit_yellow");
+        instance.tapeSprite = Resources.Load<Sprite>("Juice/tape_red");
     }
 
-    // ===== 페이드 인 =====
-
-    IEnumerator FadeIn()
-    {
-        float time = 0f;
-
-        while (time < JuiceSettings.fadeTime)
-        {
-            time += Time.unscaledDeltaTime;
-            Color color = fade.color;
-            color.a = 1f - time / JuiceSettings.fadeTime;
-            fade.color = color;
-            yield return null;
-        }
-
-        Color done = fade.color;
-        done.a = 0f;
-        fade.color = done;
-    }
-
-    // ===== 씬마다 따로 =====
+    // 씬마다 따로
 
     IEnumerator SceneJuice(string sceneName)
     {
@@ -118,95 +87,110 @@ public class UiJuice : MonoBehaviour
 
         if (sceneName == "stg_CLR" || sceneName == "Game_Over")
         {
-            yield return StartCoroutine(ResultPopIn());
+            StartCoroutine(ResultDrop());
         }
-        else if (sceneName == "Title")
+
+        if (sceneName == "Title")
         {
             TitleFloat();
         }
     }
 
-    // 클리어·게임오버: 화면 위 것들이 위에서부터 하나씩 톡톡 등장 + 숫자는 0부터 올라감
-    IEnumerator ResultPopIn()
+    // 클리어·게임오버: 화면 위 것들이 종이처럼 하나씩 놓임 + 숫자는 0부터 올라감
+    IEnumerator ResultDrop()
     {
         List<RectTransform> parts = new List<RectTransform>();
 
         foreach (Canvas sceneCanvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
         {
-            if (sceneCanvas == canvas || !sceneCanvas.isRootCanvas)
+            if (sceneCanvas == canvas || sceneCanvas.isRootCanvas == false)
+            {
                 continue;
+            }
 
             foreach (Transform child in sceneCanvas.transform)
             {
-                RectTransform rect = child as RectTransform;
+                RectTransform rect = child.GetComponent<RectTransform>();
 
-                if (rect == null || !child.gameObject.activeInHierarchy)
+                if (rect == null || child.gameObject.activeInHierarchy == false)
+                {
                     continue;
+                }
 
                 // 화면 거의 다 덮는 배경은 그대로
-                Vector3[] corners = new Vector3[4];
-                rect.GetWorldCorners(corners);
-                float area = Mathf.Abs((corners[2].x - corners[0].x) * (corners[2].y - corners[0].y));
-
-                if (area > Screen.width * Screen.height * 0.5f)
+                if (rect.rect.width > 1500f && rect.rect.height > 800f)
+                {
                     continue;
+                }
 
                 parts.Add(rect);
+
+                // 놓기 전엔 안 보이게
+                CanvasGroup group = child.GetComponent<CanvasGroup>();
+
+                if (group == null)
+                {
+                    group = child.gameObject.AddComponent<CanvasGroup>();
+                }
+
+                group.alpha = 0f;
             }
-        }
-
-        // 화면 위쪽부터
-        parts.Sort((a, b) => b.position.y.CompareTo(a.position.y));
-
-        foreach (RectTransform part in parts)
-        {
-            BaseScale(part);
-            part.localScale = Vector3.zero;
         }
 
         foreach (RectTransform part in parts)
         {
             if (part == null)
+            {
                 continue;
+            }
 
-            StartCoroutine(PopInAni(part));
+            part.GetComponent<CanvasGroup>().alpha = 1f;
+            Drop(part);
 
             foreach (TMP_Text text in part.GetComponentsInChildren<TMP_Text>())
             {
                 StartCoroutine(CountUp(text));
             }
 
-            yield return new WaitForSecondsRealtime(0.09f);
+            yield return new WaitForSecondsRealtime(0.12f);
         }
     }
 
-    // "획득 골드 : 120" 처럼 숫자로 끝나는 글자는 0부터 촤라락
+    // "획득 골드 : 120" 처럼 띄어쓰기 뒤 마지막이 숫자면 0부터 올라감
     IEnumerator CountUp(TMP_Text text)
     {
         string full = text.text;
-        int digitStart = full.Length;
+        int space = full.LastIndexOf(' ');
+        string front = full.Substring(0, space + 1);
+        string last = full.Substring(space + 1);
+        int value;
 
-        while (digitStart > 0 && char.IsDigit(full[digitStart - 1]))
-            digitStart--;
-
-        if (digitStart == full.Length) // 숫자로 안 끝남
+        if (int.TryParse(last, out value) == false)
+        {
             yield break;
+        }
 
-        string front = full.Substring(0, digitStart);
-        int value = int.Parse(full.Substring(digitStart));
         float time = 0f;
 
         while (time < 0.6f && text != null)
         {
             time += Time.unscaledDeltaTime;
-            text.text = front + Mathf.RoundToInt(value * Mathf.Min(1f, time / 0.6f));
+
+            int now = (int)(value * (time / 0.6f));
+
+            if (now > value)
+            {
+                now = value;
+            }
+
+            text.text = front + now;
             yield return null;
         }
 
         if (text != null)
         {
             text.text = full;
-            StartCoroutine(PunchAni(text.transform, 0.2f));
+            Punch(text, 0.2f);
         }
     }
 
@@ -220,38 +204,15 @@ public class UiJuice : MonoBehaviour
             if (name == "Paper" || name.StartsWith("start_") || name == "setting" || name == "quit")
             {
                 if (image.GetComponent<Floaty>() == null)
+                {
                     image.gameObject.AddComponent<Floaty>();
+                }
             }
         }
     }
 
-    // 그림 번쩍 (강화 성공은 노랗게, 실패는 회색)
-    public static void FlashImage(Image image, Color color, float time)
-    {
-        if (image == null || !image.gameObject.activeInHierarchy)
-            return;
 
-        Make();
-        instance.StartCoroutine(instance.FlashAni(image, color, time));
-    }
-
-    IEnumerator FlashAni(Image image, Color color, float time)
-    {
-        Color original = Color.white;
-        float now = 0f;
-
-        while (now < time && image != null)
-        {
-            now += Time.unscaledDeltaTime;
-            image.color = Color.Lerp(color, original, now / time);
-            yield return null;
-        }
-
-        if (image != null)
-            image.color = original;
-    }
-
-    // ===== 버튼 =====
+    // 버튼
 
     static void AddButtonJuice()
     {
@@ -260,182 +221,230 @@ public class UiJuice : MonoBehaviour
         foreach (Button button in buttons)
         {
             if (button.GetComponent<ButtonJuice>() == null)
+            {
                 button.gameObject.AddComponent<ButtonJuice>();
+            }
         }
     }
 
-    // ===== 다른 스크립트에서 부르는 것 =====
 
-    // 톡 튐 (1.25배 → 1배)
-    public static void Punch(Component target, float power = 0.25f)
+    // 다른 스크립트에서 부르는 것
+
+    static PaperJuice GetPaper(Component target)
     {
-        if (target == null || !target.gameObject.activeInHierarchy)
-            return;
+        PaperJuice paper = target.GetComponent<PaperJuice>();
 
-        Make();
-        instance.StartCoroutine(instance.PunchAni(target.transform, power));
-    }
-
-    IEnumerator PunchAni(Transform target, float power)
-    {
-        Vector3 baseScale = BaseScale(target);
-        float time = 0f;
-
-        while (time < 0.2f && target != null)
+        if (paper == null)
         {
-            time += Time.unscaledDeltaTime;
-            float size = 1f + power * (1f - time / 0.2f);
-            target.localScale = baseScale * size;
-            yield return null;
+            paper = target.gameObject.AddComponent<PaperJuice>();
         }
 
-        if (target != null)
-            target.localScale = baseScale;
+        return paper;
     }
 
-    // 좌우로 덜덜 (실패, 돈 부족)
-    public static void Shake(Component target, float power = 12f) // power: 흔들리는 폭 (UI 단위)
-    {
-        if (target == null || !target.gameObject.activeInHierarchy)
-            return;
-
-        Make();
-        instance.StartCoroutine(instance.ShakeAni(target.transform, power));
-    }
-
-    IEnumerator ShakeAni(Transform target, float strength)
-    {
-        if (!basePositions.ContainsKey(target))
-            basePositions[target] = target.localPosition;
-
-        Vector3 start = basePositions[target];
-        float time = 0f;
-
-        while (time < 0.3f && target != null)
-        {
-            time += Time.unscaledDeltaTime;
-            float power = strength * (1f - time / 0.3f);
-            target.localPosition = start + new Vector3(Mathf.Sin(time * 70f) * power, 0f, 0f);
-            yield return null;
-        }
-
-        if (target != null)
-            target.localPosition = start;
-    }
-
-    // 창이 열릴 때 작게 시작해서 살짝 크게 갔다가 제자리 (0.85 → 1.05 → 1)
+    // 창 열 때: 종이를 책상에 툭 놓는 느낌
     public static void PopIn(Component target)
     {
-        if (target == null || !target.gameObject.activeInHierarchy)
-            return;
-
-        Make();
-        instance.StartCoroutine(instance.PopInAni(target.transform));
+        Drop(target);
     }
 
-    IEnumerator PopInAni(Transform target)
+    public static void Drop(Component target)
     {
-        Vector3 baseScale = BaseScale(target);
+        if (target == null || target.gameObject.activeInHierarchy == false)
+        {
+            return;
+        }
+
+        GetPaper(target).Drop();
+    }
+
+    // 실패: 종이가 팔랑팔랑 (power가 클수록 많이)
+    public static void Shake(Component target, float power = 12f)
+    {
+        if (target == null || target.gameObject.activeInHierarchy == false)
+        {
+            return;
+        }
+
+        GetPaper(target).Wobble(power * 0.4f);
+    }
+
+    // 톡 튐
+    public static void Punch(Component target, float power = 0.25f)
+    {
+        if (target == null || target.gameObject.activeInHierarchy == false)
+        {
+            return;
+        }
+
+        GetPaper(target).Punch(power);
+    }
+
+    // 그림 번쩍 (강화 성공은 노랗게, 실패는 회색)
+    public static void FlashImage(Image image, Color color, float time)
+    {
+        if (image == null || image.gameObject.activeInHierarchy == false)
+        {
+            return;
+        }
+
+        Make();
+        instance.StartCoroutine(instance.FlashAni(image, color, time));
+    }
+
+    IEnumerator FlashAni(Image image, Color color, float total)
+    {
         float time = 0f;
 
-        while (time < JuiceSettings.popInTime && target != null)
+        while (time < total && image != null)
         {
             time += Time.unscaledDeltaTime;
-            float rate = time / JuiceSettings.popInTime;
-            float size;
-
-            if (rate < 0.6f)
-                size = Mathf.Lerp(0.85f, 1.05f, rate / 0.6f);
-            else
-                size = Mathf.Lerp(1.05f, 1f, (rate - 0.6f) / 0.4f);
-
-            target.localScale = baseScale * size;
+            image.color = Color.Lerp(color, Color.white, time / total);
             yield return null;
         }
 
-        if (target != null)
-            target.localScale = baseScale;
+        if (image != null)
+        {
+            image.color = Color.white;
+        }
     }
 
-    // ===== 안 되는 이유 알림 =====
 
-    // 마우스 옆에 빨간 글자가 덜덜 떨다가 위로 올라가며 사라짐 (예: "구슬이 부족해요")
+    // 포스트잇 쪽지 (안 되는 이유)
+
+    // 마우스 위에 포스트잇이 탁 붙었다가 떨어짐 (예: "구슬이 부족해요")
     public static void Toast(string message)
     {
         Make();
 
-        Vector2 position = new Vector2(Screen.width / 2f, Screen.height / 2f);
+        Vector2 mouse = new Vector2(Screen.width / 2f, Screen.height / 2f);
 
         if (Mouse.current != null)
-            position = Mouse.current.position.ReadValue();
+        {
+            mouse = Mouse.current.position.ReadValue();
+        }
 
-        instance.StartCoroutine(instance.ToastAni(message, position));
+        // 쪽지는 하나만 (여러 번 눌러도 안 쌓이게)
+        if (instance.lastNote != null)
+        {
+            Destroy(instance.lastNote);
+        }
+
+        instance.StartCoroutine(instance.NoteAni(message, mouse));
     }
 
-    IEnumerator ToastAni(string message, Vector2 position)
+    IEnumerator NoteAni(string message, Vector2 mouse)
     {
-        GameObject box = new GameObject("Toast", typeof(RectTransform));
-        box.transform.SetParent(transform, false);
+        // 포스트잇
+        GameObject note = new GameObject("PostItNote", typeof(RectTransform));
+        note.transform.SetParent(transform, false);
+        lastNote = note;
 
-        // 종이색 띠 + 글자
-        Image background = box.AddComponent<Image>();
-        background.color = new Color(1f, 0.97f, 0.9f, 0.95f);
-        background.raycastTarget = false;
+        RectTransform rect = note.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(260f, 215f);
 
-        Outline outline = box.AddComponent<Outline>();
-        outline.effectColor = new Color(0.75f, 0.15f, 0.15f);
-        outline.effectDistance = new Vector2(2f, -2f);
+        Image paper = note.AddComponent<Image>();
+        paper.sprite = noteSprite;
+        paper.raycastTarget = false;
 
-        HorizontalLayoutGroup layout = box.AddComponent<HorizontalLayoutGroup>();
-        layout.padding = new RectOffset(16, 16, 8, 8);
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
+        if (noteSprite == null)
+        {
+            paper.color = new Color(1f, 0.9f, 0.3f);
+        }
 
-        ContentSizeFitter fitter = box.AddComponent<ContentSizeFitter>();
-        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        // 위에 붙인 테이프
+        GameObject tape = new GameObject("Tape", typeof(RectTransform));
+        tape.transform.SetParent(note.transform, false);
 
+        RectTransform tapeRect = tape.GetComponent<RectTransform>();
+        tapeRect.sizeDelta = new Vector2(120f, 32f);
+        tapeRect.anchoredPosition = new Vector2(0f, 100f);
+        tapeRect.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-8f, 8f));
+
+        Image tapeImage = tape.AddComponent<Image>();
+        tapeImage.sprite = tapeSprite;
+        tapeImage.raycastTarget = false;
+
+        // 손글씨
         GameObject textObject = new GameObject("Text", typeof(RectTransform));
-        textObject.transform.SetParent(box.transform, false);
+        textObject.transform.SetParent(note.transform, false);
+
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.sizeDelta = new Vector2(210f, 150f);
+        textRect.anchoredPosition = new Vector2(0f, -10f);
+
         TMP_Text text = textObject.AddComponent<TextMeshProUGUI>();
+        text.font = GameFont.Font;
         text.text = message;
-        text.fontSize = 32;
-        text.color = new Color(0.75f, 0.15f, 0.15f);
+        text.color = new Color(0.2f, 0.2f, 0.25f); // 연필색
+        text.alignment = TextAlignmentOptions.Center;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 22;
+        text.fontSizeMax = 40;
         text.raycastTarget = false;
 
-        RectTransform rect = box.GetComponent<RectTransform>();
-        rect.pivot = new Vector2(0.5f, 0f);
-        Vector2 start = position + new Vector2(0f, 30f * canvas.scaleFactor); // 마우스 바로 위
-
-        CanvasGroup group = box.AddComponent<CanvasGroup>();
+        CanvasGroup group = note.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
 
-        float time = 0f;
+        // 마우스 위에 붙임. 화면 위로 넘치면 마우스 아래로
+        float scale = canvas.scaleFactor;
+        Vector2 position = mouse + new Vector2(0f, 150f * scale);
 
-        float total = JuiceSettings.toastTime;
+        if (position.y + 110f * scale > Screen.height)
+        {
+            position = mouse - new Vector2(0f, 150f * scale);
+        }
+
+        if (position.x - 130f * scale < 0f)
+        {
+            position.x = 130f * scale;
+        }
+
+        if (position.x + 130f * scale > Screen.width)
+        {
+            position.x = Screen.width - 130f * scale;
+        }
+
+        rect.position = position;
+
+        float angle = Random.Range(-7f, 7f);
+        float time = 0f;
+        float total = JuiceSettings.toastTime + 0.3f;
 
         while (time < total)
         {
-            time += Time.unscaledDeltaTime;
-
-            // 처음 0.25초 덜덜, 0.8초부터 위로 올라가며 사라짐
-            float shake = 0f;
-
-            if (time < 0.25f)
-                shake = Mathf.Sin(time * 80f) * 8f * (1f - time / 0.25f);
-
-            float rise = 0f;
-
-            if (time > total - 0.4f)
+            // 새 쪽지가 떠서 이 쪽지가 지워졌으면 끝
+            if (note == null)
             {
-                rise = (time - (total - 0.4f)) * 80f;
-                group.alpha = 1f - (time - (total - 0.4f)) / 0.4f;
+                yield break;
             }
 
-            rect.position = start + new Vector2(shake, rise) * canvas.scaleFactor;
+            time += Time.unscaledDeltaTime;
+
+            if (time < 0.12f)
+            {
+                // 탁 붙음 (크게 → 원래 크기)
+                float size = Mathf.Lerp(1.3f, 1f, time / 0.12f);
+                rect.localScale = new Vector3(size, size, 1f);
+                rect.localRotation = Quaternion.Euler(0f, 0f, angle);
+            }
+            else if (time < total - 0.4f)
+            {
+                rect.localScale = Vector3.one;
+            }
+            else
+            {
+                // 떨어짐: 기울면서 아래로 + 흐려짐
+                float r = (time - (total - 0.4f)) / 0.4f;
+
+                rect.localRotation = Quaternion.Euler(0f, 0f, angle + r * 25f);
+                rect.position = position - new Vector2(0f, r * r * 120f * scale);
+                group.alpha = 1f - r;
+            }
+
             yield return null;
         }
 
-        Destroy(box);
+        Destroy(note);
     }
 }
