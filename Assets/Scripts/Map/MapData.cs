@@ -33,6 +33,11 @@ public class MapData : ScriptableObject
     [Header("전투 시작 시 오브젝트 배치")]
     public List<MapObjectPlacement> objectPlacements = new();
 
+    [Header("클리어 시 해금")]
+    public string[] Unlock = System.Array.Empty<string>();
+    [SerializeField] private ClearData clearData;
+    public ClearData ClearData => clearData;
+
     // 설정한 가로·세로 크기에 맞춰 타일 데이터를 생성
     public void GenerateTiles()
     {

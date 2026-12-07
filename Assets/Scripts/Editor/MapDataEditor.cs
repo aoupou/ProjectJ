@@ -21,6 +21,8 @@ public class MapDataEditor : Editor
         serializedObject.Update();
         EditorGUILayout.PropertyField(serializedObject.FindProperty("enemyData"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("objectPlacements"), true);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("Unlock"), true);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("clearData"));
         serializedObject.ApplyModifiedProperties();
 
         EditorGUILayout.LabelField("Tiles");

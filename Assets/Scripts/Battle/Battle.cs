@@ -21,6 +21,7 @@ public class Battle : MonoBehaviour
     public EnemyStats EnemyStats { get; private set; }
     public ItemManager Items => itemManager;
     public WeaponData selectWeapon;
+    [SerializeField] private ClearData clearData;
     [Header("오브젝트")]
 
     [SerializeField] private GameObject ActionUI;
@@ -50,7 +51,7 @@ public class Battle : MonoBehaviour
     private int EnemyHp => EnemyStats.CurrentHp;
     [SerializeField, Min(1)] private int fallbackEnemyHp = 10;
     [Header("기타")]
-
+    [SerializeField] private int currentTurn = 0;
     public bool HasCollapsedTile => map.HasCollapsedTile; // 포스트잇 쓸 수 있는지 확인용
     [SerializeField] private Battle_Step currentStep = Battle_Step.SelectAction;
     public Battle_Step CurrentStep => currentStep;
@@ -811,6 +812,7 @@ public class Battle : MonoBehaviour
 
     private void EndTurn() // 턴 종료 후 여러 해야 할 것들 실행
     {
+        currentTurn++;
         BattleRecord.Turn(); // 테스트 창 기록: 턴 수
         PlayerStats.TickItemBuffs();
         objects.TickTurn(); // 압정·끈적이 남은 턴
@@ -1142,7 +1144,7 @@ public class Battle : MonoBehaviour
         yield return StartCoroutine(EnemyMoveAni(warpPosition, warpX, warpY));
     }
 
-    // ===== 손맛 연출 (BattleJuice) =====
+    // 연출
 
     private BattleJuice juice;
     private bool clearing; // 적 쓰러짐 연출 중 (클리어 두 번 안 가게)
@@ -1159,6 +1161,21 @@ public class Battle : MonoBehaviour
     private IEnumerator ClearAfterDefeat()
     {
         yield return juice.DefeatAni(enemyTranform);
+        string stageId = map.MapName;
+        bool isFirstClear = !GameSession.IsStageCleared(stageId);
+        GameSession.RecordStageClear(stageId);
+        ClearData result = map.StageClearData;
+        if (result == null)
+            result = clearData;
+
+        if (result != null)
+        {
+            result.Record(Mathf.Max(1, currentTurn), PlayerHp, PlayerMaxHp);
+            result.IsFirstClear = isFirstClear;
+        }
+
+        ClearManager.SetPendingResult(result);
+
         ComicPlayer.Play(map.MapName + "_End", "stg_CLR"); // 처음 깨면 만화 (Stg1_End 등) 보고 클리어 화면
     }
 
