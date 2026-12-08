@@ -46,20 +46,21 @@ public class ClearManager : MonoBehaviour
 
     private void StageClear()
     {
-        if (!rewardProcessed && clearData.Gold > 0)
-            GameSession.AddBeads(clearData.Gold + clearData.FirstGold);
-
-        rewardProcessed = true;
+        if (!clearData.IsFirst) // 상시
+            GameSession.AddBeads(clearData.Gold);
+        else if (clearData.IsFirst) // 최초클 시
+            GameSession.AddBeads(clearData.FirstGold + clearData.Gold);
+    
         totalGold = GameSession.Beads;
     }
     private void ShowInfo()
     {
-        ClearTurn.text = ClearTurn != null ? ClearTurn.text = $"최종 턴 수 \n {clearData.Turns}" : " ";
-        ClearHp.text = ClearHp != null ? ClearHp.text = $"남은 HP \n {clearData.RemainingHp} / {clearData.MaxHp}" : " ";
+        ClearTurn.text = ClearTurn != null ? ClearTurn.text = $"최종 턴 수 \n {clearData.Turns}" : "오류";
+        ClearHp.text = ClearHp != null ? ClearHp.text = $"남은 HP \n {clearData.RemainingHp} / {clearData.MaxHp}" : "오류";
         Gold.text = Gold != null ?  clearData.IsFirstClear ? 
             Gold.text = $"획득 구슬 : (최초){clearData.FirstGold} + {clearData.Gold}" : Gold.text = $"획득 구슬 : {clearData.Gold}" 
-            : " ";
-        TotalGold.text = TotalGold != null ? TotalGold.text = $"총 구슬 : {totalGold}" : " ";
+            : "오류";
+        TotalGold.text = TotalGold != null ? TotalGold.text = $"총 구슬 : {totalGold}" : "오류";
         UploadUnlock();
 
     }

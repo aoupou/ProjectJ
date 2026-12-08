@@ -15,14 +15,14 @@ MonoBehaviour:
   displayName: "\uAC1C\uCA4C\uB294 \uB098\uBB34"
   weaponType: 3
   level: 1
-  hitP: 100
+  hitP: 80
   weaponRD:
   - cell: {x: 0, y: 1}
-    damage: 1
+    damage: 2
   - cell: {x: 0, y: 2}
-    damage: 1
+    damage: 2
   - cell: {x: 0, y: 3}
-    damage: 1
+    damage: 2
   upgradeP: 100
   upgradeGold: 0
   weaponText: "\uB098\uBB34\uB97C \uCC14\uB7EC \uC801\uC5D0\uAC8C \uB370\uBBF8\uC9C0\uB97C

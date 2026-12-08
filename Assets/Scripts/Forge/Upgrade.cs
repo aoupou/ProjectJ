@@ -23,7 +23,7 @@ public enum UpgradeResult
 }
 public sealed class Upgrade : MonoBehaviour
 {
-    private static readonly int[] HealthBonusByLevel = { 0, 2, 4, 6 };
+    private static readonly int[] HealthBonusByLevel = { 0, 5, 10, 15 };
 
     public static int GetPlayerMaxHp(CharacterData playerData, int fallbackHp, int healthLevel)
     {
