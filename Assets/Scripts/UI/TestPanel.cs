@@ -130,8 +130,6 @@ public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상�
         if (GUILayout.Button("처음 상태로 (구슬·강화·아이템 초기화)", GUILayout.Width(330)))
         {
             GameSession.ResetForTest();
-            Inventory.items.Clear();
-
             for (int i = 0; i < Inventory.equipSlots.Length; i++)
                 Inventory.equipSlots[i] = null;
         }
@@ -282,7 +280,7 @@ public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상�
             AddAllItems(1);
 
         if (GUILayout.Button("전부 비우기", GUILayout.Width(120)))
-            Inventory.items.Clear();
+            GameSession.ClearItems();
 
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();

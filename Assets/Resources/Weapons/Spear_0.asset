@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: "\uAC1C\uCA4C\uB294 \uB098\uBB34"
   weaponType: 3
   level: 0
-  hitP: 100
+  hitP: 80
   weaponRD:
   - cell: {x: 0, y: 1}
     damage: 1

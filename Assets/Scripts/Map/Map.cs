@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
 
@@ -6,6 +7,15 @@ using System.Collections.Generic;
 public class Map : MonoBehaviour
 {
     [SerializeField] private MapData mapDataAsset;
+
+    [Header("맵 이미지")]
+    [SerializeField] private Image settingsVisual;
+    [SerializeField] private Image settingsVisualSecond;
+    [SerializeField] private SpriteRenderer noteRenderer;
+    [SerializeField] private Image enemyInfoImage;
+    [SerializeField] private Image enemyInfoFoldedImage;
+    [SerializeField] private Image enemyInfoSpreadImage;
+    [SerializeField] private TMP_Text enemyNameText;
 
     [SerializeField] BattlePreview battlePreview;
 
@@ -62,6 +72,7 @@ public class Map : MonoBehaviour
             return false;
 
         phaseEnemyData = mapDataAsset.SecondPhaseEnemy;
+        UpdateEnemyName();
         return true;
     }
     public Color EnemyColor => mapDataAsset.enemyColor; // 스테이지별 적 공격·이동 칸 색
@@ -72,11 +83,42 @@ public class Map : MonoBehaviour
     public int Height => mapDataAsset.height;
     public string[] ClearUnlocks => mapDataAsset.Unlock;
     public ClearData StageClearData => mapDataAsset != null ? mapDataAsset.ClearData : null;
+
+    private void ApplyMapPresentation()
+    {
+        ApplyImage(settingsVisual, mapDataAsset.Settings1);
+        ApplyImage(settingsVisualSecond, mapDataAsset.Settings2);
+        ApplyImage(enemyInfoImage, mapDataAsset.EnemyInfo);
+        ApplyImage(enemyInfoFoldedImage, mapDataAsset.EnemyInfoFolded);
+        ApplyImage(enemyInfoSpreadImage, mapDataAsset.EnemyInfoSpread);
+
+        if (noteRenderer != null && mapDataAsset.Note != null)
+            noteRenderer.sprite = mapDataAsset.Note;
+
+        UpdateEnemyName();
+    }
+
+    private void UpdateEnemyName()
+    {
+        string displayName = EnemyData?.displayName;
+        if (enemyNameText != null && !string.IsNullOrWhiteSpace(displayName))
+            enemyNameText.text = displayName;
+    }
+
+    private static void ApplyImage(Image image, Sprite sprite)
+    {
+        if (image != null && sprite != null)
+            image.sprite = sprite;
+    }
+
     private void Awake()
     {
         MapData selectedMap = GoToSTG.TakePendingMap();
         if (selectedMap != null)
             mapDataAsset = selectedMap;
+
+        if (mapDataAsset != null)
+            ApplyMapPresentation();
 
         if (mapDataAsset == null || MapSize == null)
         {

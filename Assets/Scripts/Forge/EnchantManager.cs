@@ -21,6 +21,10 @@ public class EnchantManager : MonoBehaviour
     [SerializeField] private TMP_Text beadsText;
     [SerializeField] private TMP_Text currentLevelText;
     [SerializeField] private TMP_Text nextLevelText;
+    [SerializeField] private GameObject currentDamagePanel;
+    [SerializeField] private GameObject nextDamagePanel;
+    [SerializeField] private TMP_Text currentDamageText;
+    [SerializeField] private TMP_Text nextDamageText;
     [SerializeField] private TMP_Text successRateText;
     [SerializeField] private TMP_Text SkillInfo;
     [SerializeField] private TMP_Text NextSkillInfo;
@@ -118,6 +122,19 @@ public class EnchantManager : MonoBehaviour
         bool hasNext = upgrade.TryGetUpgradeInfo(type, level, out int cost, out int chance);
         RefreshSkillRange(type, level);
 
+        bool showDamage = type != UpgradeType.Health && type != UpgradeType.MoveRange;
+        if (currentDamagePanel != null)
+            currentDamagePanel.SetActive(showDamage);
+        if (nextDamagePanel != null)
+            nextDamagePanel.SetActive(showDamage);
+
+        WeaponData currentWeapon = WeaponDatabase.Get($"{type}_{level}");
+        WeaponData nextWeapon = hasNext ? WeaponDatabase.Get($"{type}_{level + 1}") : null;
+        if (currentDamageText != null)
+            currentDamageText.text = $"현재 데미지 \n{WeaponSkillInfo.FormatDamage(currentWeapon)}";
+        if (nextDamageText != null)
+            nextDamageText.text = $"다음 데미지 \n{WeaponSkillInfo.FormatDamage(nextWeapon)}";
+
         if (currentLevelText != null)
             if (level == 0)
                 currentLevelText.text = "기본";
@@ -128,6 +145,8 @@ public class EnchantManager : MonoBehaviour
                 : maxLevel > 0 && level >= maxLevel ? "최대 강화" : "강화 정보 없음";
         if (successRateText != null)
             successRateText.text = hasNext ? $"성공 확률 {chance}% \n 소비 구슬 : {cost}" : "성공 확률 -";
+        if (successRateText != null && hasNext && level >= GameSession.GetUnlockedUpgradeLevel(type))
+            successRateText.text = "스테이지를 클리어하면 강화할 수 있어요";
         if (NextSkillInfo != null)
             NextSkillInfo.text = hasNext ? "다음 강화 효과" : "최대 강화";
         if (SkillInfo != null)
@@ -147,7 +166,7 @@ public class EnchantManager : MonoBehaviour
                     break;
 
                 default:
-                    WeaponData weapon = hasNext ? WeaponDatabase.Get($"{type}_{level + 1}") : WeaponDatabase.Get($"{type}_{level}");
+                    WeaponData weapon = hasNext ? nextWeapon : currentWeapon;
                     if (weapon != null)
                         SkillInfo.text = weapon.weaponText;
                     else
@@ -215,6 +234,15 @@ public class EnchantManager : MonoBehaviour
 
         switch (result)
         {
+            case UpgradeResult.Locked:
+                int targetLevel = GameSession.GetUpgradeLevel(type) + 1;
+                int requiredStage = GameSession.GetRequiredStageForUpgrade(type, targetLevel);
+                string message = requiredStage > 0
+                    ? $"{requiredStage}스테이지를 먼저 클리어해 주세요"
+                    : "스테이지를 클리어하면 강화할 수 있어요";
+                UiJuice.Toast(message);
+                break;
+
             case UpgradeResult.Success:
             case UpgradeResult.Failed:
                 GameSound.Play("Upgrade");

@@ -26,6 +26,10 @@ public static class ItemHoverAuto
 
         foreach (Image image in images)
         {
+            // ReadyItemDrag owns the hover tint for inventory icons.
+            if (image.GetComponent<ReadyItemDrag>() != null)
+                continue;
+
             if (image.sprite == null)
                 continue;
 

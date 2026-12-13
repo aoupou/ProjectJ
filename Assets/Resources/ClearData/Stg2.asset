@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClearData
   FirstGold: 120
   Gold: 30
+  swordUpgradeCap: 3
+  spearUpgradeCap: 2
+  gunUpgradeCap: 1
+  magicUpgradeCap: 1
+  healthUpgradeCap: 2
+  moveRangeUpgradeCap: 1
   Unlock:
   - "3\uC2A4\uD14C\uC774\uC9C0 \uD574\uAE08"
   - "\uC548\uACBD \uD574\uAE08"

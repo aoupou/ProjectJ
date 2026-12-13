@@ -24,6 +24,7 @@ public class ComicPlayer : MonoBehaviour
 
     RectTransform pageRoot; // 페이지 그림
     RectTransform skipButton;
+    bool skipPressed;
     GameObject clickHint;
 
     int pageIndex;
@@ -347,28 +348,33 @@ public class ComicPlayer : MonoBehaviour
         // 클릭 안내 깜빡깜빡
         clickHint.SetActive(cutMoving == false && Time.unscaledTime % 1f < 0.6f);
 
-        bool click = Mouse.current.leftButton.wasPressedThisFrame;
+        Mouse mouse = Mouse.current;
+        bool click = mouse.leftButton.wasPressedThisFrame;
+        bool overSkip = RectTransformUtility.RectangleContainsScreenPoint(
+            skipButton, mouse.position.ReadValue(), null);
 
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (click && overSkip)
         {
-            click = true;
+            skipPressed = true;
         }
 
-        if (click == false)
+        if (skipPressed)
         {
+            if (mouse.leftButton.wasReleasedThisFrame)
+            {
+                skipPressed = false;
+                if (overSkip)
+                    Finish();
+            }
+
             return;
         }
 
-        // 건너뛰기 버튼 누름
-        Vector2 mouse = Mouse.current.position.ReadValue();
-
-        if (RectTransformUtility.RectangleContainsScreenPoint(skipButton, mouse, null))
+        bool advanceKey = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        if (!click && !advanceKey)
         {
-            Finish();
             return;
         }
-
-        // 움직이는 중에 누르면 바로 도착
         if (cutMoving)
         {
             StopAllCoroutines();

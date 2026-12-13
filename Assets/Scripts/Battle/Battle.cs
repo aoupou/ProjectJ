@@ -17,6 +17,7 @@ public class Battle : MonoBehaviour
     [SerializeField] private BattlePreview battlePreview;
     [SerializeField] private ItemManager itemManager;
     [SerializeField] private EnemyAi enemyAi;
+    [SerializeField] private PhaseTwoBanner phaseTwoBanner;
     public PlayerStats PlayerStats { get; private set; }
     public EnemyStats EnemyStats { get; private set; }
     public ItemManager Items => itemManager;
@@ -50,6 +51,9 @@ public class Battle : MonoBehaviour
 
     private int EnemyHp => EnemyStats.CurrentHp;
     [SerializeField, Min(1)] private int fallbackEnemyHp = 10;
+    [SerializeField, Range(0, 100)]
+    [Tooltip("플레이어가 이동할 때 적이 이동 후 최종 위치를 예측할 확률(%)입니다.")]
+    private int enemyMovePredictionPercent;
     [Header("기타")]
     [SerializeField] private int currentTurn = 0;
     public bool HasCollapsedTile => map.HasCollapsedTile; // 포스트잇 쓸 수 있는지 확인용
@@ -62,7 +66,8 @@ public class Battle : MonoBehaviour
         SelectWeapon, // 무기 선택
         SelectAttack, // 공격 방식 선택
         EnemySellect, //  AI 행동 선택
-        TurnEnd // 턴 종료
+        TurnEnd, // 턴 종료
+        PhaseTransition
     }
     public void Awake() // 저장된 강화단계를 읽고 플레이어 및 적의 전투용 스탯을 만듦.
     {
@@ -296,32 +301,53 @@ public class Battle : MonoBehaviour
         if (!map.TryGetTile(x, y, out TileData tile) || // 목적지 타일이 존재하지 않음
             !tile.Visitable || !tile.CanPlayerGo || tile.OnEnemy || // 이동 할 수 없는 타일
             !map.TryGetTileWorldPosition(x, y, out Vector3 position) || // 타일의 월드 좌표 가져오기
-            !playerTransform.TryGetComponent(out Player_SAndP player) ||  // 컴포넌트 가져오기
-            !map.SetPlayerTile(x, y)) // 플레이어 위치 변경
+            !playerTransform.TryGetComponent(out Player_SAndP player))
         {
             return; // 위 조건은 움직이지 못하게 하는 조건.
         }
 
-        CollectAppleAt(x, y);
         // 공격 애니메이션이 이번 턴의 종료를 처리한다.
-        StartCoroutine(SpearAdvanceAni(player.GetPositionOnTile(position))); // 이동 애니메이션 하면서 앞으로
+        StartCoroutine(SpearAdvanceAni(x, y, player, player.GetPositionOnTile(position)));
     }
 
-    private IEnumerator SpearAdvanceAni(Vector3 moveTile) // 창 전진용 이동 애니메이션 (턴 종료는 공격 이펙트 쪽에서 함)
+    private IEnumerator SpearAdvanceAni(int x, int y, Player_SAndP player, Vector3 moveTile) // 창 전진용 이동 애니메이션 (턴 종료는 공격 이펙트 쪽에서 함)
     {
         playerMoving = true;
         GameSound.Play("PlayerMove", 0.8f);
         spriteAnimator.SetState("WalkingOff", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
-        playerTransform.position = moveTile;
-        Landing(spriteAnimator.transform);
+        Vector3? warpDestination = null;
+        if (map.SetPlayerTile(x, y))
+        {
+            playerTransform.position = moveTile;
+            Landing(spriteAnimator.transform);
+            CollectAppleAt(x, y);
+            if (TryApplyPlayerTileObject(x, y, out Vector3 warpWorld))
+                warpDestination = player.GetPositionOnTile(warpWorld);
+        }
 
         spriteAnimator.SetState("WalkingOn", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
+        if (warpDestination.HasValue)
+            yield return PlayPlayerWarpExit(warpDestination.Value);
+
         spriteAnimator.SetState("Idle", true);
         playerMoving = false;
+    }
+
+    private bool TryApplyPlayerTileObject(int x, int y, out Vector3 warpWorld)
+    {
+        warpWorld = default;
+        if (!objects.PlayerEnter(x, y, out Vector2Int warpTo) ||
+            !map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out warpWorld) ||
+            !map.SetPlayerTile(warpTo.x, warpTo.y))
+            return false;
+
+        CollectAppleAt(warpTo.x, warpTo.y);
+        objects.PlayerEnter(warpTo.x, warpTo.y, out _);
+        return true;
     }
 
     private void CollectAppleAt(int x, int y) // 나중에 오브젝트 관련 코드로 수정할 예정
@@ -354,27 +380,24 @@ public class Battle : MonoBehaviour
             Debug.LogWarning("월드 포지션 없음 ㅅㄱ");
             return;
         }
+        Vector2Int playerTileBeforeMove = new Vector2Int(map.PlayerTileX, map.PlayerTileY);
         if (!map.SetPlayerTile(x, y))
             return;
 
         CollectAppleAt(x, y); // 이것도 수정할 예정
 
         // 오브젝트 (보급·압정·끈적이·웜홀)
-        Vector2Int warpTo;
-        bool warp = objects.PlayerEnter(x, y, out warpTo) && map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out Vector3 warpPosition) && map.SetPlayerTile(warpTo.x, warpTo.y);
+        bool warp = TryApplyPlayerTileObject(x, y, out Vector3 warpWorld);
 
-        if (warp)
-        {
-            CollectAppleAt(warpTo.x, warpTo.y);
-            objects.PlayerEnter(warpTo.x, warpTo.y, out _); // 도착 칸 효과 (웜홀 연속은 안 함: 빈 칸으로만 감)
-        }
-
-        StartEnemyAction(); // 적 행동 시작
+        bool predictsMove = enemyMovePredictionPercent >= 100 ||
+                            (enemyMovePredictionPercent > 0 && Random.Range(0, 100) < enemyMovePredictionPercent);
+        StartEnemyAction(predictsMove
+            ? new Vector2Int(map.PlayerTileX, map.PlayerTileY)
+            : playerTileBeforeMove);
         ChangeStep(Battle_Step.TurnEnd); // 턴엔드
 
         if (warp)
         {
-            map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out Vector3 warpWorld);
             StartCoroutine(PlayerWarpAni(player.GetPositionOnTile(worldPosition), player.GetPositionOnTile(warpWorld)));
         }
         else
@@ -386,8 +409,13 @@ public class Battle : MonoBehaviour
     }
     public void StartEnemyAction() // 애너미의 코드 실행
     {
+        StartEnemyAction(new Vector2Int(map.PlayerTileX, map.PlayerTileY));
+    }
+
+    private void StartEnemyAction(Vector2Int targetTile)
+    {
         ChangeStep(Battle_Step.EnemySellect);
-        enemyAi.Active();
+        enemyAi.Active(targetTile);
     }
     public void MoveEnemy(int x, int y) // 적 움직이는 코드
     {
@@ -444,7 +472,6 @@ public class Battle : MonoBehaviour
     private bool enemyAttackBusy; // 적 공격 정해짐 ~ 공격 애니메이션 끝 (턴 종료 기다림)
     private bool enemyMoving;     // 적 이동 애니메이션 중
     private bool playerMoving;    // 플레이어 이동 애니메이션 중
-    private int pendingPlayerDamage; // 적 공격 애니메이션 나올 때 보여줄 플레이어 데미지
 
     private SpriteAnimator EnemyAnimator()
     {
@@ -487,7 +514,7 @@ public class Battle : MonoBehaviour
         enemyMoving = false;
     }
 
-    public void PlayEnemyAttack(EnemySkillData skill, int direction) // EnemyAi가 공격할 때 부름 (direction: 0 위, 1 아래, 2 오른쪽, 3 왼쪽)
+    public void PlayEnemyAttack(EnemySkillData skill, int direction, bool applyDamage = false) // direction: 0 위, 1 아래, 2 오른쪽, 3 왼쪽
     {
         // 공격 칸 = 적 위치 + 스킬 범위를 공격 방향으로 돌린 칸
         List<Vector2Int> tiles = new List<Vector2Int>();
@@ -499,7 +526,7 @@ public class Battle : MonoBehaviour
         }
 
         enemyAttackBusy = true;
-        StartCoroutine(EnemyAttackAni(skill, direction, tiles));
+        StartCoroutine(EnemyAttackAni(skill, direction, tiles, applyDamage));
     }
 
     private Vector2Int RotateCell(Vector2Int cell, int direction) // EnemyAi.Rotate와 같은 계산
@@ -516,7 +543,7 @@ public class Battle : MonoBehaviour
         return cell; // 위
     }
 
-    private IEnumerator EnemyAttackAni(EnemySkillData skill, int direction, List<Vector2Int> tiles)
+    private IEnumerator EnemyAttackAni(EnemySkillData skill, int direction, List<Vector2Int> tiles, bool applyDamage)
     {
         yield return null; // 같은 프레임에 플레이어 이동이 시작되고 미리보기 색도 지워져서 한 프레임 기다림
 
@@ -552,6 +579,18 @@ public class Battle : MonoBehaviour
 
         battlePreview.PaintEnemyAttack(tiles);
 
+        // 확정된 공격 범위와 이동이 끝난 플레이어의 타일을 비교한다.
+        int damage = 0;
+        if (applyDamage && map.HasPlayerTile)
+        {
+            int hitIndex = tiles.IndexOf(new Vector2Int(map.PlayerTileX, map.PlayerTileY));
+            if (hitIndex >= 0)
+            {
+                damage = Mathf.Max(0, skill.skillRD[hitIndex].damage);
+                PlayerStats.TakeDamage(damage);
+            }
+        }
+
         // 빨간 칸 위에 공격 이펙트 (EnemyEffectCollection에 스킬 key로 들어 있는 것만)
         float effectTime = battleShow.EnemyEffectOn(skill, direction);
         objects.HitTiles(tiles); // 적 공격도 화약통·레이저에 닿음
@@ -560,12 +599,11 @@ public class Battle : MonoBehaviour
         // 맞았으면 공격 애니메이션 나오는 동안 플레이어 피격 + 데미지 숫자
         bool playerHit = false;
 
-        if (pendingPlayerDamage > 0)
+        if (damage > 0)
         {
             ShowPlayerHP();
-            ShowDamageText(spriteAnimator.transform, pendingPlayerDamage);
-            juice.Hit(spriteAnimator.transform, enemyTranform, pendingPlayerDamage); // 히트스톱·흔들림·번쩍·밀림
-            pendingPlayerDamage = 0;
+            ShowDamageText(spriteAnimator.transform, damage);
+            juice.Hit(spriteAnimator.transform, enemyTranform, damage); // 히트스톱·흔들림·번쩍·밀림
 
             if (spriteAnimator.HasState("Hit"))
             {
@@ -1127,6 +1165,15 @@ public class Battle : MonoBehaviour
         spriteAnimator.SetState("WalkingOn", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
+        yield return PlayPlayerWarpExit(warpPosition);
+
+        spriteAnimator.SetState("Idle", true);
+        playerMoving = false;
+        FinishAnim();
+    }
+
+    private IEnumerator PlayPlayerWarpExit(Vector3 warpPosition)
+    {
         ShowFloatText(spriteAnimator.transform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
 
         spriteAnimator.SetState("WalkingOff", true);
@@ -1135,10 +1182,6 @@ public class Battle : MonoBehaviour
         Landing(spriteAnimator.transform);
         spriteAnimator.SetState("WalkingOn", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
-
-        spriteAnimator.SetState("Idle", true);
-        playerMoving = false;
-        FinishAnim();
     }
 
     private IEnumerator EnemyWarpAni(Vector3 holePosition, int holeX, int holeY, Vector3 warpPosition, int warpX, int warpY)
@@ -1174,12 +1217,58 @@ public class Battle : MonoBehaviour
             enemyAi.RefreshEnemyData();
             EnemyAnimator()?.SetCollection(phase.enemyAnimations);
             ShowEnemyHP();
+            if (map.MapName is "Stg2" or "Stg3" or "Stg4")
+            {
+                ChangeStep(Battle_Step.PhaseTransition);
+                PlacePhaseTwoEnemyNearCenter();
+                StartCoroutine(ShowPhaseTwoBanner());
+                return;
+            }
+
             EnterActionSelection();
             return;
         }
 
         clearing = true;
         StartCoroutine(ClearAfterDefeat());
+    }
+
+    private void PlacePhaseTwoEnemyNearCenter()
+    {
+        if (!enemyTranform.TryGetComponent(out enemy_SAndP enemy))
+            return;
+
+        Vector2 center = new Vector2((map.Width - 1) * 0.5f, (map.Height - 1) * 0.5f);
+        Vector2Int destination = default;
+        float closestDistance = float.PositiveInfinity;
+
+        for (int x = map.Width - 1; x >= 0; x--)
+        {
+            for (int y = map.Height - 1; y >= 0; y--)
+            {
+                float distance = (new Vector2(x, y) - center).sqrMagnitude;
+                if (distance >= closestDistance ||
+                    !map.TryGetTile(x, y, out TileData tile) ||
+                    !tile.Visitable || !tile.CanEnemyGo || tile.OnPlayer)
+                    continue;
+
+                destination = new Vector2Int(x, y);
+                closestDistance = distance;
+            }
+        }
+
+        if (!float.IsPositiveInfinity(closestDistance) &&
+            map.TryGetTileWorldPosition(destination.x, destination.y, out Vector3 world) &&
+            map.SetEnemyTile(destination.x, destination.y))
+            enemyTranform.position = enemy.GetPositionOnTile(world);
+    }
+
+    private IEnumerator ShowPhaseTwoBanner()
+    {
+        if (phaseTwoBanner != null)
+            yield return phaseTwoBanner.Play();
+
+        EnterActionSelection();
     }
 
     private IEnumerator ClearAfterDefeat()
@@ -1381,13 +1470,5 @@ public class Battle : MonoBehaviour
     {
         EnemyStats.TakeDamage(Mathf.Max(0, damage));
         StartCoroutine(EnemyDamageShow(damage)); // HP 표시·피격·데미지 숫자
-    }
-    public void AttackEnemy(int damage) // 적 공격
-    {
-        if (CurrentStep != Battle_Step.EnemySellect)
-            return;
-
-        PlayerStats.TakeDamage(Mathf.Max(0, damage));
-        pendingPlayerDamage += Mathf.Max(0, damage); // HP 표시·피격·숫자는 적 공격 애니메이션 나올 때 (EnemyAttackAni)
     }
 }

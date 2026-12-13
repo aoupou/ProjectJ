@@ -6,6 +6,7 @@ public class GoToSTG : MonoBehaviour
     [SerializeField] private Stg stg;
     [SerializeField] private Stage_change stage_change;
     [SerializeField] private TMP_Text stageInfoText;
+    [SerializeField] private GameObject shopEntrance;
 
     // Element 0은 1스테이지, Element 3은 4스테이지의 맵이다.
     [SerializeField] private MapData[] stageMaps = new MapData[4];
@@ -40,6 +41,15 @@ public class GoToSTG : MonoBehaviour
         return map;
     }
 
+    private void OnEnable()
+    {
+        if (shopEntrance != null)
+            shopEntrance.SetActive(GameSession.IsStageCleared("Stg1"));
+    }
+
+    internal static bool CanEnterStage(int stageNumber) =>
+        stageNumber <= 1 || GameSession.IsStageCleared($"Stg{stageNumber - 1}");
+
     public void PushGo()
     {
         int index = (int)stg - (int)Stg.stg1;
@@ -50,6 +60,12 @@ public class GoToSTG : MonoBehaviour
         {
             if (stageInfoText != null)
                 stageInfoText.text = $"스테이지 {index + 1} 준비 중";
+            return;
+        }
+
+        if (!CanEnterStage(index + 1))
+        {
+            UiJuice.Toast($"{index}스테이지를 먼저 클리어해 주세요");
             return;
         }
 

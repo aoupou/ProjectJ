@@ -58,7 +58,10 @@ public class StoreItemUi : MonoBehaviour
         price.text = SelectItem.price.ToString() + "구슬";
         haveCount.text = Inventory.ItemCount(key).ToString() + "개 보유중";
 
-        buyMessage.text = "";
+        if (GameSession.CanBuyItem(SelectItem))
+            buyMessage.text = "";
+        else
+            ShowPurchaseLocked();
 
         opened = true;
         gameObject.SetActive(true);
@@ -71,15 +74,20 @@ public class StoreItemUi : MonoBehaviour
     {
         if (SelectItem == null)
             return;
-        if (!GameSession.TrySpendBeads(SelectItem.price))
+        if (!GameSession.TryBuyItem(SelectItem))
         {
+            if (!GameSession.CanBuyItem(SelectItem))
+            {
+                ShowPurchaseLocked();
+                return;
+            }
+
             buyMessage.color = Color.red;
             buyMessage.text = "구슬이 부족해요";
             UiJuice.Shake(buyMessage); // 덜덜
             return;
         }
 
-        Inventory.ItemPlus(SelectItem.name);
         haveCount.text = Inventory.ItemCount(SelectItem.name).ToString() + "개 보유중";
 
         buyMessage.color = Color.black;
@@ -87,6 +95,13 @@ public class StoreItemUi : MonoBehaviour
         UiJuice.Punch(haveCount); // 보유 개수 톡
         UiJuice.Punch(icon, 0.15f);
         UiJuice.Punch(buyMessage);
+    }
+
+    private void ShowPurchaseLocked()
+    {
+        int requiredStage = GameSession.IsStageCleared("Stg1") ? SelectItem.unlockStage : 1;
+        buyMessage.color = Color.red;
+        buyMessage.text = $"{requiredStage}스테이지 클리어 후 구매 가능";
     }
     /// <summary>
     /// 상세보기 창 끄기 함수 

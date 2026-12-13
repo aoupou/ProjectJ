@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum MapObjectPlacementMode { Fixed, Random }
 
@@ -39,6 +40,21 @@ public class MapData : ScriptableObject
     public string[] Unlock = System.Array.Empty<string>();
     [SerializeField] private ClearData clearData;
     public ClearData ClearData => clearData;
+
+    [SerializeField] private Sprite settings1;
+    [SerializeField] private Sprite settings2;
+    [FormerlySerializedAs("enemyInfo1")]
+    [SerializeField] private Sprite enemyInfo;
+    [SerializeField] private Sprite enemyInfoFolded;
+    [SerializeField] private Sprite enemyInfoSpread;
+    [SerializeField] private Sprite note;
+
+    public Sprite Settings1 => settings1;
+    public Sprite Settings2 => settings2;
+    public Sprite EnemyInfo => enemyInfo;
+    public Sprite EnemyInfoFolded => enemyInfoFolded;
+    public Sprite EnemyInfoSpread => enemyInfoSpread;
+    public Sprite Note => note;
 
     // 설정한 가로·세로 크기에 맞춰 타일 데이터를 생성
     public void GenerateTiles()

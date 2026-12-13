@@ -44,6 +44,12 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     };
     private void Awake()
     {
+        if (!GoToSTG.CanEnterStage((int)stg))
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
         if (StgN != null)
         {
             StgN.gameObject.SetActive(false);
@@ -94,7 +100,7 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
         // 다른 이미지 복구
         foreach (DragIMG other in otherImages)
         {
-            if (other != null && other != this)
+            if (other != null && other != this && other.gameObject.activeInHierarchy)
             {
                 other.imageRect.anchoredPosition = other.originalPosition;
                 other.uiImage.sprite = other.originalSprite;

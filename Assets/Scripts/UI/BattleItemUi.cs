@@ -11,6 +11,9 @@ public class BattleItemUi : MonoBehaviour
     [SerializeField] private GameObject targetGuide;  // 안내 패널 (처음엔 꺼둠)
     [SerializeField] private TMP_Text targetGuideText; // 안내 문구
 
+    private const string CancelHint = "\n<size=60%>우클릭: 취소</size>";
+    private Image[] slotImages;
+    private ItemHover[] slotHovers;
     private float messageTimer; // 잠깐 띄우는 메시지 남은 시간
 
     private void OnEnable()
@@ -18,6 +21,8 @@ public class BattleItemUi : MonoBehaviour
         if (itemManager == null)
             return;
 
+        slotImages = new Image[itemIcons.Length];
+        slotHovers = new ItemHover[itemIcons.Length];
         itemManager.SlotsChanged += RefreshSlots;
         RefreshSlots();
     }
@@ -42,7 +47,9 @@ public class BattleItemUi : MonoBehaviour
         if (item != null) // 칸 고르는 중이면 안내 띄우기
         {
             targetGuide.SetActive(true);
-            targetGuideText.text = GuideMessage(item.effectType) + "\n<size=60%>우클릭: 취소</size>";
+            string message = GuideMessage(item.effectType);
+            if (targetGuideText.text != message)
+                targetGuideText.text = message;
             return;
         }
 
@@ -67,7 +74,9 @@ public class BattleItemUi : MonoBehaviour
                 continue;
             }
 
-            Image image = itemIcons[slot].GetComponent<Image>();
+            Image image = slotImages[slot];
+            if (image == null)
+                continue;
             Color color = Color.white;
 
             if (!itemManager.CanUse(item))
@@ -76,7 +85,7 @@ public class BattleItemUi : MonoBehaviour
             }
 
             // 마우스 올라가 있으면 살짝 더 회색 (툴팁은 ItemHover가 띄움)
-            ItemHover hover = SlotHover(slot);
+            ItemHover hover = slotHovers[slot];
 
             if (hover != null && hover.IsHovered)
             {
@@ -97,23 +106,23 @@ public class BattleItemUi : MonoBehaviour
     {
         if (type == ItemEffectType.PaperPlane)
         {
-            return "이동할 칸을 선택하세요";
+            return "이동할 칸을 선택하세요" + CancelHint;
         }
         else if (type == ItemEffectType.Eraser)
         {
-            return "적을 옮길 칸을 선택하세요";
+            return "적을 옮길 칸을 선택하세요" + CancelHint;
         }
         else if (type == ItemEffectType.Sharpener)
         {
-            return "함정을 설치할 칸을 선택하세요";
+            return "함정을 설치할 칸을 선택하세요" + CancelHint;
         }
         else if (type == ItemEffectType.PostIt)
         {
-            return "복구할 칸을 선택하세요";
+            return "복구할 칸을 선택하세요" + CancelHint;
         }
         else
         {
-            return "칸을 선택하세요";
+            return "칸을 선택하세요" + CancelHint;
         }
     }
 
@@ -149,8 +158,9 @@ public class BattleItemUi : MonoBehaviour
                 continue;
 
             ItemData item = itemManager.GetSlotItem(slot);
-            if (item != null && icon.TryGetComponent(out Image image))
-                image.sprite = item.icon;
+            slotImages[slot] = icon.GetComponent<Image>();
+            if (item != null && slotImages[slot] != null)
+                slotImages[slot].sprite = item.icon;
             icon.SetActive(item != null);
 
             // 마우스 올리면 툴팁 (색은 GraySlots에서 같이 정함)
@@ -162,6 +172,8 @@ public class BattleItemUi : MonoBehaviour
                 hover = icon.transform.parent.gameObject.AddComponent<ItemHover>();
                 hover.changeColor = false;
             }
+
+            slotHovers[slot] = hover;
 
             if (item != null)
                 hover.itemKey = item.name;

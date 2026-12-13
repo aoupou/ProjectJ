@@ -18,7 +18,7 @@ MonoBehaviour:
   concept: "\ud544\ud1b5\uc5d0 \uc788\ub358 \uce90\ub9ad\ud130 \uc9c0\uc6b0\uac1c."
   effectText: "\uC801\uC744 \uC6D0\uD558\uB294 \uCE78\uC73C\uB85C \uC21C\uAC04\uC774\uB3D9"
   price: 40
-  unlockStage: 0
+  unlockStage: 3
   effectType: 6
   value: 0
   duration: 0

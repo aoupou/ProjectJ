@@ -1,6 +1,14 @@
 using UnityEngine;
 using System;
 using System.IO;
+using System.Collections.Generic;
+
+[Serializable]
+public struct SavedItem
+{
+    public string key;
+    public int count;
+}
 
 [Serializable]
 public sealed class SaveData
@@ -10,6 +18,9 @@ public sealed class SaveData
     public int Moverange;
     public int[] upgradeLevels;
     public string[] clearedStageIds;
+    public List<SavedItem> inventory;
+
+    public SaveData Copy() => (SaveData)MemberwiseClone();
 }
 
 public static class SaveManager 

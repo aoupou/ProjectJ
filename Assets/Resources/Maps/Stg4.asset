@@ -11,7 +11,6 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7049e73e6b218b8489a72255e63547a2, type: 3}
   m_Name: Stg4
-  clearData: {fileID: 11400000, guid: 8b10d5dc5f617df4ba9784840ef5b1b5, type: 2}
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   enemyData: {fileID: 11400000, guid: 730f8541320145439b948b2c30e58153, type: 2}
   secondPhaseEnemy: {fileID: 11400000, guid: 4f71507102b349d89a13965ef6912825, type: 2}
@@ -746,3 +745,11 @@ MonoBehaviour:
     position: {x: 0, y: 0}
     randomCount: 1
     laserReceiverPosition: {x: 0, y: 0}
+  Unlock: []
+  clearData: {fileID: 11400000, guid: 8b10d5dc5f617df4ba9784840ef5b1b5, type: 2}
+  settings1: {fileID: 124187961776265080, guid: b847f4b0ef105704b94434806e29c904, type: 3}
+  settings2: {fileID: -1426057370308388987, guid: ea64b00541563d24ab84416ada430719, type: 3}
+  enemyInfo: {fileID: -7507131934298745208, guid: 9d954ebe66a038e4496f26c78175f6ca, type: 3}
+  enemyInfoFolded: {fileID: -7637661014898698615, guid: 535687f49a1eba74bb6d7546c4165b44, type: 3}
+  enemyInfoSpread: {fileID: 6365636885607249784, guid: 2326d87f24d4aad4c8026b7e927b2143, type: 3}
+  note: {fileID: -7371371532958242202, guid: d98f62352f16ff34ea9a7f4b96a64952, type: 3}

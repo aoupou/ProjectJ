@@ -24,6 +24,15 @@ public class MapDataEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("objectPlacements"), true);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("Unlock"), true);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("clearData"));
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("맵 이미지", EditorStyles.boldLabel);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("settings1"), new GUIContent("설정 1"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("settings2"), new GUIContent("설정 2"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("enemyInfo"), new GUIContent("적 인포"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("enemyInfoFolded"), new GUIContent("적 인포 폴디드"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("enemyInfoSpread"), new GUIContent("적 인포 스프레드"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("note"), new GUIContent("노트"));
         serializedObject.ApplyModifiedProperties();
 
         EditorGUILayout.LabelField("Tiles");

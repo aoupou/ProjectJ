@@ -23,6 +23,7 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
         hover = gameObject.AddComponent<ItemHover>();
         hover.itemKey = itemKey;
+        hover.CaptureInitialColor(uiImage);
     }
 
     public void OnBeginDrag(PointerEventData eventData) // 드래그 시작

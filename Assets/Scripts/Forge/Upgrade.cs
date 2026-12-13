@@ -19,7 +19,8 @@ public enum UpgradeResult
     NotEnoughBeads,
     MaxLevel,
     InvalidRule,
-    SaveFailed
+    SaveFailed,
+    Locked
 }
 public sealed class Upgrade : MonoBehaviour
 {
@@ -111,6 +112,9 @@ public sealed class Upgrade : MonoBehaviour
             int level = GameSession.GetUpgradeLevel(type);
             if (level >= rules.Length)
                 return UpgradeResult.MaxLevel;
+
+            if (level >= GameSession.GetUnlockedUpgradeLevel(type))
+                return UpgradeResult.Locked;
 
             UpgradeRule rule = rules[level];
 

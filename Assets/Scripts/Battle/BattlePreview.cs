@@ -17,6 +17,17 @@ public class BattlePreview : MonoBehaviour
     private Color[,] originalTileColors;
 
     private bool[,] reachableTiles;
+    private bool[,] moveVisited;
+    private int[,] moveDistance;
+    private readonly Queue<Vector2Int> moveQueue = new Queue<Vector2Int>();
+    private static readonly Vector2Int[] MoveDirections =
+    {
+        Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
+    };
+
+    private int mouseTileFrame = -1;
+    private bool hasMouseTile;
+    private Vector2Int mouseTile;
 
     public Color movePreviewColor; // 지금은 안 씀 (이동도 attackPreviewColor)
     public Color attackPreviewColor;
@@ -42,13 +53,21 @@ public class BattlePreview : MonoBehaviour
         x = 0;
         y = 0;
 
-        if (Mouse.current == null || mainCamera == null)
+        if (Mouse.current == null || mainCamera == null || map == null)
             return false;
 
-        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, tileLayer);
+        if (mouseTileFrame != Time.frameCount)
+        {
+            mouseTileFrame = Time.frameCount;
+            Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, tileLayer);
+            hasMouseTile = hit.collider != null && map.TryGetTileCoordinate(hit.collider, out x, out y);
+            mouseTile = new Vector2Int(x, y);
+        }
 
-        return hit.collider != null && map.TryGetTileCoordinate(hit.collider, out x, out y);
+        x = mouseTile.x;
+        y = mouseTile.y;
+        return hasMouseTile;
     }
 
     private void Awake()
@@ -80,9 +99,7 @@ public class BattlePreview : MonoBehaviour
             else if (Mouse.current.leftButton.wasPressedThisFrame &&
                      (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {
-                Ray itemRay = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-                RaycastHit2D itemHit = Physics2D.GetRayIntersection(itemRay, Mathf.Infinity, tileLayer);
-                if (itemHit.collider != null && map.TryGetTileCoordinate(itemHit.collider, out int itemX, out int itemY))
+                if (TryMouseTile(out int itemX, out int itemY))
                     battle.Items.TryUseTarget(itemX, itemY);
             }
 
@@ -110,11 +127,7 @@ public class BattlePreview : MonoBehaviour
             battle.CurrentStep != Battle.Battle_Step.SelectDirection)
             return;
 
-        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, tileLayer);
-        
-        if (hit.collider == null ||
-            !map.TryGetTileCoordinate(hit.collider, out int x, out int y))
+        if (!TryMouseTile(out int x, out int y))
             return;
 
         PlayerMovePreview();
@@ -164,11 +177,7 @@ public class BattlePreview : MonoBehaviour
         if (step == Battle.Battle_Step.SelectWeapon)
             return true;
 
-        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, tileLayer);
-        bool onTile = hit.collider != null && map.TryGetTileCoordinate(hit.collider, out int x, out int y);
-
-        return !onTile;
+        return !TryMouseTile(out _, out _);
     }
 
     private Vector2Int Rotate(Vector2Int cell, int direction)
@@ -252,10 +261,7 @@ public class BattlePreview : MonoBehaviour
 
     private void UpdateMouseTile()
     {
-        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, tileLayer);
-
-        if (hit.collider != null && map.TryGetTileCoordinate(hit.collider, out int x, out int y))
+        if (TryMouseTile(out int x, out int y))
         {
             lastTileX = x;
             lastTileY = y;
@@ -323,57 +329,54 @@ public class BattlePreview : MonoBehaviour
         if (!map.TryGetTile(playerTile.x, playerTile.y, out _))
             return null;
 
-        Vector2Int[] directions =
+        if (moveVisited == null || moveVisited.GetLength(0) != map.Width || moveVisited.GetLength(1) != map.Height)
         {
-            new Vector2Int (0,1),
-            new Vector2Int (0,-1), 
-            new Vector2Int (-1,0), 
-            new Vector2Int (1,0), 
-        };
+            moveVisited = new bool[map.Width, map.Height];
+            moveDistance = new int[map.Width, map.Height];
+        }
+        else
+        {
+            System.Array.Clear(moveVisited, 0, moveVisited.Length);
+        }
 
-        int[,] distance = new int[map.Width, map.Height];
-        bool[,] isVisited = new bool [map.Width, map.Height];
+        moveQueue.Clear();
+        moveDistance[playerTile.x, playerTile.y] = 0;
+        moveVisited[playerTile.x, playerTile.y] = true;
+        moveQueue.Enqueue(playerTile);
 
-
-        Queue<Vector2Int> queue = new Queue<Vector2Int>();
-
-        distance[playerTile.x, playerTile.y] = 0;
-        isVisited[playerTile.x, playerTile.y] = true;
-        queue.Enqueue(playerTile); // eu1 
-
-        while (queue.Count > 0)
+        while (moveQueue.Count > 0)
         {
 
-            Vector2Int startTile = queue.Dequeue();
-            int currentDistance = distance[startTile.x, startTile.y];
+            Vector2Int startTile = moveQueue.Dequeue();
+            int currentDistance = moveDistance[startTile.x, startTile.y];
 
             if (currentDistance >= PlayerMovePower)
                 continue;
 
-            for (int i = 0; i < directions.Length; i++)
+            for (int i = 0; i < MoveDirections.Length; i++)
             {
-                Vector2Int neighborTile = startTile + directions[i];
+                Vector2Int neighborTile = startTile + MoveDirections[i];
 
                 if(!map.TryGetTile(neighborTile.x, neighborTile.y, out TileData tile))
                 {
                     continue;
                 }
 
-                if (isVisited[neighborTile.x, neighborTile.y])
+                if (moveVisited[neighborTile.x, neighborTile.y])
                     continue;
 
                 if (!tile.Visitable || !tile.CanPlayerGo)
                     continue;
-                isVisited[neighborTile.x, neighborTile.y] = true;
+                moveVisited[neighborTile.x, neighborTile.y] = true;
 
-                distance[neighborTile.x, neighborTile.y] = currentDistance + 1;
+                moveDistance[neighborTile.x, neighborTile.y] = currentDistance + 1;
 
 
-                queue.Enqueue(neighborTile);
+                moveQueue.Enqueue(neighborTile);
             }
         }
-        isVisited[playerTile.x, playerTile.y] = false;
-        return isVisited;
+        moveVisited[playerTile.x, playerTile.y] = false;
+        return moveVisited;
     }
     private void ShowMovePreview(bool[,] moveRange)
     {
@@ -462,7 +465,7 @@ public class BattlePreview : MonoBehaviour
         {
             for (int y = 0; y < map.Height; y++)
             {
-                if (tileFill[x, y] != null)
+                if (tileFill[x, y] != null && !tileFill[x, y].color.Equals(originalTileColors[x, y]))
                     tileFill[x, y].color = originalTileColors[x, y];
             }
         }

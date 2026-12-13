@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88eee1ffd0fc002468946713a03b22bc, type: 3}
   m_Name: Stage3_Boss_P1
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
-  displayName: "3스테이지 보스 1페이즈"
+  displayName: "\uB9C8\uC774\uD074"
   hp: 25
   maxHp: 25
   moveRange: 3
@@ -21,4 +21,4 @@ MonoBehaviour:
   missP: 0
   armor: 0
   aggression: 80
-  distance: 1
+  distance: 2

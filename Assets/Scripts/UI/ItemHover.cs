@@ -15,6 +15,13 @@ public class ItemHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     public bool IsHovered { get; private set; }
 
     Color normalColor;
+    Color? initialColor;
+
+    public void CaptureInitialColor(Image image)
+    {
+        targetImage = image;
+        initialColor = image.color;
+    }
 
     void Awake()
     {
@@ -35,7 +42,7 @@ public class ItemHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
         if (changeColor && targetImage != null)
         {
-            normalColor = targetImage.color;
+            normalColor = initialColor ?? targetImage.color;
             targetImage.color = normalColor * HoverTint;
         }
 

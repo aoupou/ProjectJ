@@ -32,8 +32,8 @@ public class EnemyAi : MonoBehaviour
     EnemySkillData attackskill;
     List <EnemySkillData> enemySkills;
     List<EnemySkillData> ableEnemySkills = new List<EnemySkillData>();
-    private readonly Dictionary<EnemySkillData, (int direction, AttackCell cell)> skillHits 
-        = new Dictionary<EnemySkillData, (int direction, AttackCell cell)> ();
+    private readonly Dictionary<EnemySkillData, int> skillDirections
+        = new Dictionary<EnemySkillData, int>();
     private void Start()
     {
         RefreshEnemyData();
@@ -50,16 +50,16 @@ public class EnemyAi : MonoBehaviour
         if (enemySkills.Count == 0 && characterData != null && selectedData != characterData)
             enemySkills = EnemySkillDatabase.OfOwner(characterData);
     }
-    public void Active()
+    public void Active(Vector2Int targetTile)
     {
         aggression = StatsData.aggression; // 테스트 창에서 바꾼 값이 바로 들어가게 매번 읽음
         distance = StatsData.distance;
 
-        playerX = map.PlayerTileX;
-        playerY = map.PlayerTileY;
+        playerX = targetTile.x;
+        playerY = targetTile.y;
 
-        enemyX = enemyTile().x;
-        enemyY = enemyTile().y;
+        enemyX = map.EnemyTileX;
+        enemyY = map.EnemyTileY;
 
         attackskill = null;
         enemyCanMove = true;
@@ -100,32 +100,14 @@ public class EnemyAi : MonoBehaviour
         {
             enemyCanMove = TryMoveEnemy(DistanceMove());
 
-            if (!enemyCanMove && enemySkills.Count > 0 && !TestNoAttack) // 이동 못 하면 플레이어 쪽으로 공격 (안 닿아서 모션·빨간 칸만)
+            if (!enemyCanMove && enemySkills.Count > 0 && !TestNoAttack) // 이동 못 하면 플레이어 쪽으로 공격
             {
-                EnemySkillData missSkill = AtpTest(enemySkills);
-                battle.PlayEnemyAttack(missSkill, PlayerDirection());
+                EnemySkillData fallbackSkill = AtpTest(enemySkills);
+                battle.PlayEnemyAttack(fallbackSkill, PlayerDirection(), applyDamage: true);
             }
         }
-        if (attackskill == null || !skillHits.TryGetValue(attackskill, out var hit))
-            return;
-
-        battle.PlayEnemyAttack(attackskill, hit.direction); // 공격 애니메이션 + 공격 칸 빨갛게
-
-        int targetX = map.PlayerTileX - enemyX;
-        int targetY = map.PlayerTileY - enemyY;
-
-        foreach (AttackCell attackCell in attackskill.skillRD)
-        {
-            Vector2Int rotatedCell = Rotate(
-                attackCell.cell.x, attackCell.cell.y, hit.direction);
-
-            if (rotatedCell.x != targetX || rotatedCell.y != targetY)
-                continue;
-
-            battle.AttackEnemy(attackCell.damage);
-            return;
-        }
-
+        if (attackskill != null && skillDirections.TryGetValue(attackskill, out int direction))
+            battle.PlayEnemyAttack(attackskill, direction, applyDamage: true);
     }
 
     public Vector2Int enemyTile() // 나중에 map으로 옮기기? 
@@ -177,7 +159,7 @@ public class EnemyAi : MonoBehaviour
     void FindAbleSkill()
     {
         ableEnemySkills.Clear();
-        skillHits.Clear();
+        skillDirections.Clear();
 
         int targetX = playerX - enemyX;
         int targetY = playerY - enemyY;
@@ -195,11 +177,11 @@ public class EnemyAi : MonoBehaviour
                         continue;
 
                     ableEnemySkills.Add(skill);
-                    skillHits[skill] = (direction, attackCell);
+                    skillDirections[skill] = direction;
                     break;
                 }
 
-                if (skillHits.ContainsKey(skill))
+                if (skillDirections.ContainsKey(skill))
                     break;
             }
         }
@@ -251,6 +233,11 @@ public class EnemyAi : MonoBehaviour
     //        return new Vector2Int(enemyTile.x, enemyTile.y);
     //}
 
+    private static readonly Vector2Int[] MoveDirections =
+    {
+        Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
+    };
+
     Vector2Int DistanceMove()
     {
         List <Vector2Int> ableMoveTile = new List <Vector2Int>();
@@ -258,17 +245,6 @@ public class EnemyAi : MonoBehaviour
         Vector2Int enemyTile = new Vector2Int(enemyX, enemyY);
         ableMoveTile.Add(enemyTile);
 
-        int neighborTileX = 0;
-        int neighborTileY = 0;
-        Vector2Int neighborTile = new Vector2Int(neighborTileX, neighborTileY);
-
-        Vector2Int[] directions =
-        {
-            new Vector2Int (0,1),
-            new Vector2Int (0,-1),
-            new Vector2Int (-1,0),
-            new Vector2Int (1,0),
-        };
 
         int[,] distance1 = new int[map.Width, map.Height];
 
@@ -281,11 +257,13 @@ public class EnemyAi : MonoBehaviour
         while (queue.Count > 0)
         {
             Vector2Int startTile = queue.Dequeue();
-            distance1[enemyTile.x, enemyTile.y] = 0;
+            int currentDistance = distance1[startTile.x, startTile.y];
+            if (currentDistance >= moveRangePower)
+                continue;
 
-            for (int directionsCount = 0; directionsCount < directions.Length; directionsCount++)
+            for (int directionsCount = 0; directionsCount < MoveDirections.Length; directionsCount++)
             {
-                neighborTile = startTile + directions[directionsCount];
+                Vector2Int neighborTile = startTile + MoveDirections[directionsCount];
                 
                 if (!map.TryGetTile(neighborTile.x, neighborTile.y, out TileData tile))
                     continue;
@@ -293,10 +271,9 @@ public class EnemyAi : MonoBehaviour
                 if (!tile.Visitable || !tile.CanEnemyGo || tile.OnPlayer)
                     continue;
 
-                if (!isVisited[neighborTile.x, neighborTile.y]
-                    && distance1[startTile.x, startTile.y] + 1 <= moveRangePower)
+                if (!isVisited[neighborTile.x, neighborTile.y])
                 {
-                    distance1[neighborTile.x, neighborTile.y] = distance1[startTile.x, startTile.y] + 1;
+                    distance1[neighborTile.x, neighborTile.y] = currentDistance + 1;
                     isVisited[neighborTile.x, neighborTile.y] = true;
                     queue.Enqueue(neighborTile);
                     ableMoveTile.Add(neighborTile);

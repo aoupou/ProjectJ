@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 
 public static class GameSession 
 {
@@ -54,6 +55,61 @@ public static class GameSession
 
         return true;
     }
+    public static bool CanBuyItem(ItemData item) =>
+        item != null && IsStageCleared("Stg1") &&
+        (item.unlockStage <= 1 || IsStageCleared($"Stg{item.unlockStage}"));
+
+    public static bool TryBuyItem(ItemData item)
+    {
+        if (!CanBuyItem(item))
+            return false;
+
+        var wallet = new BeadWallet(Beads);
+        if (!wallet.TrySpend(item.price))
+            return false;
+
+        SaveItemCount(item.name, checked(GetItemCount(item.name) + 1), wallet.Balance);
+        return true;
+    }
+
+    public static int GetItemCount(string key)
+    {
+        List<SavedItem> inventory = Data.inventory;
+        int index = inventory?.FindIndex(item => item.key == key) ?? -1;
+        return index >= 0 ? inventory[index].count : 0;
+    }
+
+    public static void ChangeItemCount(string key, int amount)
+    {
+        int count = checked(GetItemCount(key) + amount);
+        SaveItemCount(key, count, Beads);
+    }
+
+    public static void ClearItems()
+    {
+        SaveData updatedData = Data.Copy();
+        updatedData.inventory = null;
+        SaveAndApply(updatedData, notifyBeadsChanged: false);
+    }
+
+    private static void SaveItemCount(string key, int count, int remainingBeads)
+    {
+        var inventory = Data.inventory == null
+            ? new List<SavedItem>()
+            : new List<SavedItem>(Data.inventory);
+
+        int index = inventory.FindIndex(item => item.key == key);
+        if (index >= 0)
+            inventory.RemoveAt(index);
+        if (count > 0)
+            inventory.Add(new SavedItem { key = key, count = count });
+
+        SaveData updatedData = Data.Copy();
+        updatedData.inventory = inventory;
+        updatedData.beads = remainingBeads;
+        SaveAndApply(updatedData, notifyBeadsChanged: remainingBeads != Beads);
+    }
+
     public static void SaveWallet(BeadWallet updatedWallet)
     {
         SaveAndApply(new SaveData
@@ -62,7 +118,8 @@ public static class GameSession
             PlayerMaxHp = Data.PlayerMaxHp,
             Moverange = Data.Moverange,
             upgradeLevels = Data.upgradeLevels,
-            clearedStageIds = Data.clearedStageIds
+            clearedStageIds = Data.clearedStageIds,
+            inventory = Data.inventory
         });
     }
     public static void SaveUpgradeResult(
@@ -90,9 +147,41 @@ public static class GameSession
             PlayerMaxHp = maxHp,
             Moverange = moveRange,
             upgradeLevels = updatedLevels,
-            clearedStageIds = Data.clearedStageIds
+            clearedStageIds = Data.clearedStageIds,
+            inventory = Data.inventory
         });
     }
+    public static int GetUnlockedUpgradeLevel(UpgradeType type)
+    {
+        if (!IsStageCleared("Stg1"))
+            return 0;
+
+        int maxLevel = 0;
+        foreach (string stageId in Data.clearedStageIds)
+        {
+            if (string.IsNullOrEmpty(stageId))
+                continue;
+
+            ClearData clearData = Resources.Load<ClearData>($"ClearData/{stageId}");
+            if (clearData != null)
+                maxLevel = Math.Max(maxLevel, clearData.GetUpgradeLevelCap(type));
+        }
+
+        return maxLevel;
+    }
+
+    public static int GetRequiredStageForUpgrade(UpgradeType type, int targetLevel)
+    {
+        for (int stageNumber = 1; stageNumber <= 4; stageNumber++)
+        {
+            ClearData clearData = Resources.Load<ClearData>($"ClearData/Stg{stageNumber}");
+            if (clearData != null && clearData.GetUpgradeLevelCap(type) >= targetLevel)
+                return stageNumber;
+        }
+
+        return 0;
+    }
+
     public static bool IsStageCleared(string stageId)
     {
         return !string.IsNullOrEmpty(stageId)
@@ -116,7 +205,8 @@ public static class GameSession
             PlayerMaxHp = Data.PlayerMaxHp,
             Moverange = Data.Moverange,
             upgradeLevels = Data.upgradeLevels,
-            clearedStageIds = updatedStages
+            clearedStageIds = updatedStages,
+            inventory = Data.inventory
         });
     }
 
@@ -128,10 +218,11 @@ public static class GameSession
         });
     }
 
-    private static void SaveAndApply(SaveData updatedData)
+    private static void SaveAndApply(SaveData updatedData, bool notifyBeadsChanged = true)
     {
         SaveManager.Save(updatedData);
         data = updatedData;
-        BeadsChanged?.Invoke(updatedData.beads);
+        if (notifyBeadsChanged)
+            BeadsChanged?.Invoke(updatedData.beads);
     }
 }

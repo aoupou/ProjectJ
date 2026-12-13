@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 // 전투 판 칸 표시 (Battle.Start에서 붙음)
 // 마우스 올린 칸 흰 테두리, 클릭한 칸 테두리 퍼짐, 못 가는 칸 빨갛게 깜빡
@@ -40,13 +39,8 @@ public class BattleTileFx : MonoBehaviour
             return;
         }
 
-        Vector2Int tile;
-        bool show = false;
-
-        if (TryMouseTile(out tile) && IsPlayerChoosing())
-        {
-            show = true;
-        }
+        Vector2Int tile = default;
+        bool show = IsPlayerChoosing() && TryMouseTile(out tile);
 
         hover.enabled = show;
 
@@ -112,32 +106,14 @@ public class BattleTileFx : MonoBehaviour
     {
         tile = new Vector2Int(-1, -1);
 
-        if (Mouse.current == null || preview.MainCamera == null)
-        {
-            return false;
-        }
-
         // 버튼 위면 안 보여줌
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             return false;
         }
 
-        Ray ray = preview.MainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity, preview.TileLayer);
-
-        if (hit.collider == null)
-        {
+        if (!preview.TryMouseTile(out int x, out int y))
             return false;
-        }
-
-        int x;
-        int y;
-
-        if (map.TryGetTileCoordinate(hit.collider, out x, out y) == false)
-        {
-            return false;
-        }
 
         tile = new Vector2Int(x, y);
         return true;

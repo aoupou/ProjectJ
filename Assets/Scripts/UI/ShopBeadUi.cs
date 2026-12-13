@@ -5,6 +5,7 @@ public class ShopBeadUi : MonoBehaviour
 {
     [SerializeField] private TMP_Text beadText;
 
+    private int lastDisplayedBeads = -1;
     private float shown = -1f; // 화면에 보이는 숫자 (진짜 개수까지 촤라락 따라감)
 
     // 현재 구슬 개수를 계속 보여줌. 바뀌면 숫자가 굴러가고 톡 튐
@@ -26,6 +27,11 @@ public class ShopBeadUi : MonoBehaviour
                 UiJuice.Punch(beadText);
         }
 
-        beadText.text = Mathf.RoundToInt(shown).ToString();
+        int displayedBeads = Mathf.RoundToInt(shown);
+        if (displayedBeads != lastDisplayedBeads)
+        {
+            beadText.text = displayedBeads.ToString();
+            lastDisplayedBeads = displayedBeads;
+        }
     }
 }

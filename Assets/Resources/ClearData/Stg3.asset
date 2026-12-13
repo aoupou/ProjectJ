@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClearData
   FirstGold: 160
   Gold: 40
+  unlockAllUpgrades: 1
   Unlock:
   - "4\uC2A4\uD14C\uC774\uC9C0 \uD574\uAE08"
   - "\uCC45\uBC1B\uCE68 \uD574\uAE08"

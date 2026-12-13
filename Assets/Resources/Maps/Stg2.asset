@@ -11,12 +11,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7049e73e6b218b8489a72255e63547a2, type: 3}
   m_Name: Stg2
-  clearData: {fileID: 11400000, guid: 729c1fe2eccbce148856fdfc7ef608c0, type: 2}
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   enemyData: {fileID: 11400000, guid: 9fb1e6f1b16c4868a7f1dddac734aba9, type: 2}
   secondPhaseEnemy: {fileID: 11400000, guid: b0345a81e721497484e2dd013d35ee7c, type: 2}
-  width: 8
-  height: 8
+  width: 7
+  height: 7
   enemyHpColor: {r: 0.35, g: 0.55, b: 0.95, a: 1}
   enemyColor: {r: 0.29, g: 0.5, b: 0.9, a: 0.5}
   tiles:
@@ -69,13 +68,6 @@ MonoBehaviour:
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
-  - x: 7
-    y: 0
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
   - x: 0
     y: 1
     OnPlayer: 0
@@ -119,13 +111,6 @@ MonoBehaviour:
     CanPlayerGo: 1
     Visitable: 1
   - x: 6
-    y: 1
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 7
     y: 1
     OnPlayer: 0
     OnEnemy: 0
@@ -181,13 +166,6 @@ MonoBehaviour:
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
-  - x: 7
-    y: 2
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
   - x: 0
     y: 3
     OnPlayer: 0
@@ -231,13 +209,6 @@ MonoBehaviour:
     CanPlayerGo: 1
     Visitable: 1
   - x: 6
-    y: 3
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 7
     y: 3
     OnPlayer: 0
     OnEnemy: 0
@@ -293,13 +264,6 @@ MonoBehaviour:
     CanEnemyGo: 1
     CanPlayerGo: 1
     Visitable: 1
-  - x: 7
-    y: 4
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
   - x: 0
     y: 5
     OnPlayer: 0
@@ -343,13 +307,6 @@ MonoBehaviour:
     CanPlayerGo: 1
     Visitable: 1
   - x: 6
-    y: 5
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 7
     y: 5
     OnPlayer: 0
     OnEnemy: 0
@@ -400,69 +357,6 @@ MonoBehaviour:
     Visitable: 1
   - x: 6
     y: 6
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 7
-    y: 6
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 0
-    y: 7
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 1
-    y: 7
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 2
-    y: 7
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 3
-    y: 7
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 4
-    y: 7
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 5
-    y: 7
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 6
-    y: 7
-    OnPlayer: 0
-    OnEnemy: 0
-    CanEnemyGo: 1
-    CanPlayerGo: 1
-    Visitable: 1
-  - x: 7
-    y: 7
     OnPlayer: 0
     OnEnemy: 0
     CanEnemyGo: 1
@@ -485,3 +379,10 @@ MonoBehaviour:
     randomCount: 2
     laserReceiverPosition: {x: 0, y: 0}
   Unlock: []
+  clearData: {fileID: 11400000, guid: 729c1fe2eccbce148856fdfc7ef608c0, type: 2}
+  settings1: {fileID: 7580871191500664752, guid: a6dd1a31662a7894283c666ce1e9aa14, type: 3}
+  settings2: {fileID: -5241545610566729112, guid: 5c1fcdb67829f2940904f134d51bc16c, type: 3}
+  enemyInfo: {fileID: -5076609978014651205, guid: 937a0f68cf78d3d49b5535fac1de97c9, type: 3}
+  enemyInfoFolded: {fileID: 1465289804914115284, guid: 4c991d8591bf0f44484b99b326cb7ebe, type: 3}
+  enemyInfoSpread: {fileID: 4012683075425580571, guid: 150acb928fc4261409846deddf65f34d, type: 3}
+  note: {fileID: -6194528345598826035, guid: 725d801e887abe342be1acf9a6a5d5e6, type: 3}

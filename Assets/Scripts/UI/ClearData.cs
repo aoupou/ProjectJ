@@ -22,6 +22,31 @@ public sealed class ClearData : ScriptableObject
     public string[] Unlock;
     [Tooltip("해금 요소 스프라이트")]
     public Sprite[] UnlockSprite;
+    [Header("클리어 후 강화 상한")]
+    [SerializeField] private bool unlockAllUpgrades;
+    [SerializeField, Min(0)] private int swordUpgradeCap;
+    [SerializeField, Min(0)] private int spearUpgradeCap;
+    [SerializeField, Min(0)] private int gunUpgradeCap;
+    [SerializeField, Min(0)] private int magicUpgradeCap;
+    [SerializeField, Min(0)] private int healthUpgradeCap;
+    [SerializeField, Min(0)] private int moveRangeUpgradeCap;
+
+    public int GetUpgradeLevelCap(UpgradeType type)
+    {
+        if (unlockAllUpgrades)
+            return int.MaxValue;
+
+        return type switch
+        {
+            UpgradeType.Sword => swordUpgradeCap,
+            UpgradeType.Spear => spearUpgradeCap,
+            UpgradeType.Gun => gunUpgradeCap,
+            UpgradeType.Magic => magicUpgradeCap,
+            UpgradeType.Health => healthUpgradeCap,
+            UpgradeType.MoveRange => moveRangeUpgradeCap,
+            _ => 0
+        };
+    }
 
     public void Record(int turns, int remainingHp, int maxHp)
     {
