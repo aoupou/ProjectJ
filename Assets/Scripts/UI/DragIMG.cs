@@ -70,8 +70,14 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
 
     public void OnDrag(PointerEventData eventData) // 드래그 중
     {
-        RectTransform ImageRect = GetComponent<RectTransform>();
-        ImageRect.anchoredPosition += eventData.delta;
+        if (imageRect.parent is not RectTransform parentRect ||
+            !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parentRect, eventData.position - eventData.delta, eventData.pressEventCamera, out Vector2 previousPoint) ||
+            !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parentRect, eventData.position, eventData.pressEventCamera, out Vector2 currentPoint))
+            return;
+
+        imageRect.anchoredPosition += currentPoint - previousPoint;
     }
     public void OnEndDrag(PointerEventData eventData) // 드래그 종료
     {

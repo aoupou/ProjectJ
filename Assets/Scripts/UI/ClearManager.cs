@@ -46,19 +46,11 @@ public class ClearManager : MonoBehaviour
 
     private void StageClear()
     {
-<<<<<<< HEAD
         int reward = clearData.Gold + (clearData.IsFirstClear ? clearData.FirstGold : 0);
         if (!rewardProcessed && reward > 0)
             GameSession.AddBeads(reward);
 
         rewardProcessed = true;
-=======
-        if (!clearData.IsFirst) // 상시
-            GameSession.AddBeads(clearData.Gold);
-        else if (clearData.IsFirst) // 최초클 시
-            GameSession.AddBeads(clearData.FirstGold + clearData.Gold);
-    
->>>>>>> 0b204db4d2894d20b59f1f13f7787adda94b013c
         totalGold = GameSession.Beads;
     }
     private void ShowInfo()
