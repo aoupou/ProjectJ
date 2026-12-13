@@ -26,8 +26,7 @@ public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상�
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Make()
     {
-        if (!Debug.isDebugBuild)
-            return;
+        
 
         GameObject panel = new GameObject("TestPanel");
         panel.AddComponent<TestPanel>();
