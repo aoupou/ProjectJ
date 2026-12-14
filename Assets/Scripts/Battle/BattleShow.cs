@@ -218,8 +218,16 @@ public class BattleShow : MonoBehaviour
         // 총: 복어가 날아간 뒤 범위 위에서 터짐 (WeaponEffectCollection의 GunBurst)
         if (weapon.weaponType == WeaponType.Gun && spriteAnimator.HasState("GunBurst"))
         {
-            spriteAnimator.SetState("GunBurst", true);
-            FitToRange(weapon, gunBurstSize);
+            // 강화한 총(Gun_1, Gun_2)은 더 크게 터지는 그림
+            string burst = "GunBurst";
+
+            if (weapon.name != "Gun_0" && spriteAnimator.HasState("GunBurstPlus"))
+            {
+                burst = "GunBurstPlus";
+            }
+
+            spriteAnimator.SetState(burst, true);
+            FitToRange(weapon, gunBurstSize * 0.75f); // 새 터짐 그림이 범위보다 커 보여서 줄임 (씬 값은 그대로)
             yield return new WaitForSeconds(spriteAnimator.Duration);
         }
 

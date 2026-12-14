@@ -25,6 +25,44 @@ public class BattlePortraits : MonoBehaviour
     Coroutine playerBack;
     Coroutine enemyBack;
 
+    // 적 독: 걸려 있는 동안 아이콘이랑 적 모습 연보라
+    public PlayerSkills Skills; // Battle이 넣어 줌 (독 남은 턴 보려고)
+    Color poisonColor = new Color(0.8f, 0.65f, 1f); // 연보라
+
+    void LateUpdate()
+    {
+        bool poisoned = Skills != null && Skills.PoisonTurns > 0;
+
+        if (enemyIcon != null)
+        {
+            if (poisoned)
+            {
+                enemyIcon.color = poisonColor;
+            }
+            else
+            {
+                enemyIcon.color = Color.white;
+            }
+        }
+
+        // 몸은 흰색(평소)이나 연보라일 때만 바꿈 (맞아서 빨갛게 번쩍이는 중이면 안 건드림)
+        if (enemyBody != null)
+        {
+            Color now = enemyBody.color;
+            bool isWhite = now.r == 1f && now.g == 1f && now.b == 1f;
+            bool isPoison = now.r == poisonColor.r && now.g == poisonColor.g && now.b == poisonColor.b;
+
+            if (poisoned && isWhite)
+            {
+                enemyBody.color = new Color(poisonColor.r, poisonColor.g, poisonColor.b, now.a);
+            }
+            else if (!poisoned && isPoison)
+            {
+                enemyBody.color = new Color(1f, 1f, 1f, now.a);
+            }
+        }
+    }
+
     public void Setup(string mapName, Camera camera, SpriteRenderer playerRenderer, SpriteRenderer enemyRenderer)
     {
         battleCamera = camera;

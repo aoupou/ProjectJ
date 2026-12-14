@@ -108,6 +108,8 @@ public class Battle : MonoBehaviour
         juice = gameObject.AddComponent<BattleJuice>();
         juice.Setup(this, map, playerFlowers);
 
+        BgmPlayer.PlayByName(map.MapName); // 스테이지 보스 배경음 (Resources/Bgm/Stg1 ~ Stg4)
+
         // 판 칸 연출 (마우스 올린 칸, 클릭 테두리)
         BattleTileFx tileFx = gameObject.AddComponent<BattleTileFx>();
         tileFx.Setup(this, map, battlePreview);
@@ -117,15 +119,13 @@ public class Battle : MonoBehaviour
         portraits = gameObject.AddComponent<BattlePortraits>();
         portraits.Setup(map.MapName, battlePreview.MainCamera,
             spriteAnimator.GetComponent<SpriteRenderer>(), enemyTranform?.GetComponent<SpriteRenderer>());
+        portraits.Skills = playerSkills; // 적 독 걸리면 얼굴·몸 연보라
         if (enemySkillPanel != null && enemyAi != null)
             enemySkillPanel.ShowEnemySkills(enemyAi.StatsData, enemyAi.Skills);
         if (playerSkillPanel != null && playerWeaponInfo != null)
             playerSkillPanel.ShowPlayerWeapons(playerWeaponInfo);
 
-        spriteAnimator.gameObject.AddComponent<JuiceBreath>();
-
-        if (enemyTranform != null)
-            enemyTranform.gameObject.AddComponent<JuiceBreath>();
+        spriteAnimator.gameObject.AddComponent<JuiceBreath>(); // 적은 Idle 애니메이션이 있어서 숨쉬기 안 붙임
 
         // 판 위 오브젝트 (보급, 압정, 끈적이, 웜홀, 화약통, 레이저)
         objects = gameObject.AddComponent<BattleObjects>();
@@ -587,6 +587,7 @@ public class Battle : MonoBehaviour
         }
 
         battlePreview.PaintEnemyAttack(tiles);
+        GameSound.Play(map.MapName + "EnemyAttack", 1.5f); // 스테이지별 적 공격 소리 (Stg1EnemyAttack 등)
 
         // 확정된 공격 범위와 이동이 끝난 플레이어의 타일을 비교한다.
         int damage = 0;
@@ -869,7 +870,7 @@ public class Battle : MonoBehaviour
             float pop = 1f;
 
             if (time < 0.15f)
-                pop = 1.8f - (time / 0.15f) * 0.8f;
+                pop = 2.3f - (time / 0.15f) * 1.3f;
 
             text.transform.localScale = new Vector3(pop, pop, 1f);
             yield return null;
@@ -988,7 +989,62 @@ public class Battle : MonoBehaviour
                 else
                     graphic.color = new Color(original.r * 0.5f, original.g * 0.5f, original.b * 0.5f, original.a);
             }
+
+            MagicStackFill(button);
         }
+    }
+
+    // 마법 버튼을 5칸으로 나눠서 스택만큼 원래 색으로 칠함 (3이면 5칸 중 왼쪽 3칸)
+    private Image magicFill;
+
+    private void MagicStackFill(Button button)
+    {
+        Image buttonImage = button.targetGraphic as Image;
+
+        if (buttonImage == null)
+            return;
+
+        if (magicFill == null)
+        {
+            // 버튼 그림을 그대로 복사해서 위에 올림 (글자보다는 밑에)
+            GameObject fillObject = new GameObject("MagicStackFill", typeof(RectTransform));
+            fillObject.transform.SetParent(button.transform, false);
+            fillObject.transform.SetSiblingIndex(0);
+
+            RectTransform fillRect = fillObject.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+
+            magicFill = fillObject.AddComponent<Image>();
+            magicFill.sprite = buttonImage.sprite;
+            magicFill.preserveAspect = buttonImage.preserveAspect;
+            magicFill.type = Image.Type.Filled;
+            magicFill.fillMethod = Image.FillMethod.Horizontal;
+            magicFill.fillOrigin = 0; // 왼쪽부터
+            magicFill.raycastTarget = false;
+
+            // 칸 나누는 세로줄 4개
+            for (int i = 1; i < PlayerSkills.RequiredMagicStacks; i++)
+            {
+                GameObject line = new GameObject("Line", typeof(RectTransform));
+                line.transform.SetParent(fillObject.transform, false);
+
+                RectTransform lineRect = line.GetComponent<RectTransform>();
+                float x = (float)i / PlayerSkills.RequiredMagicStacks;
+                lineRect.anchorMin = new Vector2(x, 0.15f);
+                lineRect.anchorMax = new Vector2(x, 0.85f);
+                lineRect.sizeDelta = new Vector2(2f, 0f);
+
+                Image lineImage = line.AddComponent<Image>();
+                lineImage.color = new Color(0f, 0f, 0f, 0.35f);
+                lineImage.raycastTarget = false;
+            }
+        }
+
+        magicFill.color = magicButtonColors[buttonImage]; // 원래 색
+        magicFill.fillAmount = (float)playerSkills.MagicStacks / PlayerSkills.RequiredMagicStacks;
     }
 
     public void ChooseSword() => ChooseWeapon(UpgradeType.Sword, WeaponType.Sword);
@@ -1351,6 +1407,14 @@ public class Battle : MonoBehaviour
         }
 
         ClearManager.SetPendingResult(result);
+
+        // 마지막 스테이지 처음 깨면: 엔딩 만화 → 크레딧 → 클리어 화면
+        if (stageId == "Stg4" && isFirstClear)
+        {
+            CreditRoll.SetNext("stg_CLR");
+            ComicPlayer.Play(map.MapName + "_End", "Credit");
+            yield break;
+        }
 
         ComicPlayer.Play(map.MapName + "_End", "stg_CLR"); // 처음 깨면 만화 (Stg1_End 등) 보고 클리어 화면
     }

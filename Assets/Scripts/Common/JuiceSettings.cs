@@ -51,18 +51,18 @@ public static class JuiceSettings
 
     public static void ResetAll() // 기본값
     {
-        hitStopTime = 0.06f;
-        bigHitStopTime = 0.12f;
+        hitStopTime = 0.09f;
+        bigHitStopTime = 0.18f;
         bigDamage = 5;
-        shakeStrength = 0.06f;
-        bigShakeStrength = 0.15f;
-        shakeTime = 0.15f;
-        flashTime = 0.12f;
-        nudgeDistance = 0.15f;
+        shakeStrength = 0.12f;
+        bigShakeStrength = 0.28f;
+        shakeTime = 0.22f;
+        flashTime = 0.16f;
+        nudgeDistance = 0.25f;
 
         lowHpRate = 0.3f;
         defeatSlowScale = 0.3f;
-        defeatTime = 0.9f;
+        defeatTime = 1.1f;
         breathSize = 0.025f;
         breathSpeed = 2.5f;
 

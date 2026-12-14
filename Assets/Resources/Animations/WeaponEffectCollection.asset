@@ -26,4 +26,8 @@ MonoBehaviour:
     animation: {fileID: 11400000, guid: 39c39221f16442c094aef9c4ef9754e3, type: 2}
   - state: GunBurst
     animation: {fileID: 11400000, guid: f16dc4d9a8544e0d92f2fe3a5857a5f2, type: 2}
+  - state: GunBurstPlus
+    animation: {fileID: 11400000, guid: 8a1f2de9364e44938280a5cd2f2a2774, type: 2}
+  - state: Magic_1
+    animation: {fileID: 11400000, guid: 9c1d1196c98f4115833bc97d599a8926, type: 2}
   combos: []

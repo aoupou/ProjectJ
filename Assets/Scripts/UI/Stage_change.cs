@@ -83,6 +83,12 @@ public class Stage_change : MonoBehaviour
                 }
             case Stg.stg_changer:
                 {
+                    if (SceneManager.GetActiveScene().name == "Title")
+                    {
+                        ComicPlayer.Play("Start", "stage_choice"); // 타이틀에서 시작하면 처음 한 번 만화 보고 스테이지 선택
+                        break;
+                    }
+
                     SceneManager.LoadScene("stage_choice");
                     break;
                 }
