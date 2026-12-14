@@ -73,12 +73,6 @@ public class ItemManager : MonoBehaviour
         if (item == null || cancel)
             return false;
 
-        if (!CanUse(item)) // 지금 못 쓰는 아이템 (예: 복구할 칸이 없는 포스트잇)
-        {
-            UiJuice.Toast("복구할 칸이 없어요");
-            return false;
-        }
-
         if (item.NeedsTile)
         {
             targetingSlot = slot;
@@ -89,16 +83,6 @@ public class ItemManager : MonoBehaviour
             return false;
 
         Consume(slot);
-        return true;
-    }
-
-    public bool CanUse(ItemData item) // 지금 쓸 수 있는 아이템인지
-    {
-        if (item.effectType == ItemEffectType.PostIt && !battle.HasCollapsedTile) // 복구할 칸이 없으면 포스트잇 못 씀
-        {
-            return false;
-        }
-
         return true;
     }
 

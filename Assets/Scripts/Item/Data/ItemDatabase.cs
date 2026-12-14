@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Resources/Items 폴더의 ItemData를 전부 불러와서 key(에셋 파일 이름)로 찾아준다
+// Resources/HpFlower/Items의 ItemData를 에셋 파일 이름으로 찾아준다
 // 다른 스크립트는 ItemDatabase.Get("Bandage"), ItemDatabase.All 처럼 바로 쓰면 됨 (씬에 붙일 필요 없음)
 public static class ItemDatabase
 {
@@ -24,7 +24,7 @@ public static class ItemDatabase
         items = new Dictionary<string, ItemData>();
         itemList = new List<ItemData>();
 
-        foreach (ItemData data in Resources.LoadAll<ItemData>("Items"))
+        foreach (ItemData data in Resources.LoadAll<ItemData>("HpFlower/Items"))
         {
             items[data.name] = data;
             itemList.Add(data);

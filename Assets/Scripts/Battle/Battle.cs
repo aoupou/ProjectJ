@@ -60,7 +60,6 @@ public class Battle : MonoBehaviour
     private int enemyMovePredictionPercent;
     [Header("기타")]
     [SerializeField] private int currentTurn = 0;
-    public bool HasCollapsedTile => map.HasCollapsedTile; // 포스트잇 쓸 수 있는지 확인용
     [SerializeField] private Battle_Step currentStep = Battle_Step.SelectAction;
     public Battle_Step CurrentStep => currentStep;
     public enum Battle_Step
@@ -1071,7 +1070,7 @@ public class Battle : MonoBehaviour
             return "거기엔 쓸 수 없어요";
 
         if (item.effectType == ItemEffectType.PostIt)
-            return "무너진 칸에만 쓸 수 있어요";
+            return "플레이어와 적이 이동할 수 있는 빈 칸에 설치할 수 있어요";
 
         if (!tile.Visitable)
             return "없는 칸이에요";
@@ -1103,7 +1102,7 @@ public class Battle : MonoBehaviour
             return false;
 
         if (item.effectType == ItemEffectType.PostIt) // 포스트잇
-            return map.TryRestoreTile(x, y);
+            return objects != null && objects.TryPlacePostIt(new Vector2Int(x, y));
 
         if (!tile.Visitable || tile.OnPlayer || tile.OnEnemy || 
             !map.TryGetTileWorldPosition(x, y, out Vector3 position))

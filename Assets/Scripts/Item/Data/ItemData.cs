@@ -13,10 +13,10 @@ public enum ItemEffectType
     [InspectorName("책받침")] PencilBoard = 4,           // 무적 + 넉백 면역: duration 턴 동안
     [InspectorName("순간이동 종이 비행기")] PaperPlane = 5, // 고른 칸으로 플레이어 이동
     [InspectorName("차원 지우개")] Eraser = 6,           // 고른 칸으로 적 이동
-    [InspectorName("포스트잇")] PostIt = 7,              // 붕괴된 칸 복구
+    [InspectorName("포스트잇")] PostIt = 7,              // 플레이어만 통과할 수 있는 오브젝트 설치
 }
 
-// 아이템 하나의 정보. Assets/Resources/Items 폴더에 만들어두면 ItemDatabase가 자동으로 불러온다
+// 아이템 하나의 정보. Assets/Resources/HpFlower/Items 폴더에 만들어두면 ItemDatabase가 자동으로 불러온다
 // 만들기: Project 창 우클릭 → Create → ProjectJ → Item (또는 구글 시트 "아이템" 탭에서 가져오기)
 // 아이템을 찾을 때 key = 에셋 파일 이름 (CharacterData와 같은 방식)
 [CreateAssetMenu(fileName = "Item_", menuName = "ProjectJ/Item")]

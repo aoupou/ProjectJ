@@ -4,7 +4,7 @@ using UnityEngine;
 
 public enum MapObjectType
 {
-    Apple, SupplyStation, Thumbtack, StickyGlue, Wormhole, PowderBarrel, PlasmaLaser
+    Apple, SupplyStation, Thumbtack, StickyGlue, Wormhole, PowderBarrel, PlasmaLaser, PostIt
 }
 
 public enum SupplyRewardType

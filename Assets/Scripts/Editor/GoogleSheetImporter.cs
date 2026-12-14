@@ -23,7 +23,7 @@ using UnityEngine.Networking;
 //  - 한 행에 오류가 있으면 그 행만 적용 안 함
 public static class GoogleSheetImporter
 {
-    private const string ItemsFolder = "Assets/Resources/Items";
+    private const string ItemsFolder = "Assets/Resources/HpFlower/Items";
     private const string CharactersFolder = "Assets/Resources/Characters";
 
     private const string ItemsSheet = "아이템";

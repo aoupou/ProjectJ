@@ -113,6 +113,25 @@ public class BattleObjects : MonoBehaviour
         return data.Visitable && !data.OnPlayer && !data.OnEnemy && Find(tile) == null;
     }
 
+    public bool CanPlacePostIt(Vector2Int tile)
+    {
+        return CanPlaceAt(tile) && map.TryGetTile(tile.x, tile.y, out TileData data) &&
+            data.CanPlayerGo && data.CanEnemyGo && !map.HasApple(tile.x, tile.y);
+    }
+
+    public bool TryPlacePostIt(Vector2Int tile)
+    {
+        if (!CanPlacePostIt(tile))
+            return false;
+
+        MapObjectData data = Resources.Load<MapObjectData>("MapObjects/PostIt");
+        if (data == null)
+            return false;
+
+        Place(data, tile, tile);
+        return true;
+    }
+
     bool TryRandomFreeTile(out Vector2Int tile)
     {
         List<Vector2Int> free = new List<Vector2Int>();
@@ -148,6 +167,9 @@ public class BattleObjects : MonoBehaviour
         placed.tile = tile;
         placed.view = MakeView(data.sprite, tile, data.name);
         objects.Add(placed);
+
+        if (data.objectType == MapObjectType.PostIt && map.TryGetTile(tile.x, tile.y, out TileData tileData))
+            map.SetEnemyPassable(tileData, false);
 
         // 화약통·레이저 기계는 못 올라감
         if (data.objectType == MapObjectType.PowderBarrel || data.objectType == MapObjectType.PlasmaLaser)
@@ -193,7 +215,7 @@ public class BattleObjects : MonoBehaviour
         }
 
         data.CanPlayerGo = !blocked;
-        data.CanEnemyGo = !blocked;
+        map.SetEnemyPassable(data, !blocked && Find(tile)?.data.objectType != MapObjectType.PostIt);
     }
 
     PlacedObject Find(Vector2Int tile)
@@ -223,7 +245,7 @@ public class BattleObjects : MonoBehaviour
 
     public bool TestAdd(MapObjectData data, Vector2Int tile, Vector2Int receiver) // 레이저는 receiver = 수신기 칸
     {
-        if (!CanPlaceAt(tile))
+        if (data.objectType == MapObjectType.PostIt ? !CanPlacePostIt(tile) : !CanPlaceAt(tile))
         {
             return false;
         }
@@ -276,6 +298,10 @@ public class BattleObjects : MonoBehaviour
         }
 
         Remove(found);
+        if (found.data.objectType == MapObjectType.PostIt &&
+            map.TryGetTile(found.tile.x, found.tile.y, out TileData tileData))
+            map.SetEnemyPassable(tileData, tileData.Visitable && tileData.CanPlayerGo);
+
         return true;
     }
 
@@ -833,6 +859,11 @@ public class BattleObjects : MonoBehaviour
                 int size = data.explosionRadius * 2 + 1;
                 title = "화약통";
                 body = "공격이 닿으면 폭발합니다.\n주변 " + size + "x" + size + " 칸에 " + data.explosionDamage + " 피해를 줍니다.";
+            }
+            else if (data.objectType == MapObjectType.PostIt)
+            {
+                title = "포스트잇";
+                body = "플레이어만 이 칸을 통과할 수 있습니다.";
             }
             else if (data.objectType == MapObjectType.PlasmaLaser)
             {

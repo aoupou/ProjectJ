@@ -16,9 +16,9 @@ MonoBehaviour:
   itemName: "\uD3EC\uC2A4\uD2B8\uC787"
   icon: {fileID: 644913280287185331, guid: 32638d8f89e63b741b5dd18988342c51, type: 3}
   concept: "\uCC45\uC0C1 \uC704\uC5D0 \uBD99\uC5B4\uC788\uB358 \uB178\uB780 \uD3EC\uC2A4\uD2B8\uC787."
-  effectText: "\uBD95\uAD34\uB41C \uD0C0\uC77C \uBCF5\uAD6C"
+  effectText: "\uBE48 \uCE78\uC5D0 \uD3EC\uC2A4\uD2B8\uC787\uC744 \uC124\uCE58\uD569\uB2C8\uB2E4. \uD50C\uB808\uC774\uC5B4\uB9CC \uD1B5\uACFC\uD560 \uC218 \uC788\uC73C\uBA70, \uC804\uD22C\uAC00 \uB05D\uB0A0 \uB54C\uAE4C\uC9C0 \uC720\uC9C0\uB429\uB2C8\uB2E4."
   price: 40
-  unlockStage: 0
+  unlockStage: 3
   effectType: 7
   value: 0
   duration: 0
