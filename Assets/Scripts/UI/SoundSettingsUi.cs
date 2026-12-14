@@ -113,6 +113,58 @@ public class SoundSettingsUi : MonoBehaviour
 
         MakeRow(panelRect, "효과음", 0f, GameSound.volume, ChangeSfx);
         MakeRow(panelRect, "배경음", -55f, BgmPlayer.volume, ChangeBgm);
+
+        // 모든 설정창에 새 게임 버튼
+        panelRect.sizeDelta = new Vector2(620f, 175f);
+        MakeNewGameButton(panelRect, -115f);
+    }
+
+
+    // 새 게임 버튼 (실수로 지우지 않게 두 번 눌러야 지워짐)
+
+    static void MakeNewGameButton(RectTransform panel, float y)
+    {
+        Color pencil = new Color(0.25f, 0.25f, 0.3f);
+
+        Image back = MakeImage(panel, "NewGame", new Color(0.85f, 0.8f, 0.72f));
+        back.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+        back.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        back.rectTransform.pivot = new Vector2(0.5f, 1f);
+        back.rectTransform.sizeDelta = new Vector2(420f, 55f);
+        back.rectTransform.anchoredPosition = new Vector2(0f, y);
+
+        TMP_Text text = MakeText(back.transform, "새 게임", 32, pencil);
+        Stretch(text.rectTransform);
+
+        Button button = back.gameObject.AddComponent<Button>();
+        button.targetGraphic = back;
+
+        bool asked = false;
+
+        button.onClick.AddListener(() =>
+        {
+            if (!asked)
+            {
+                asked = true;
+                text.text = "진행이 다 지워져요. 한 번 더 누르기";
+                text.fontSize = 26;
+                return;
+            }
+
+            GameSession.ResetForTest(); // 구슬, 강화, 클리어, 인벤 전부 처음으로
+            ComicPlayer.ResetSeen();    // 만화도 처음부터 다시 나옴
+
+            asked = false;
+            text.text = "처음부터 시작해요";
+            text.fontSize = 32;
+
+            // 전투·상점 같은 데서 눌렀으면 타이틀로 (지금 화면에 옛날 진행이 남아 있어서)
+            if (SceneManager.GetActiveScene().name != "Title")
+            {
+                Time.timeScale = JuiceSettings.gameSpeed;
+                SceneManager.LoadScene("Title");
+            }
+        });
     }
 
     static void ChangeSfx(float value)

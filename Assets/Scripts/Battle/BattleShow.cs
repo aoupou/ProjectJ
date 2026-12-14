@@ -22,6 +22,8 @@ public class BattleShow : MonoBehaviour
     [SerializeField] float sashimiSize = 1.4f; // 검 기본 공격 사시미
     [SerializeField] float marlinSize = 1.4f;  // 검 추가공격 청새치
     [SerializeField] float gunBurstSize = 1f;  // 복어 터지는 그림
+    [SerializeField] float magicFitSize = 1f;      // 기본 마법 (십자 끝이 그림 끝까지 닿음)
+    [SerializeField] float magicPlusFitSize = 1.18f; // 강화 마법 (1024px 중 867px만 그려져 있음)
 
     bool followUp; // 이번 공격 뒤에 청새치 추가공격 이펙트
     bool eatSushi; // 그 뒤에 초밥 먹는 연출
@@ -211,6 +213,18 @@ public class BattleShow : MonoBehaviour
         if (weapon.weaponType == WeaponType.Sword) // 검은 범위 가로에 맞춰 크기 (swordSize 대신 sashimiSize)
         {
             FitToRange(weapon, sashimiSize);
+        }
+
+        if (weapon.weaponType == WeaponType.Magic) // 마법도 범위 칸 수에 맞춰 크기 (스테이지마다 칸 크기가 달라서)
+        {
+            if (newWeapon == "Magic")
+            {
+                FitToRange(weapon, magicFitSize);
+            }
+            else
+            {
+                FitToRange(weapon, magicPlusFitSize); // 강화 그림은 그림 칸에 여백이 있어서 더 키움
+            }
         }
 
         yield return new WaitForSeconds(spriteAnimator.Duration);
