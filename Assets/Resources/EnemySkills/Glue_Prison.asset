@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
   m_Name: Glue_Prison
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
-  displayName: "딱풀 감옥"
+  displayName: "\uB531\uD480 \uAC10\uC625"
   owner: {fileID: 11400000, guid: fe0e6cd93ec94ad5a88867317880770d, type: 2}
   skillRD:
   - cell: {x: 1, y: 0}

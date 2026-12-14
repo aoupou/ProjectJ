@@ -7,6 +7,15 @@ using UnityEngine;
 [GameDatabase("캐릭터", "Characters")]
 public class CharacterData : ScriptableObject
 {
+    [System.Serializable]
+    private struct SkillDescription
+    {
+        [SerializeField] internal EnemySkillData skill;
+        [SerializeField, InspectorName("스킬 이름")] internal string skillName;
+        [SerializeField, TextArea(2, 5)] internal string description;
+        [SerializeField, InspectorName("공격 범위 이미지")] internal Sprite attackRangeImage;
+    }
+
     public string displayName;
     public int hp = 10;    // 시작 HP (1 = 반 칸, 10 = 하트 5칸)
 
@@ -26,4 +35,44 @@ public class CharacterData : ScriptableObject
     public int aggression;
     [Tooltip("플레이어와의 거리(칸)")]
     public int distance;
+
+    [Header("적 스킬 설명")]
+    [SerializeField] private SkillDescription[] skillDescriptions;
+
+    internal int GetSkillPresentationOrder(EnemySkillData skill)
+    {
+        if (skillDescriptions != null)
+        {
+            for (int i = 0; i < skillDescriptions.Length; i++)
+            {
+                if (skillDescriptions[i].skill == skill)
+                    return i;
+            }
+        }
+
+        return int.MaxValue;
+    }
+
+    public void GetSkillPresentation(EnemySkillData skill, out string skillName, out string description, out Sprite attackRangeImage)
+    {
+        skillName = string.IsNullOrWhiteSpace(skill.displayName) ? skill.name : skill.displayName;
+
+        if (skillDescriptions != null)
+        {
+            foreach (SkillDescription entry in skillDescriptions)
+            {
+                if (entry.skill == skill)
+                {
+                    if (!string.IsNullOrWhiteSpace(entry.skillName))
+                        skillName = entry.skillName;
+                    description = entry.description;
+                    attackRangeImage = entry.attackRangeImage;
+                    return;
+                }
+            }
+        }
+
+        description = skill.skillText;
+        attackRangeImage = null;
+    }
 }

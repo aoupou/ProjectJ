@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,6 +37,9 @@ public class Battle : MonoBehaviour
 
     [SerializeField] private TMP_Text PHpTxt;
     [SerializeField] private TMP_Text EHpTxt;
+    [SerializeField] private SkillInfoPanel enemySkillPanel;
+    [SerializeField] private SkillInfoPanel playerSkillPanel;
+    [SerializeField] private WeaponSkillInfo[] playerWeaponInfo;
     [Header("플레이어 스탯")]
 
     [SerializeField, Min(1)] private int fallbackPlayerHp = 10;
@@ -112,7 +116,13 @@ public class Battle : MonoBehaviour
 
         // 왼쪽 위 얼굴 아이콘 (평소 / 맞았을 때)
         portraits = gameObject.AddComponent<BattlePortraits>();
-        portraits.Setup(map.MapName);
+        portraits.Setup(map.MapName, battlePreview.MainCamera,
+            spriteAnimator.GetComponent<SpriteRenderer>(), enemyTranform?.GetComponent<SpriteRenderer>());
+        if (enemySkillPanel != null && enemyAi != null)
+            enemySkillPanel.ShowEnemySkills(enemyAi.StatsData, enemyAi.Skills);
+        if (playerSkillPanel != null && playerWeaponInfo != null)
+            playerSkillPanel.ShowPlayerWeapons(playerWeaponInfo);
+
         spriteAnimator.gameObject.AddComponent<JuiceBreath>();
 
         if (enemyTranform != null)
@@ -669,6 +679,58 @@ public class Battle : MonoBehaviour
     // ===== 그리는 순서 =====
     // 타일 0~1, 아이템 2, 사과 5 → 적 6 → 플레이어 7 → 공격 이펙트 10 (BattleShow) → 데미지 숫자 (ui 레이어)
 
+    internal bool TryGetCharacterStatusTooltip(out string title, out string body)
+    {
+        title = "";
+        body = "";
+        if (portraits == null || !portraits.TryGetHoveredCharacter(out bool isEnemy))
+            return false;
+
+        CharacterStats stats = isEnemy ? EnemyStats : PlayerStats;
+        if (stats == null || stats.IsDead)
+            return false;
+
+        if (isEnemy)
+        {
+            string enemyName = map.EnemyData?.displayName;
+            title = string.IsNullOrWhiteSpace(enemyName) ? "적 상태" : $"{enemyName} 상태";
+        }
+        else
+        {
+            title = "플레이어 상태";
+        }
+
+        var effects = new StringBuilder();
+        if (stats.AccuracyBonus > 0)
+            effects.AppendLine($"[버프] 명중률 +{stats.AccuracyBonus}%p · {stats.AccuracyTurns}턴");
+        if (stats.IsInvincible)
+            effects.AppendLine($"[버프] 무적 · {stats.InvincibilityTurns}턴");
+        if (stats.BattleMaxHpBonus > 0)
+            effects.AppendLine($"[버프] 최대 체력 +{stats.BattleMaxHpBonus}");
+
+        if (isEnemy)
+        {
+            if (playerSkills.PoisonTurns > 0)
+                effects.AppendLine($"[디버프] 독 · 턴당 피해 {playerSkills.PoisonDamage} · {playerSkills.PoisonTurns}턴");
+        }
+        else
+        {
+            if (attackBonus > 0)
+                effects.AppendLine($"[버프] 공격력 +{attackBonus}");
+            if (moveBonus > 0)
+                effects.AppendLine($"[버프] 이동력 +{moveBonus}");
+            if (objects.PinTurns > 0)
+                effects.AppendLine($"[디버프] 이동 불가 · {objects.PinTurns}턴");
+            if (objects.MovePenalty > 0)
+                effects.AppendLine($"[디버프] 이동력 -{objects.MovePenalty} · {objects.GlueTurns}턴");
+            if (playerSkills.MagicStacks > 0)
+                effects.AppendLine($"마도 스택 {playerSkills.MagicStacks}/{PlayerSkills.RequiredMagicStacks}");
+        }
+
+        body = effects.Length > 0 ? effects.ToString().TrimEnd() : "활성 버프·디버프 없음";
+        return true;
+    }
+
     private void SetCharacterOrder()
     {
         SpriteRenderer enemyRenderer = enemyTranform != null ? enemyTranform.GetComponent<SpriteRenderer>() : null;
@@ -1215,6 +1277,8 @@ public class Battle : MonoBehaviour
             EnemyStats = new EnemyStats(hp, Mathf.Max(hp, phase.maxHp), Mathf.Max(0, phase.moveRange));
             playerSkills.ClearPoison();
             enemyAi.RefreshEnemyData();
+            if (enemySkillPanel != null)
+                enemySkillPanel.ShowEnemySkills(enemyAi.StatsData, enemyAi.Skills);
             EnemyAnimator()?.SetCollection(phase.enemyAnimations);
             ShowEnemyHP();
             if (map.MapName is "Stg2" or "Stg3" or "Stg4")

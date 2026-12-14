@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
   m_Name: Ruler_Memory_1_P2
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
-  displayName: "자의 기억 1"
+  displayName: "\uC65C \uB098\uB9CC?"
   owner: {fileID: 11400000, guid: 4f71507102b349d89a13965ef6912825, type: 2}
   skillRD:
   - cell: {x: 0, y: 1}

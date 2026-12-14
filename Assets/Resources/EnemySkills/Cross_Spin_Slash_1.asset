@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
   m_Name: Cross_Spin_Slash_1
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
-  displayName: "십자 회전 참격 1"
+  displayName: "(\uC790\uCE6D) \uD654\uB824\uD55C \uACF5\uACA9 X"
   owner: {fileID: 11400000, guid: b0345a81e721497484e2dd013d35ee7c, type: 2}
   skillRD:
   - cell: {x: 0, y: 1}

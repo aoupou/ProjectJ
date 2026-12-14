@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
   m_Name: Brush_Attack_1
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
-  displayName: "붓 공격 1"
+  displayName: "\uBC11\uCE60"
   owner: {fileID: 11400000, guid: 7804819c4e114ca0a8cff86513c3a6fc, type: 2}
   skillRD:
   - cell: {x: 0, y: 1}

@@ -22,3 +22,10 @@ MonoBehaviour:
   armor: 0
   aggression: 80
   distance: 1
+  skillDescriptions:
+  - skill: {fileID: 11400000, guid: 0f83143510894a7592593cfac124c90c, type: 2}
+    skillName: "\uBC29\uB9DD\uC774 \uD718\uB450\uB8E8\uAE30"
+    description: "\uD50C\uB808\uC774\uC5B4\uB97C
+      \uD5A5\uD574 \uBB35\uC9C1\uD55C \uBC29\uB9DD\uC774\uB85C \uD6C4\uB9BD\uB2C8\uB2E4\r\n(\uB0B4
+      \uBC29\uB9DD\uC774 \uB9DB\uC774 \uC5B4\uB54C?)"
+    attackRangeImage: {fileID: 748248459704314263, guid: 0d77aa551a083a842acad1c7c058ef0d, type: 3}

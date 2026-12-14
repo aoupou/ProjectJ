@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
   m_Name: Wrath_Slash_P2
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
-  displayName: "분노의 참격"
+  displayName: "\uBD84\uB178\uC758 \uCC38\uACA9"
   owner: {fileID: 11400000, guid: 4f71507102b349d89a13965ef6912825, type: 2}
   skillRD:
   - cell: {x: -1, y: 1}

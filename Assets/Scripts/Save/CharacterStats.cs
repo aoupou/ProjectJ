@@ -12,6 +12,9 @@ public abstract class CharacterStats
     private int invincibilityTurns;
 
     public int AccuracyBonus { get; private set; }
+    public int AccuracyTurns => accuracyTurns;
+    public int InvincibilityTurns => invincibilityTurns;
+    public int BattleMaxHpBonus { get; private set; }
     public bool IsInvincible => invincibilityTurns > 0;
     public bool IsDead => CurrentHp == 0;
 
@@ -79,6 +82,7 @@ public abstract class CharacterStats
         
         CurrentHp += amount;
         MaxHp += amount;
+        BattleMaxHpBonus += amount;
     }
     /// <summary>
     /// 명중률 값 추가 함수 

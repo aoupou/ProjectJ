@@ -1,5 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 전투 화면 왼쪽 위 얼굴 아이콘 (Player_Icon, Enemy_Icon): 평소 얼굴 ↔ 맞았을 때 얼굴
@@ -9,6 +12,11 @@ public class BattlePortraits : MonoBehaviour
 {
     Image playerIcon;
     Image enemyIcon;
+    Camera battleCamera;
+    SpriteRenderer playerBody;
+    SpriteRenderer enemyBody;
+    PointerEventData hoverPointer;
+    readonly List<RaycastResult> hoverHits = new List<RaycastResult>();
     Sprite playerIdle;
     Sprite playerHit;
     Sprite enemyIdle;
@@ -17,8 +25,11 @@ public class BattlePortraits : MonoBehaviour
     Coroutine playerBack;
     Coroutine enemyBack;
 
-    public void Setup(string mapName)
+    public void Setup(string mapName, Camera camera, SpriteRenderer playerRenderer, SpriteRenderer enemyRenderer)
     {
+        battleCamera = camera;
+        playerBody = playerRenderer;
+        enemyBody = enemyRenderer;
         playerIcon = FindIcon("Player_Icon");
         enemyIcon = FindIcon("Enemy_Icon");
 
@@ -30,6 +41,48 @@ public class BattlePortraits : MonoBehaviour
         SetFace(playerIcon, playerIdle);
         SetFace(enemyIcon, enemyIdle);
     }
+
+    public bool TryGetHoveredCharacter(out bool isEnemy)
+    {
+        isEnemy = false;
+        if (Mouse.current == null || !Application.isFocused)
+            return false;
+
+        Vector2 screenPoint = Mouse.current.position.ReadValue();
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem != null)
+        {
+            hoverPointer ??= new PointerEventData(eventSystem);
+            hoverPointer.position = screenPoint;
+            eventSystem.RaycastAll(hoverPointer, hoverHits);
+
+            foreach (RaycastResult hit in hoverHits)
+            {
+                if (hit.module is not GraphicRaycaster)
+                    continue;
+
+                if (playerIcon != null && hit.gameObject.transform.IsChildOf(playerIcon.transform))
+                    return true;
+
+                isEnemy = enemyIcon != null && hit.gameObject.transform.IsChildOf(enemyIcon.transform);
+                return isEnemy;
+            }
+        }
+
+        if (battleCamera == null)
+            return false;
+
+        Ray ray = battleCamera.ScreenPointToRay(screenPoint);
+        if (HitsCharacter(playerBody, ray))
+            return true;
+
+        isEnemy = HitsCharacter(enemyBody, ray);
+        return isEnemy;
+    }
+
+    static bool HitsCharacter(SpriteRenderer body, Ray ray) =>
+        body != null && body.enabled && body.gameObject.activeInHierarchy &&
+        body.sprite != null && body.color.a > 0f && body.bounds.IntersectRay(ray);
 
     Image FindIcon(string name)
     {

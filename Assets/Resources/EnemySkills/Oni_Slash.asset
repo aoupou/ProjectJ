@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
   m_Name: Oni_Slash
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
-  displayName: "도깨비 참격"
+  displayName: "\uBC29\uB9DD\uC774 \uD718\uB450\uB8E8\uAE30"
   owner: {fileID: 11400000, guid: 7ba8488760594dfa8206bd1996bac0f7, type: 2}
   skillRD:
   - cell: {x: -1, y: 1}

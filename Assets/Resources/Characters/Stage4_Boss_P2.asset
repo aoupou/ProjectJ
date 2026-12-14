@@ -22,3 +22,28 @@ MonoBehaviour:
   armor: 0
   aggression: 80
   distance: 4
+  skillDescriptions:
+  - skill: {fileID: 11400000, guid: c4ecfbfff0f345a4bdec23857036dcb8, type: 2}
+    skillName: "\uBD84\uB178\uC758 \uCC38\uACA9"
+    description: "\uD50C\uB808\uC774\uC5B4 \uC5D0\uAC8C
+      11\uC790 \uD615\uD0DC\uB85C \uCC38\uACA9\uC744 \uB0A0\uB9BD\uB2C8\uB2E4\r\n(\uC65C
+      \uC65C \uC65C \uB300\uCCB4 \uC65C)"
+    attackRangeImage: {fileID: -221785709280389288, guid: ee6bb55cc3b43614d8d9ed1c41999eaa, type: 3}
+  - skill: {fileID: 11400000, guid: ebc99fd69ca641bbac8ce62e1b37a64d, type: 2}
+    skillName: "\uC65C \uB098\uB9CC?"
+    description: "\uC790\uC758 \uB2A5\uB825\uC744 \uCE74\uD53C\uD574
+      \uD50C\uB808\uC774\uC5B4\uC5D0\uAC8C \uC9C1\uC120 \uD639\uC740 \uB300\uAC01\uC120
+      \uACF5\uACA9\uC73C\uB85C \uACF5\uACA9 \uD569\uB2C8\uB2E4\r\n(\uB098\uB3C4 \uB108\uCC98\uB7FC...)"
+    attackRangeImage: {fileID: 2818325105299666681, guid: e5c87e19cdb489e4a8fa38f431f490f7, type: 3}
+  - skill: {fileID: 11400000, guid: 2367ef740cf54e1b85ba177907dc7fef, type: 2}
+    skillName: "\uC65C \uB098\uB9CC?"
+    description: "\uC790\uC758 \uB2A5\uB825\uC744 \uCE74\uD53C\uD574
+      \uD50C\uB808\uC774\uC5B4\uC5D0\uAC8C \uC9C1\uC120 \uD639\uC740 \uB300\uAC01\uC120
+      \uACF5\uACA9\uC73C\uB85C \uACF5\uACA9 \uD569\uB2C8\uB2E4\r\n(\uB098\uB3C4 \uB108\uCC98\uB7FC...)"
+    attackRangeImage: {fileID: -6972588471789350098, guid: 5a62ad6049c8f2948bc0f4a4f178c0d8, type: 3}
+  - skill: {fileID: 11400000, guid: fa8888428b0a41bd8a3542fcbc44478d, type: 2}
+    skillName: "\uB300\uCCB4 \uC65C"
+    description: "\uB531\uD480 \uACE8\uB818 \uB2A5\uB825\uC744
+      \uCE74\uD53C\uD574 \uD50C\uB808\uC774\uC5B4 \uC5D0\uAC8C \uB531\uD480 \uD3ED\uD0C4\uC744
+      \uB0A0\uB9BD\uB2C8\uB2E4\r\n(\uB418\uACE0 \uC2F6\uC5C8\uC5B4)"
+    attackRangeImage: {fileID: -8682422434204268708, guid: 71ebf2dfff2a44d4d99b7f6d281a8ade, type: 3}

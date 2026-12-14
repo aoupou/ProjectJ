@@ -44,6 +44,8 @@ public class BattleObjects : MonoBehaviour
 
     public bool IsPinned => pinTurns > 0;
     public int MovePenalty => glueTurns > 0 ? gluePenalty : 0;
+    public int PinTurns => pinTurns;
+    public int GlueTurns => glueTurns;
 
     public void Setup(Battle owner, Map battleMap)
     {
@@ -719,7 +721,7 @@ public class BattleObjects : MonoBehaviour
     {
         if (showingTip)
         {
-            ItemTooltip.Hide();
+            ItemTooltip.Hide(this);
             showingTip = false;
         }
     }
@@ -729,14 +731,15 @@ public class BattleObjects : MonoBehaviour
         string title;
         string body;
 
-        if (!PickingTile() && TryMouseObject(out title, out body))
+        if (battle != null && (battle.TryGetCharacterStatusTooltip(out title, out body) ||
+            (!PickingTile() && TryMouseObject(out title, out body))))
         {
-            ItemTooltip.ShowText(title, body);
+            ItemTooltip.ShowText(title, body, this);
             showingTip = true;
         }
         else if (showingTip)
         {
-            ItemTooltip.Hide();
+            ItemTooltip.Hide(this);
             showingTip = false;
         }
     }

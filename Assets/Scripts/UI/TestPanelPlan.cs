@@ -585,8 +585,52 @@ public partial class TestPanel
         return list;
     }
 
+    private static readonly Key[] TestPanelCode =
+    {
+        Key.UpArrow, Key.UpArrow, Key.DownArrow, Key.DownArrow,
+        Key.LeftArrow, Key.RightArrow, Key.LeftArrow, Key.RightArrow,
+        Key.A, Key.B
+    };
+    private int testPanelCodeIndex;
+
+    private void CheckTestPanelShortcut()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+            return;
+
+        if (Application.isEditor)
+        {
+            if (keyboard.f1Key.wasPressedThisFrame)
+                open = !open;
+            return;
+        }
+
+        if (!keyboard[TestPanelCode[testPanelCodeIndex]].wasPressedThisFrame)
+        {
+            foreach (var key in keyboard.allKeys)
+            {
+                if (!key.wasPressedThisFrame)
+                    continue;
+
+                testPanelCodeIndex = keyboard[TestPanelCode[0]].wasPressedThisFrame ? 1 : 0;
+                break;
+            }
+            return;
+        }
+
+        testPanelCodeIndex++;
+        if (testPanelCodeIndex == TestPanelCode.Length)
+        {
+            open = !open;
+            testPanelCodeIndex = 0;
+        }
+    }
+
     void Update()
     {
+        CheckTestPanelShortcut();
+
         Battle battle = FindObjectOfType<Battle>();
         BattleRecord.Watch(battle);
 

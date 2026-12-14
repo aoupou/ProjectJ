@@ -13,6 +13,7 @@ public class ItemTooltip : MonoBehaviour
     RectTransform box;
     TMP_Text text;
     Canvas canvas;
+    Object textOwner;
 
     // 오브젝트 설명은 포스트잇 모양 (아이템은 원래 종이 상자)
     Image background;
@@ -41,6 +42,7 @@ public class ItemTooltip : MonoBehaviour
             effect = "";
         }
 
+        instance.textOwner = null;
         instance.text.text = "<b>" + item.itemName + "</b>\n<size=80%>" + effect + "</size>";
         instance.PostItLook(false);
         instance.box.gameObject.SetActive(true);
@@ -48,23 +50,30 @@ public class ItemTooltip : MonoBehaviour
     }
 
     // 아이템 말고 아무 글이나 (판 위 오브젝트 툴팁)
-    public static void ShowText(string title, string body)
+    public static void ShowText(string title, string body, Object owner = null)
     {
         if (instance == null)
         {
             Make();
         }
 
-        instance.text.text = "<b>" + title + "</b>\n<size=80%>" + body + "</size>";
+        string content = "<b>" + title + "</b>\n<size=80%>" + body + "</size>";
+        if (instance.box.gameObject.activeSelf && instance.tape.activeSelf &&
+            instance.textOwner == owner && instance.text.text == content)
+            return;
+
+        instance.textOwner = owner;
+        instance.text.text = content;
         instance.PostItLook(true);
         instance.box.gameObject.SetActive(true);
         instance.FollowMouse();
     }
 
-    public static void Hide()
+    public static void Hide(Object owner = null)
     {
-        if (instance != null)
+        if (instance != null && (owner == null || instance.textOwner == owner))
         {
+            instance.textOwner = null;
             instance.box.gameObject.SetActive(false);
         }
     }

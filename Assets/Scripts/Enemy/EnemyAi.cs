@@ -32,6 +32,7 @@ public class EnemyAi : MonoBehaviour
     EnemySkillData attackskill;
     List <EnemySkillData> enemySkills;
     List<EnemySkillData> ableEnemySkills = new List<EnemySkillData>();
+    internal List<EnemySkillData> Skills => enemySkills ??= LoadSkills();
     private readonly Dictionary<EnemySkillData, int> skillDirections
         = new Dictionary<EnemySkillData, int>();
     private void Start()
@@ -46,9 +47,17 @@ public class EnemyAi : MonoBehaviour
             ? battle.EnemyStats.MoveRange : selectedData.moveRange;
         aggression = selectedData.aggression;
         distance = selectedData.distance;
-        enemySkills = EnemySkillDatabase.OfOwner(selectedData);
-        if (enemySkills.Count == 0 && characterData != null && selectedData != characterData)
-            enemySkills = EnemySkillDatabase.OfOwner(characterData);
+        enemySkills = LoadSkills();
+    }
+
+    private List<EnemySkillData> LoadSkills()
+    {
+        CharacterData selectedData = StatsData;
+        List<EnemySkillData> skills = EnemySkillDatabase.OfOwner(selectedData);
+        if (skills.Count == 0 && characterData != null && selectedData != characterData)
+            return EnemySkillDatabase.OfOwner(characterData);
+
+        return skills;
     }
     public void Active(Vector2Int targetTile)
     {

@@ -12,6 +12,8 @@ public sealed class PlayerSkills
     private int poisonDamage;
     private int poisonTurns;
     private bool poisonApplied;
+    public int PoisonTurns => poisonTurns;
+    public int PoisonDamage => poisonDamage;
 
     public static bool TestAlwaysFollowUp; // 테스트 버튼용: 검 공격이 맞으면 무조건 추가공격
 

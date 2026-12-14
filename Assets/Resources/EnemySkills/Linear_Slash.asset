@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb5c765161352354ba617d3e9918ab2b, type: 3}
   m_Name: Linear_Slash
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
-  displayName: "직선 참격"
+  displayName: "\uBAA8\uC11C\uB9AC"
   owner: {fileID: 11400000, guid: 9fb1e6f1b16c4868a7f1dddac734aba9, type: 2}
   skillRD:
   - cell: {x: 0, y: 1}

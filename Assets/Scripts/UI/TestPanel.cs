@@ -2,8 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 플레이 테스트용 버튼 (에디터, 개발 빌드에서만 나옴)
-// 씬에 안 붙여도 게임 시작하면 저절로 생김. F1 또는 왼쪽 위 "테스트" 버튼으로 열고 닫음
+// 에디터에서는 F1 또는 테스트 버튼, 빌드에서는 ↑ ↑ ↓ ↓ ← → ← → A B 순서로 여는 테스트 패널.
 // 탭: 기본 / 강화 / 아이템 / 이동 / 전투 / 적 공격 / 연출 / 밸런스 / 상황 / 기록 / 편의
 public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상황·기록·편의)은 TestPanelPlan.cs
 {
@@ -35,12 +34,8 @@ public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상�
 
     void OnGUI()
     {
-        // F1 키 (이 프로젝트는 새 Input System만 써서 Input.GetKeyDown 대신 GUI 이벤트로 받음)
-        if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F1)
-        {
-            open = !open;
-            Event.current.Use();
-        }
+        if (!Application.isEditor && !open)
+            return;
 
         GUI.skin.button.fontSize = 16;
         GUI.skin.label.fontSize = 16;
