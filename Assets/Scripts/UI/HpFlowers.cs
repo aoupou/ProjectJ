@@ -1,3 +1,5 @@
+// Battle이 전달한 체력을 꽃잎 수로 표시한다. 체력이 바뀔 때와 낮을 때의 효과도 맡는다.
+
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;

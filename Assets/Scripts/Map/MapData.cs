@@ -1,3 +1,5 @@
+// Map이 읽는 전투판 설정이다. 에디터에서 GenerateTiles로 칸 데이터를 준비한다.
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;

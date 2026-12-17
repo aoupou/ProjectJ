@@ -1,3 +1,5 @@
+// SpriteAnimator 인스펙터에서 애니메이션을 미리 재생한다. 씬 저장이나 창 종료 때 미리보기를 정리한다.
+
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;

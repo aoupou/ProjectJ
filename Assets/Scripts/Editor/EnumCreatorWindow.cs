@@ -1,3 +1,5 @@
+// 에디터 메뉴에서 열거형을 만들거나 기존 소스 끝에 값을 추가한다. 기존 순서는 에셋에 저장된 숫자와 연결된다.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

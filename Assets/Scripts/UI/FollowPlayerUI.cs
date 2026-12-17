@@ -1,3 +1,5 @@
+// 플레이어가 움직인 다음 LateUpdate에서 플레이어 위치에 맞게 UI 패널을 옮긴다.
+
 using UnityEngine;
 
 [RequireComponent(typeof(RectTransform))]

@@ -1,3 +1,5 @@
+// 씬 변경 이벤트나 Battle의 요청에 따라 배경음악을 선택하고 재생한다.
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

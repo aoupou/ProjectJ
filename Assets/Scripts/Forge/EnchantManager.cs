@@ -1,3 +1,5 @@
+// 강화 화면에서 선택한 항목의 비용과 효과를 표시하고, 강화 버튼을 누르면 Upgrade에 처리를 요청한다.
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,8 +16,6 @@ public class EnchantManager : MonoBehaviour
     public WeaponData selectWeapon;
 
     [Header("대장간 UI")]
-    [SerializeField] private GameObject Plus;
-    [SerializeField] private GameObject ChoiceEnchant;
     [SerializeField] private GameObject SellectedItem;
     [SerializeField] private TMP_Text EnchantName;
     [SerializeField] private TMP_Text beadsText;
@@ -50,6 +50,7 @@ public class EnchantManager : MonoBehaviour
             weaponRangePreviews = skillRangeImage.GetComponents<WeaponSkillInfo>();
     }
 
+    // 화면이 열린 동안만 잔액 변경을 받는다. OnDisable에서 구독을 해제해 중복 갱신을 막는다.
     private void OnEnable()
     {
         UpdateBeadsText(GameSession.Beads);
@@ -68,12 +69,6 @@ public class EnchantManager : MonoBehaviour
 
         RefreshUpgradeInfo();
         RefreshEnchantButton();
-    }
-
-    public void PushPlus()
-    {
-        Plus.SetActive(false);
-        ChoiceEnchant.SetActive(true);
     }
 
     public void PushSword() => SelectUpgrade(UpgradeType.Sword, "사시미 검");
@@ -208,6 +203,7 @@ public class EnchantManager : MonoBehaviour
         enchantButton.interactable = canEnchant;
     }
 
+    // 버튼에서 선택한 항목을 강화하고 결과에 맞게 화면을 갱신한다.
     public void PushEnchant()
     {
         // 항목을 선택하기 전이나 결과창이 떠 있는 동안에는 시도를 막음

@@ -1,3 +1,5 @@
+// 플레이 중 EnchantManager 인스펙터에 강화 단계 편집 기능을 추가한다. 저장 버튼은 실제 강화 기록을 바꾼다.
+
 using System;
 using System.IO;
 using UnityEditor;

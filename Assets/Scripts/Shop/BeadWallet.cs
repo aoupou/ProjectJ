@@ -1,3 +1,5 @@
+// GameSession이 구슬을 더하거나 지불할 때 잔액을 계산한다. 저장은 호출한 쪽에서 처리한다.
+
 using UnityEngine;
 using System;
 

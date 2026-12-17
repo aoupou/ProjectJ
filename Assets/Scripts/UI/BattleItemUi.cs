@@ -1,3 +1,5 @@
+// 전투 슬롯 클릭을 ItemManager에 넘긴다. SlotsChanged 이벤트가 오면 사용 가능한 슬롯을 다시 표시한다.
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,75 +14,34 @@ public class BattleItemUi : MonoBehaviour
     [SerializeField] private TMP_Text targetGuideText; // 안내 문구
 
     private const string CancelHint = "\n<size=60%>우클릭: 취소</size>";
-    private Image[] slotImages;
-    private ItemHover[] slotHovers;
-
     private void OnEnable()
     {
         if (itemManager == null)
             return;
 
-        slotImages = new Image[itemIcons.Length];
-        slotHovers = new ItemHover[itemIcons.Length];
         itemManager.SlotsChanged += RefreshSlots;
+        itemManager.TargetingChanged += RefreshGuide;
         RefreshSlots();
     }
 
     private void OnDisable()
     {
-        if (itemManager != null)
-            itemManager.SlotsChanged -= RefreshSlots;
+        if (itemManager == null)
+            return;
+
+        itemManager.SlotsChanged -= RefreshSlots;
+        itemManager.TargetingChanged -= RefreshGuide;
     }
 
-    private void Update()
+    private void RefreshGuide()
     {
-        if (itemManager == null || targetGuide == null)
-        {
+        if (targetGuide == null)
             return;
-        }
-
-        UpdateSlotHoverColors();
 
         ItemData item = itemManager.TargetingItem;
-
-        if (item != null) // 칸 고르는 중이면 안내 띄우기
-        {
-            targetGuide.SetActive(true);
-            string message = GuideMessage(item.effectType);
-            if (targetGuideText.text != message)
-                targetGuideText.text = message;
-            return;
-        }
-
-        targetGuide.SetActive(false);
-    }
-
-    private void UpdateSlotHoverColors()
-    {
-        for (int slot = 0; slot < itemIcons.Length; slot++)
-        {
-            ItemData item = itemManager.GetSlotItem(slot);
-
-            if (item == null || itemIcons[slot] == null)
-            {
-                continue;
-            }
-
-            Image image = slotImages[slot];
-            if (image == null)
-                continue;
-            Color color = Color.white;
-
-            // 마우스 올라가 있으면 살짝 더 회색 (툴팁은 ItemHover가 띄움)
-            ItemHover hover = slotHovers[slot];
-
-            if (hover != null && hover.IsHovered)
-            {
-                color = color * ItemHover.HoverTint;
-            }
-
-            image.color = color;
-        }
+        targetGuide.SetActive(item != null);
+        if (item != null && targetGuideText != null)
+            targetGuideText.text = GuideMessage(item.effectType);
     }
 
     private string GuideMessage(ItemEffectType type) // 아이템마다 안내 문구
@@ -131,27 +92,27 @@ public class BattleItemUi : MonoBehaviour
                 continue;
 
             ItemData item = itemManager.GetSlotItem(slot);
-            slotImages[slot] = icon.GetComponent<Image>();
-            if (item != null && slotImages[slot] != null)
-                slotImages[slot].sprite = item.icon;
+            Image image = icon.GetComponent<Image>();
+            if (item != null && image != null)
+                image.sprite = item.icon;
             icon.SetActive(item != null);
 
-            // 마우스 올리면 툴팁 (색은 GraySlots에서 같이 정함)
-            // 아이콘 위에 PhotoConer 그림이 덮여 있어서 마우스는 부모 칸(ItemSlot)에 붙임
+            // 포인터는 부모 칸이 받고 색은 자식 아이콘에 적용한다.
             ItemHover hover = SlotHover(slot);
 
             if (hover == null)
-            {
                 hover = icon.transform.parent.gameObject.AddComponent<ItemHover>();
-                hover.changeColor = false;
+
+            hover.itemKey = item != null ? item.name : null;
+            if (image != null)
+            {
+                image.color = Color.white;
+                hover.CaptureInitialColor(image);
+                hover.changeColor = true;
+                if (hover.IsHovered)
+                    image.color = ItemHover.HoverTint;
             }
-
-            slotHovers[slot] = hover;
-
-            if (item != null)
-                hover.itemKey = item.name;
-            else
-                hover.itemKey = null;
         }
+        RefreshGuide();
     }
 }

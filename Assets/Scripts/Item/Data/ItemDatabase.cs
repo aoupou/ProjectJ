@@ -1,3 +1,5 @@
+// 아이템 에셋을 이름으로 찾는다. ItemManager가 장착 칸의 이름을 실제 데이터로 바꿀 때 호출한다.
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -41,6 +43,17 @@ public static class ItemDatabase
 
         items.TryGetValue(key, out ItemData data);
         return data;
+    }
+
+    // 같은 아이콘을 공유하는 경우 기존 목록에서 먼저 나온 아이템을 사용한다.
+    public static ItemData FindByIcon(Sprite icon)
+    {
+        foreach (ItemData item in All)
+        {
+            if (item.icon == icon)
+                return item;
+        }
+        return null;
     }
 
     // 전체 아이템 목록 (상점, 정보창에서 씀)

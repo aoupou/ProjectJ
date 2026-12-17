@@ -1,3 +1,5 @@
+// 에디터 메뉴에서 필요한 글자를 폰트에 미리 구워 실행 중 글꼴 에셋의 변경을 줄인다.
+
 using TMPro;
 using UnityEditor;
 using UnityEngine;

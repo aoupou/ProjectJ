@@ -1,3 +1,5 @@
+// 새 씬이 로드될 때 글꼴을 적용한다. 에디터 도구도 이곳의 폰트 경로를 사용한다.
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;

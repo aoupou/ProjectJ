@@ -1,3 +1,5 @@
+// 포인터가 아이템에 들어오거나 나갈 때 색상을 바꾸고 ItemTooltip에 표시와 숨김을 요청한다.
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,7 +10,7 @@ public class ItemHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 {
     public string itemKey;       // 어떤 아이템인지 (비어 있으면 툴팁 안 띄움)
     public Image targetImage;    // 회색으로 바꿀 그림 (없으면 이 오브젝트의 Image)
-    public bool changeColor = true; // false면 색은 다른 스크립트가 바꿈 (BattleItemUi는 못 쓰는 칸 회색이 따로 있어서)
+    public bool changeColor = true; // 다른 컴포넌트가 색상을 직접 관리하면 끈다.
 
     public static readonly Color HoverTint = new Color(0.75f, 0.75f, 0.75f, 1f); // 원래 색에 곱하는 회색
 

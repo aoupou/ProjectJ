@@ -1,3 +1,5 @@
+// GoogleSheetImporter가 참조하는 시트 연결 설정이다. GetOrCreate로 기존 설정을 찾거나 새로 만든다.
+
 using System;
 using System.Collections.Generic;
 using UnityEditor;

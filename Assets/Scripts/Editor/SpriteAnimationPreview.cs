@@ -1,3 +1,5 @@
+// 인스펙터에서 SpriteAnimationData의 현재 프레임을 골라 재생 모습을 미리 그린다.
+
 using UnityEditor;
 using UnityEngine;
 

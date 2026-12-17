@@ -1,3 +1,5 @@
+// 준비 화면에서 입장 조건을 확인하고 선택한 MapData를 다음 전투의 Map.Awake에 넘긴다.
+
 using TMPro;
 using UnityEngine;
 
@@ -34,6 +36,7 @@ public class GoToSTG : MonoBehaviour
         pendingMap = map;
     }
 
+    // 전투판이 시작할 때 한 번 꺼내고 이전 선택이 다음 전투에 남지 않게 한다.
     internal static MapData TakePendingMap()
     {
         MapData map = pendingMap;
@@ -50,6 +53,13 @@ public class GoToSTG : MonoBehaviour
     internal static bool CanEnterStage(int stageNumber) =>
         stageNumber <= 1 || GameSession.IsStageCleared($"Stg{stageNumber - 1}");
 
+    // DragIMG는 1~4를 보낸다. 기존 씬의 열거형은 stg0이 1이고 stg1이 2라서 기준값을 더한다.
+    public void SelectStage(int stageNumber)
+    {
+        stg = (Stg)((int)Stg.stg0 + stageNumber);
+    }
+
+    // 출발 버튼에서 호출한다. 선택한 맵을 먼저 보관해야 만화 씬을 거쳐도 전투에서 꺼낼 수 있다.
     public void PushGo()
     {
         int index = (int)stg - (int)Stg.stg1;
@@ -78,9 +88,4 @@ public class GoToSTG : MonoBehaviour
         pendingMap = stageMaps[index];
         ComicPlayer.Play(pendingMap.name + "_Start", "SampleScene"); // 처음 들어가면 만화 (Stg1_Start 등) 보고 전투로
     }
-
-    public void STG1Sellect() => stg = Stg.stg1;
-    public void STG2Sellect() => stg = Stg.stg2;
-    public void STG3Sellect() => stg = Stg.stg3;
-    public void STG4Sellect() => stg = Stg.stg4;
 }

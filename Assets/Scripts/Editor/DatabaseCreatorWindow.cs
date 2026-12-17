@@ -1,3 +1,5 @@
+// 에디터에서 데이터 구조를 정의해 C# 파일을 만들거나 기존 클래스에 필드를 추가한다.
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -618,6 +620,7 @@ public class DatabaseCreatorWindow : EditorWindow
 
     // ───────── 만들기 ─────────
 
+    // 입력한 데이터 정의를 소스 코드로 변환해 프로젝트에 기록한다.
     private void Create()
     {
         Directory.CreateDirectory(ScriptFolder);

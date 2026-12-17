@@ -1,3 +1,5 @@
+// MapData 인스펙터에서 타일 생성 버튼을 누르면 맵의 칸 데이터를 갱신한다.
+
 using UnityEditor;
 using UnityEngine;
 

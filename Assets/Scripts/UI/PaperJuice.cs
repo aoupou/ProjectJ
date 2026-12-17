@@ -1,3 +1,5 @@
+// 화면 요소가 떨어지거나 흔들리는 동안 코루틴으로 위치와 크기를 바꾸고 원래 상태로 되돌린다.
+
 using System.Collections;
 using UnityEngine;
 

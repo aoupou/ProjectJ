@@ -1,3 +1,5 @@
+// GameSession이 사용하는 save.json을 읽고 쓴다. SaveData와 SavedItem의 필드 이름은 JSON의 키로 쓰인다.
+
 using UnityEngine;
 using System;
 using System.IO;
@@ -20,6 +22,7 @@ public sealed class SaveData
     public string[] clearedStageIds;
     public List<SavedItem> inventory;
 
+    // 얕은 복사라서 배열과 목록은 원본과 공유한다. 내용을 바꿀 때는 새 배열이나 목록을 만들어 넣는다.
     public SaveData Copy() => (SaveData)MemberwiseClone();
 }
 
@@ -29,6 +32,7 @@ public static class SaveManager
     private static string SavePath =>
         Path.Combine(Application.persistentDataPath, "save.json");
 
+    // 세션에서 처음 데이터를 요청할 때 읽는다. 파일이나 폴더가 없으면 새 데이터로 시작한다.
     public static SaveData Load()
     {
         try
@@ -52,6 +56,7 @@ public static class SaveManager
         }
     }
 
+    // 변경 내용을 임시 파일에 모두 쓴 다음 기존 파일을 교체하거나 새로 만든다.
     public static void Save(SaveData data)
     {
         string path = SavePath;

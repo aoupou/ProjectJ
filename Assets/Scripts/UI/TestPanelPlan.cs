@@ -1,3 +1,5 @@
+// TestPanel의 나머지 탭과 단축키를 맡는다. 밸런스 설정 묶음은 이번 실행 중 메모리에 보관한다.
+
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
@@ -8,7 +10,7 @@ using UnityEngine.InputSystem;
 //  상황: 판 클릭으로 플레이어·적 옮기기, 오브젝트 놓기·지우기, HP 정하기, 적 행동 고정
 //  기록: 판마다 턴 수·피해·무기·아이템 → 복사
 //  편의: 게임 속도, 턴 넘기기, 바로 승리·패배, 설정 묶음 A/B/C
-// 바꾼 값은 전부 이번 플레이 동안만 (게임 끄면 원래대로). 정한 값은 '복사'로 기획서에
+// 밸런스 에셋 변경과 달리 GameSession을 거치는 테스트는 저장 파일에도 반영된다.
 public partial class TestPanel
 {
     // ===== 플레이 시작할 때 테스트 값 전부 처음으로 (도메인 리로드 꺼져서 직접) =====
@@ -254,7 +256,7 @@ public partial class TestPanel
 
     void UpgradeBalance()
     {
-        Upgrade upgrade = FindObjectOfType<Upgrade>();
+        Upgrade upgrade = FindFirstObjectByType<Upgrade>();
 
         if (upgrade == null)
         {
@@ -421,7 +423,7 @@ public partial class TestPanel
         }
         else if (balanceTab == 1)
         {
-            Upgrade upgrade = FindObjectOfType<Upgrade>();
+            Upgrade upgrade = FindFirstObjectByType<Upgrade>();
 
             if (upgrade == null)
                 return "대장간 씬에서 복사해 주세요";
@@ -506,7 +508,7 @@ public partial class TestPanel
 
         if (clickMode == 3)
         {
-            List<MapObjectData> list = PlaceableObjects();
+            List<MapObjectData> list = MapObjects();
 
             if (list.Count > 0)
                 placeIndex = Mathf.Clamp(GUILayout.SelectionGrid(placeIndex, Names(list), 6), 0, list.Count - 1);
@@ -578,13 +580,6 @@ public partial class TestPanel
         EnemyAi.TestOnlySkill = selected == 0 ? null : skills[selected - 1];
     }
 
-    List<MapObjectData> PlaceableObjects() // 사과 빼고 (사과는 맵이 따로 만듦)
-    {
-        List<MapObjectData> list = MapObjects();
-        list.RemoveAll(data => data.objectType == MapObjectType.Apple);
-        return list;
-    }
-
     private static readonly Key[] TestPanelCode =
     {
         Key.UpArrow, Key.UpArrow, Key.DownArrow, Key.DownArrow,
@@ -631,7 +626,7 @@ public partial class TestPanel
     {
         CheckTestPanelShortcut();
 
-        Battle battle = FindObjectOfType<Battle>();
+        Battle battle = sceneBattle;
         BattleRecord.Watch(battle);
 
         BattlePreview.TestBlockInput = open && tab == 8 && clickMode != 0 && battle != null;
@@ -642,7 +637,7 @@ public partial class TestPanel
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame || MouseOnPanel())
             return;
 
-        BattlePreview preview = FindObjectOfType<BattlePreview>();
+        BattlePreview preview = FindFirstObjectByType<BattlePreview>();
 
         if (preview == null || !preview.TryMouseTile(out int x, out int y))
             return;
@@ -660,7 +655,7 @@ public partial class TestPanel
         }
         else if (clickMode == 3)
         {
-            List<MapObjectData> list = PlaceableObjects();
+            List<MapObjectData> list = MapObjects();
 
             if (list.Count == 0 || battle.Objects == null)
                 return;
@@ -830,6 +825,7 @@ public partial class TestPanel
         return list;
     }
 
+    // 현재 설정을 복사해 두고 LoadPreset에서 다시 적용할 수 있게 한다.
     Preset SavePreset()
     {
         Preset preset = new Preset();

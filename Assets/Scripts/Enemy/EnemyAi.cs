@@ -1,3 +1,5 @@
+// Battle이 넘긴 목표 칸으로 공격과 이동 중 하나를 정한다. 실제 위치 변경과 공격 실행은 다시 Battle에 요청한다.
+
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -12,7 +14,6 @@ public class EnemyAi : MonoBehaviour
     public CharacterData StatsData => map != null && map.EnemyData != null
         ? map.EnemyData : characterData;
     [SerializeField] Map map;
-    [SerializeField] GameObject enemy;
     [SerializeField] Battle battle;
 
     int moveRangePower;
@@ -25,11 +26,7 @@ public class EnemyAi : MonoBehaviour
     int enemyX;
     int enemyY;
 
-    int epDistanceX;
-    int epDistanceY;
 
-    bool enemyCanMove = true;
-    EnemySkillData attackskill;
     List <EnemySkillData> enemySkills;
     List<EnemySkillData> ableEnemySkills = new List<EnemySkillData>();
     internal List<EnemySkillData> Skills => enemySkills ??= LoadSkills();
@@ -59,6 +56,7 @@ public class EnemyAi : MonoBehaviour
 
         return skills;
     }
+    // 플레이어가 행동을 확정할 때 호출된다. 목표 칸은 이동 예측 결과에 따라 실제 칸과 다를 수 있다.
     public void Active(Vector2Int targetTile)
     {
         aggression = StatsData.aggression; // 테스트 창에서 바꾼 값이 바로 들어가게 매번 읽음
@@ -70,80 +68,37 @@ public class EnemyAi : MonoBehaviour
         enemyX = map.EnemyTileX;
         enemyY = map.EnemyTileY;
 
-        attackskill = null;
-        enemyCanMove = true;
-
-        FindAbleSkill(); // b  
-
-        if (TestOnlySkill != null) // 테스트: 이 스킬만
+        FindAbleSkill();
+        if (TestOnlySkill != null)
             ableEnemySkills.RemoveAll(skill => skill != TestOnlySkill);
-
-        if (TestNoAttack) // 테스트: 공격 안 함
+        if (TestNoAttack)
             ableEnemySkills.Clear();
-        if (ableEnemySkills.Count > 0) //b-1 
+
+        // 목표에 닿는 기술이 없으면 먼저 이동한다. 막히면 전체 기술 중 하나를 목표 방향으로 쓴다.
+        if (ableEnemySkills.Count == 0)
         {
-            bool aggaressTest = AggressionTest();
-
-            if (aggaressTest == true && ableEnemySkills.Count == 1) //c-2
+            bool moved = TryMoveEnemy(DistanceMove());
+            if (!moved && enemySkills.Count > 0 && !TestNoAttack)
             {
-                attackskill = ableEnemySkills[0];
-            }
-            
-            else if (aggaressTest == true) //c-1 
-            {
-                attackskill = AtpTest(ableEnemySkills);
-            }
-
-            else //aggressionTest == false  //c-3
-            {
-                enemyCanMove = TryMoveEnemy(DistanceMove());
-
-                if (!enemyCanMove)
-                {
-                    attackskill = AtpTest(ableEnemySkills);
-                }
-            }
-        }
-
-        else // (ableEnemySkills.Count == 0) //b-2 
-        {
-            enemyCanMove = TryMoveEnemy(DistanceMove());
-
-            if (!enemyCanMove && enemySkills.Count > 0 && !TestNoAttack) // 이동 못 하면 플레이어 쪽으로 공격
-            {
-                EnemySkillData fallbackSkill = AtpTest(enemySkills);
+                EnemySkillData fallbackSkill = ChooseSkillByWeight(enemySkills);
                 battle.PlayEnemyAttack(fallbackSkill, PlayerDirection(), applyDamage: true);
             }
+            return;
         }
-        if (attackskill != null && skillDirections.TryGetValue(attackskill, out int direction))
-            battle.PlayEnemyAttack(attackskill, direction, applyDamage: true);
-    }
 
-    public Vector2Int enemyTile() // 나중에 map으로 옮기기? 
-    {
-        float floatEnemyTileX = (enemy.transform.position.x - map.MapStartX) / map.TileWidthSize;
-        float floatEnemyTileY = (enemy.transform.position.y - map.MapStartY) / map.TileHeightSize;
+        bool wantsToAttack = AggressionTest();
+        if (!wantsToAttack && TryMoveEnemy(DistanceMove()))
+            return;
 
-        int enemyTileX = (int)floatEnemyTileX;
-        int enemyTileY = (int)floatEnemyTileY;
+        // 이동에 실패하면 후보가 하나여도 추첨한다. 기존 난수 호출 순서를 유지하기 위해서다.
+        EnemySkillData chosenSkill;
+        if (wantsToAttack && ableEnemySkills.Count == 1)
+            chosenSkill = ableEnemySkills[0];
+        else
+            chosenSkill = ChooseSkillByWeight(ableEnemySkills);
 
-        return new Vector2Int (enemyTileX, enemyTileY);
-    }
-    
-    Vector2Int Rotate (int x, int y, int direction) // 어디론가 나중에 옮기긴 해야함 ㅇㅇ 
-    {
-        switch(direction) 
-        {
-            case 0: // up
-                return new Vector2Int (x, y); 
-            case 1: // down
-                return new Vector2Int (-x, -y); 
-            case 2: // right 
-                return new Vector2Int(y, -x); 
-            case 3: // left  
-                return new Vector2Int (-y, x); 
-        }
-        return new Vector2Int(0, 0);
+        if (chosenSkill != null && skillDirections.TryGetValue(chosenSkill, out int direction))
+            battle.PlayEnemyAttack(chosenSkill, direction, applyDamage: true);
     }
 
     int PlayerDirection() // 플레이어가 있는 쪽 (0 위, 1 아래, 2 오른쪽, 3 왼쪽)
@@ -165,6 +120,7 @@ public class EnemyAi : MonoBehaviour
         return 3;
     }
 
+    // 현재 위치에서 목표에 닿는 스킬과 방향을 함께 기록해 나중에 같은 방향으로 공격한다.
     void FindAbleSkill()
     {
         ableEnemySkills.Clear();
@@ -177,10 +133,10 @@ public class EnemyAi : MonoBehaviour
         {
             for (int direction = 0; direction < 4; direction++)
             {
+                Vector2Int facing = AttackCell.Direction(direction);
                 foreach (AttackCell attackCell in skill.skillRD)
                 {
-                    Vector2Int rotatedCell = Rotate(
-                        attackCell.cell.x, attackCell.cell.y, direction);
+                    Vector2Int rotatedCell = attackCell.RotatedOffset(facing);
 
                     if (rotatedCell.x != targetX || rotatedCell.y != targetY)
                         continue;
@@ -198,75 +154,45 @@ public class EnemyAi : MonoBehaviour
 
     bool AggressionTest()
     {
-        int RandomInt = Random.Range(0, 100);
-
-        if (aggression <= RandomInt) 
-            return false;
-
-        else //aggression > RandomInt
-            return true;
+        int roll = Random.Range(0, 100);
+        return roll < aggression;
     }
-
-    //Vector2Int EPDirection()
-    //{
-    //    epDistanceX = playerX - enemyX;
-    //    epDistanceY = playerY - enemyY;
-    //    Vector2Int distanceTile = new Vector2Int(epDistanceX, epDistanceY);
-
-    //    if (Mathf.Abs(distanceTile.x) <= Mathf.Abs(distanceTile.y))
-    //    {
-    //        if (distanceTile.y > 0)// up
-    //            return new Vector2Int (0, 1 );
-
-    //        else //(distanceTile.y < 0)
-    //            return new Vector2Int(0, - 1); // down
-    //    }
-    //    else //(Mathf.Abs(distanceTile.x) > Mathf.Abs(distanceTile.y))
-    //    {
-    //        if (distanceTile.x > 0)
-    //            return new Vector2Int(1,0); // right 
-            
-    //        else
-    //            return new Vector2Int(-1, 0); ; // left
-    //    }
-    //}
-
-    //Vector2Int moveTest()
-    //{
-    //    Vector2Int enemyTile = DistanceMove();
-
-    //    if (map.CanMove(enemyTile.x, enemyTile.y) == true)
-    //        return new Vector2Int(enemyTile.x, enemyTile.y);
-
-    //    else
-    //        return new Vector2Int(enemyTile.x, enemyTile.y);
-    //}
 
     private static readonly Vector2Int[] MoveDirections =
     {
         Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
     };
 
+    // 같은 크기의 판에서는 탐색 공간을 재사용한다. 방문 여부를 지우면 이전 거리 값은 읽지 않는다.
+    private readonly List<Vector2Int> reachableTiles = new List<Vector2Int>();
+    private readonly List<Vector2Int> bestTiles = new List<Vector2Int>();
+    private int[,] stepsFromStart;
+    private bool[,] isVisited;
+
+    // 가까운 칸부터 이동력만큼 탐색한다. 선호 거리와 차이가 가장 작은 후보 중 하나를 무작위로 고른다.
     Vector2Int DistanceMove()
     {
-        List <Vector2Int> ableMoveTile = new List <Vector2Int>();
-
-        Vector2Int enemyTile = new Vector2Int(enemyX, enemyY);
-        ableMoveTile.Add(enemyTile);
-
-
-        int[,] distance1 = new int[map.Width, map.Height];
-
-        bool[,] isVisited = new bool[map.Width, map.Height];
-        isVisited[enemyTile.x, enemyTile.y] = true;
-
-        Queue<Vector2Int> queue = new Queue<Vector2Int>();
-
-        queue.Enqueue(enemyTile); // eu1 
-        while (queue.Count > 0)
+        reachableTiles.Clear();
+        bestTiles.Clear();
+        if (isVisited == null || isVisited.GetLength(0) != map.Width || isVisited.GetLength(1) != map.Height)
         {
-            Vector2Int startTile = queue.Dequeue();
-            int currentDistance = distance1[startTile.x, startTile.y];
+            stepsFromStart = new int[map.Width, map.Height];
+            isVisited = new bool[map.Width, map.Height];
+        }
+        else
+        {
+            System.Array.Clear(isVisited, 0, isVisited.Length);
+        }
+
+        reachableTiles.Add(new Vector2Int(enemyX, enemyY));
+        isVisited[enemyX, enemyY] = true;
+        stepsFromStart[enemyX, enemyY] = 0;
+
+        // 발견한 칸을 목록 끝에 붙이고 앞에서부터 읽으면 별도의 대기열 없이 가까운 순서가 유지된다.
+        for (int index = 0; index < reachableTiles.Count; index++)
+        {
+            Vector2Int startTile = reachableTiles[index];
+            int currentDistance = stepsFromStart[startTile.x, startTile.y];
             if (currentDistance >= moveRangePower)
                 continue;
 
@@ -282,18 +208,16 @@ public class EnemyAi : MonoBehaviour
 
                 if (!isVisited[neighborTile.x, neighborTile.y])
                 {
-                    distance1[neighborTile.x, neighborTile.y] = currentDistance + 1;
+                    stepsFromStart[neighborTile.x, neighborTile.y] = currentDistance + 1;
                     isVisited[neighborTile.x, neighborTile.y] = true;
-                    queue.Enqueue(neighborTile);
-                    ableMoveTile.Add(neighborTile);
+                    reachableTiles.Add(neighborTile);
                 }
             }
         }
 
-        List<Vector2Int> bestTiles = new List<Vector2Int>();
         int bestDifference = int.MaxValue;
 
-        foreach (Vector2Int tile in ableMoveTile)
+        foreach (Vector2Int tile in reachableTiles)
         {
             int distanceToPlayer = Mathf.Abs(playerX - tile.x)
                                  + Mathf.Abs(playerY - tile.y);
@@ -312,61 +236,26 @@ public class EnemyAi : MonoBehaviour
         }
 
         return bestTiles[Random.Range(0, bestTiles.Count)];
-
-        //{
-        //    for (int i = 0; i < moveRangePower; i++)
-        //    {
-        //        Vector2Int direction = EPDirection();
-
-        //        if (distance > Mathf.Abs(epDistanceX) + Mathf.Abs(epDistanceY))
-        //        {
-        //            enemyX -= direction.x;
-        //            enemyY -= direction.y;
-        //        }
-        //        else if (distance < Mathf.Abs(epDistanceX) + Mathf.Abs(epDistanceY))
-        //        {
-        //            enemyX += direction.x;
-        //            enemyY += direction.y;
-        //        }
-
-        //        else if (distance == Mathf.Abs(epDistanceX) + Mathf.Abs(epDistanceY))
-        //        {
-        //            if (distance <= 2)
-        //            {
-        //                enemyX += direction.x;
-        //                enemyY += direction.y;
-        //            }
-
-        //            else if (distance >= 3)
-        //            {
-        //                enemyX -= direction.x;
-        //                enemyY -= direction.y;
-        //            }
-        //            break;
-        //        }
-        //        else
-        //            break;
-        //    }
-        //    return new Vector2Int(enemyX, enemyY);  
     }
 
-    EnemySkillData AtpTest(List <EnemySkillData> list)
+    // ATP가 큰 기술일수록 추첨 구간이 넓다. 합계가 0이면 첫 기술을 사용한다.
+    private EnemySkillData ChooseSkillByWeight(List<EnemySkillData> list)
     {
-        int fullAtp = 0;
-        int realAtp = 0;
-
-        for ( int i = 0;  i < list.Count;i++) 
-        {
-            fullAtp += list[i].ATP; 
-        }
-        
-        int randomint = Random.Range(0,fullAtp);
+        int totalWeight = 0;
+        int cumulativeWeight = 0;
 
         for (int i = 0; i < list.Count; i++)
         {
-            realAtp += list[i].ATP;
+            totalWeight += list[i].ATP;
+        }
+        
+        int roll = Random.Range(0, totalWeight);
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            cumulativeWeight += list[i].ATP;
             
-            if (randomint < realAtp)
+            if (roll < cumulativeWeight)
             {
                 return list[i];
             }

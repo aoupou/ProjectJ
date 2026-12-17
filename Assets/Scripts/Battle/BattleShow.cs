@@ -1,3 +1,5 @@
+// Battle이 확정한 공격 범위에 효과를 그린다. 플레이어 연출을 마치면 Battle.FinishAnim으로 진행을 돌려준다.
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
@@ -186,6 +188,7 @@ public class BattleShow : MonoBehaviour
         return top - bottom + 1;
     }
 
+    // 코루틴에서 무기 동작을 기다린다. 추가타 장면에서는 FollowUpHit으로 앞서 계산한 피해를 보여 준다.
     private IEnumerator WeaponeffectOn(WeaponData weapon)
     {
         WeaponEffect.gameObject.SetActive(true);
@@ -429,7 +432,7 @@ public class BattleShow : MonoBehaviour
         enemyEffect.SetActive(false);
     }
 
-    private Vector2 RotateMiddle(Vector2 middle, int direction) // Battle.RotateCell과 같은 계산 (0 위, 1 아래, 2 오른쪽, 3 왼쪽)
+    private Vector2 RotateMiddle(Vector2 middle, int direction) // 효과 중심은 반 칸 단위일 수 있어 실수 좌표로 회전 (0 위, 1 아래, 2 오른쪽, 3 왼쪽)
     {
         if (direction == 1)
         {

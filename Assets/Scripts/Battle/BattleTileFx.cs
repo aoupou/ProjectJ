@@ -1,3 +1,5 @@
+// Battle이 시작할 때 붙이는 컴포넌트다. 마우스로 가리킨 칸과 클릭 성공 여부를 테두리로 표시한다.
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;

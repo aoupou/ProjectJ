@@ -1,3 +1,5 @@
+// 에디터의 생성 메뉴에서 SpriteAnimationCollection 에셋을 만들어 선택한다.
+
 using UnityEditor;
 using UnityEngine;
 

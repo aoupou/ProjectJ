@@ -1,3 +1,5 @@
+// 에디터 메뉴에서 테스트 잔액을 설정한다. 예약된 요청은 플레이 모드 진입 이벤트에서 처리한다.
+
 using System.IO;
 using UnityEditor;
 using UnityEngine;

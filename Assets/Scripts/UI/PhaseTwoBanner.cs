@@ -1,3 +1,5 @@
+// Battle이 다음 페이즈를 시작할 때 Play를 호출해 전환 안내를 보여 준다.
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;

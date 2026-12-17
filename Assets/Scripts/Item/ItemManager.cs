@@ -1,5 +1,6 @@
+// 전투 중 BattleItemUi가 선택한 슬롯을 처리한다. 효과가 적용되면 Inventory에서 아이템을 차감한다.
+
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class ItemManager : MonoBehaviour
@@ -8,16 +9,17 @@ public class ItemManager : MonoBehaviour
     [SerializeField] private string[] startingItems;
     [SerializeField] private bool useStartingItems = false; // 켜면 장착 안 한 칸에 startingItems를 채움 (전투 씬만 따로 테스트할 때)
     private readonly bool[] usedSlots = new bool[Inventory.equipSlots.Length];
-    private readonly Dictionary<Vector2Int, int> traps = new Dictionary<Vector2Int, int>();
     private int targetingSlot = -1;
 
     public bool IsTargeting => targetingSlot >= 0;
     public ItemData TargetingItem => GetSlotItem(targetingSlot); // 지금 칸을 고르는 중인 아이템 (없으면 null)
     public event Action SlotsChanged;
+    // 대상 선택을 시작하거나 취소할 때만 안내 문구를 갱신한다.
+    public event Action TargetingChanged;
 
     private void Start()
     {
-        // Keep the sample battle loadout configurable in the scene.
+        // 테스트용 시작 아이템은 씬에서 지정한다.
         for (int slot = 0; useStartingItems && startingItems != null && slot < startingItems.Length && slot < usedSlots.Length; slot++)
         {
             string key = startingItems[slot];
@@ -49,6 +51,7 @@ public class ItemManager : MonoBehaviour
         return !string.IsNullOrEmpty(key) && Inventory.ItemCount(key) > 0 ? ItemDatabase.Get(key) : null;
     }
 
+    // 행동 선택 중에만 사용한다. 칸 지정이 필요하면 슬롯만 기억하고 다음 입력을 기다린다.
     public bool ItemUse(int slot)
     {
         if (battle == null)
@@ -76,6 +79,7 @@ public class ItemManager : MonoBehaviour
         if (item.NeedsTile)
         {
             targetingSlot = slot;
+            TargetingChanged?.Invoke();
             return false;
         }
 
@@ -86,8 +90,16 @@ public class ItemManager : MonoBehaviour
         return true;
     }
 
-    public void CancelTargeting() => targetingSlot = -1;
+    public void CancelTargeting()
+    {
+        if (!IsTargeting)
+            return;
 
+        targetingSlot = -1;
+        TargetingChanged?.Invoke();
+    }
+
+    // 목표 칸을 클릭했을 때 호출된다. 실패하면 다시 고를 수 있고 성공하면 소모 후 승리를 검사한다.
     public void TryUseTarget(int x, int y)
     {
         int slot = targetingSlot;
@@ -106,45 +118,12 @@ public class ItemManager : MonoBehaviour
         battle.CheckItemVictory();
     }
 
+    // 사용한 칸을 표시하고 SlotsChanged 이벤트로 UI에 다시 그릴 시점을 알린다.
     private void Consume(int slot)
     {
         BattleRecord.Item(GetSlotItem(slot)); // 테스트 창 기록: 쓴 아이템
         Inventory.UseItem(Inventory.equipSlots[slot], slot);
         usedSlots[slot] = true;
         SlotsChanged?.Invoke();
-    }
-
-    public bool TryPlaceTrap(ItemData item, Vector2Int tile, Vector3 position, float tileSize)
-    {
-        if (traps.ContainsKey(tile))
-            return false;
-
-        traps.Add(tile, item.value);
-
-        // 판 위 그림: 폴라로이드 아이콘 말고 연필깎이만 오려낸 그림 (Resources/Traps/아이템키), 없으면 아이콘
-        Sprite trapSprite = Resources.Load<Sprite>("Traps/" + item.name);
-
-        if (trapSprite == null)
-            trapSprite = item.icon;
-
-        if (trapSprite != null)
-        {
-            var marker = new GameObject("Sharpener");
-            marker.transform.SetParent(transform);
-            marker.transform.position = position;
-            float iconSize = Mathf.Max(trapSprite.bounds.size.x, trapSprite.bounds.size.y);
-            marker.transform.localScale = Vector3.one * (tileSize * BattleObjects.ObjectSize / iconSize); // 칸의 0.9배
-            SpriteRenderer renderer = marker.AddComponent<SpriteRenderer>();
-            renderer.sprite = trapSprite;
-            renderer.sortingOrder = 2;
-        }
-        return true;
-    }
-
-    public void TriggerTrap(int x, int y)
-    {
-        // The trap stays on the tile for the rest of the battle.
-        if (traps.TryGetValue(new Vector2Int(x, y), out int damage))
-            battle.ApplyTrapDamage(damage);
     }
 }

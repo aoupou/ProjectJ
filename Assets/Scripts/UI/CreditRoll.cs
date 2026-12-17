@@ -1,3 +1,5 @@
+// 엔딩이나 타이틀에서 요청한 크레딧을 스크롤하고 끝나면 지정한 씬으로 돌아간다.
+
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;

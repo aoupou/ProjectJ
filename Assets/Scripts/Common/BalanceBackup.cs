@@ -1,3 +1,5 @@
+// 테스트 중 수정할 에셋의 원래 값을 Keep으로 기억한다. RestoreAll은 기억한 에셋을 복원한다.
+
 using System.Collections.Generic;
 using UnityEngine;
 

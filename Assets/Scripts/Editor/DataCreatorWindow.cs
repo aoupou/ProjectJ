@@ -1,3 +1,5 @@
+// 에디터 메뉴에서 등록된 데이터 종류와 키를 고르면 해당 폴더에 새 에셋을 만든다.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

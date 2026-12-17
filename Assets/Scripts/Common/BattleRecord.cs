@@ -1,3 +1,5 @@
+// Battle이 알리는 턴과 무기 사용 등을 기록한다. 테스트 패널이 결과를 읽어 전투별 통계를 보여 준다.
+
 using System.Collections.Generic;
 using UnityEngine;
 

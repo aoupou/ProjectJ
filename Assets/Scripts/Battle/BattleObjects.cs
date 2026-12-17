@@ -1,9 +1,10 @@
+// 판 위 사과와 장치의 배치, 표시, 발동, 제거를 관리한다. Battle은 이동할 때 PlayerEnter 또는 EnemyEnter를 호출한다.
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-// 판 위 오브젝트 (11주차 기획 기준). 사과는 원래대로 Map이 따로 함
+//  - 사과: 플레이어가 밟으면 먼저 수집하고 그 칸의 다른 효과도 발동한다.
 //  - 보급 스테이션: 플레이어가 올라가면 보상 하나 랜덤 (한 번 쓰면 사라짐)
 //  - 압정: 플레이어가 올라가면 immobilizeTurns 턴 동안 이동 못 함
 //  - 끈적이: 플레이어가 올라가면 stickyLifetimeTurns 턴 동안 이동력 -moveRangePenalty
@@ -11,7 +12,7 @@ using UnityEngine.InputSystem;
 //  - 화약통: 플레이어나 적 공격이 닿으면 터짐 (주변 explosionRadius 칸, explosionDamage 피해, 옆 화약통도 같이)
 //  - 플라즈마 레이저: 발신기~수신기 사이 레이저. 켜져 있으면 못 지나가고, 켜질 때 그 줄에 있으면 피해. 공격이 닿으면 켜짐/꺼짐
 // 배치는 MapData.objectPlacements (Fixed = position 칸, Random = randomCount 개)
-// Battle.Start에서 저절로 붙음
+// Battle.Awake에서 연결한다.
 public class BattleObjects : MonoBehaviour
 {
     public const float ObjectSize = 0.9f; // 칸 크기 대비 그림 크기
@@ -21,6 +22,7 @@ public class BattleObjects : MonoBehaviour
         public MapObjectData data;
         public Vector2Int tile;
         public GameObject view;
+        public int healAmount; // 사과를 놓은 시점의 회복량
 
         // 레이저만
         public Vector2Int receiver;
@@ -34,6 +36,11 @@ public class BattleObjects : MonoBehaviour
     Battle battle;
     Map map;
     List<PlacedObject> objects = new List<PlacedObject>();
+    // 연필깎이는 다른 장치와 겹칠 수 있고, 밟아도 남으므로 칸별 피해량을 따로 기록한다.
+    private readonly Dictionary<Vector2Int, int> traps = new Dictionary<Vector2Int, int>();
+    private Sprite temporaryAppleSprite;
+    private MapObjectData fallbackApple;
+    private readonly List<Vector2Int> candidates = new List<Vector2Int>();
     Sprite whiteSprite; // 레이저 빛줄기·폭발용
 
     int pinTurns;   // 압정: 남은 고정 턴
@@ -51,56 +58,78 @@ public class BattleObjects : MonoBehaviour
     {
         battle = owner;
         map = battleMap;
-        StartCoroutine(PlaceAfterMap());
+        map.TilesCreated += PlaceInitialApples;
     }
 
-    IEnumerator PlaceAfterMap() // 맵·플레이어·적 자리가 정해진 다음에 놓음
-    {
-        yield return null;
-        PlaceAll();
-    }
-
-    // ===== 배치 =====
-
-    void PlaceAll()
+    // 테두리도 난수를 쓰므로 타일 생성 직후에 고정 사과부터 놓고 무작위 사과를 뽑는다.
+    private void PlaceInitialApples()
     {
         if (map.Placements == null)
-        {
             return;
+
+        foreach (MapObjectPlacement entry in map.Placements)
+        {
+            if (entry?.objectData != null && entry.objectData.objectType == MapObjectType.Apple &&
+                entry.mode == MapObjectPlacementMode.Fixed && CanPlaceApple(entry.position))
+                Place(entry.objectData, entry.position, entry.position);
         }
 
-        foreach (MapObjectPlacement placement in map.Placements)
+        foreach (MapObjectPlacement entry in map.Placements)
         {
-            if (placement == null || placement.objectData == null)
-            {
-                continue;
-            }
+            if (entry?.objectData != null && entry.objectData.objectType == MapObjectType.Apple &&
+                entry.mode == MapObjectPlacementMode.Random)
+                PlaceRandom(entry.objectData, entry.randomCount);
+        }
+    }
 
-            if (placement.objectData.objectType == MapObjectType.Apple) // 사과는 Map이 함
-            {
-                continue;
-            }
+    // 다른 장치는 기존처럼 캐릭터의 시작 위치와 화면이 준비된 다음 프레임에 배치한다.
+    private IEnumerator Start()
+    {
+        yield return null;
+        if (map == null || map.Placements == null)
+            yield break;
 
-            if (placement.mode == MapObjectPlacementMode.Fixed)
+        foreach (MapObjectPlacement entry in map.Placements)
+        {
+            if (entry?.objectData == null || entry.objectData.objectType == MapObjectType.Apple)
+                continue;
+
+            if (entry.mode == MapObjectPlacementMode.Fixed)
             {
-                if (CanPlaceAt(placement.position))
-                {
-                    Place(placement.objectData, placement.position, placement.laserReceiverPosition);
-                }
+                if (CanPlaceAt(entry.position))
+                    Place(entry.objectData, entry.position, entry.laserReceiverPosition);
             }
             else
             {
-                for (int i = 0; i < placement.randomCount; i++)
-                {
-                    Vector2Int tile;
-
-                    if (TryRandomFreeTile(out tile))
-                    {
-                        Place(placement.objectData, tile, tile);
-                    }
-                }
+                PlaceRandom(entry.objectData, entry.randomCount);
             }
         }
+    }
+
+    // 창 효과 확률은 PlayerSkills에서 판정하고 여기서는 배치할 칸을 고른다.
+    public void SpawnApple()
+    {
+        MapObjectData data = Resources.Load<MapObjectData>("MapObjects/Apple");
+        if (data == null)
+        {
+            // 에셋이 없을 때도 기존처럼 기본 그림과 회복량 1을 사용한다.
+            if (fallbackApple == null)
+            {
+                fallbackApple = ScriptableObject.CreateInstance<MapObjectData>();
+                fallbackApple.name = "Apple";
+                fallbackApple.objectType = MapObjectType.Apple;
+            }
+            data = fallbackApple;
+        }
+        PlaceRandom(data, 1);
+    }
+
+    // 사과는 다른 장치와 겹칠 수 있지만 한 칸에 두 개를 놓지는 않는다.
+    private bool CanPlaceApple(Vector2Int tile)
+    {
+        return map.TryGetTile(tile.x, tile.y, out TileData data) &&
+               data.Visitable && data.CanPlayerGo && !data.OnPlayer && !data.OnEnemy &&
+               Find(tile, apple: true) == null;
     }
 
     bool CanPlaceAt(Vector2Int tile)
@@ -113,10 +142,45 @@ public class BattleObjects : MonoBehaviour
         return data.Visitable && !data.OnPlayer && !data.OnEnemy && Find(tile) == null;
     }
 
+    // 아이템 사용에 성공한 칸에만 함정 그림과 피해량을 등록한다.
+    public bool TryPlaceTrap(ItemData item, Vector2Int tile, Vector3 position, float tileSize)
+    {
+        if (traps.ContainsKey(tile))
+            return false;
+
+        traps.Add(tile, item.value);
+
+        // 판 위 그림: 폴라로이드 아이콘 말고 연필깎이만 오려낸 그림 (Resources/Traps/아이템키), 없으면 아이콘
+        Sprite trapSprite = Resources.Load<Sprite>("Traps/" + item.name);
+
+        if (trapSprite == null)
+            trapSprite = item.icon;
+
+        if (trapSprite != null)
+        {
+            var marker = new GameObject("Sharpener");
+            marker.transform.SetParent(transform);
+            marker.transform.position = position;
+            float iconSize = Mathf.Max(trapSprite.bounds.size.x, trapSprite.bounds.size.y);
+            marker.transform.localScale = Vector3.one * (tileSize * ObjectSize / iconSize); // 칸의 0.9배
+            SpriteRenderer renderer = marker.AddComponent<SpriteRenderer>();
+            renderer.sprite = trapSprite;
+            renderer.sortingOrder = 2;
+        }
+        return true;
+    }
+
+    public void TriggerTrap(int x, int y)
+    {
+        // 함정은 발동한 뒤에도 전투가 끝날 때까지 남는다.
+        if (traps.TryGetValue(new Vector2Int(x, y), out int damage))
+            battle.ApplyTrapDamage(damage);
+    }
+
     public bool CanPlacePostIt(Vector2Int tile)
     {
         return CanPlaceAt(tile) && map.TryGetTile(tile.x, tile.y, out TileData data) &&
-            data.CanPlayerGo && data.CanEnemyGo && !map.HasApple(tile.x, tile.y);
+            data.CanPlayerGo && data.CanEnemyGo && Find(tile, apple: true) == null;
     }
 
     public bool TryPlacePostIt(Vector2Int tile)
@@ -132,32 +196,38 @@ public class BattleObjects : MonoBehaviour
         return true;
     }
 
-    bool TryRandomFreeTile(out Vector2Int tile)
+    private void PlaceRandom(MapObjectData data, int count)
     {
-        List<Vector2Int> free = new List<Vector2Int>();
+        if (count <= 0)
+            return;
 
+        // 타일 순서를 유지해야 같은 난수로 같은 위치가 뽑힌다.
+        candidates.Clear();
         for (int x = 0; x < map.Width; x++)
         {
             for (int y = 0; y < map.Height; y++)
             {
-                Vector2Int candidate = new Vector2Int(x, y);
-
-                if (CanPlaceAt(candidate) && map.TryGetTile(x, y, out TileData data) && data.CanPlayerGo && data.CanEnemyGo)
+                Vector2Int tile = new Vector2Int(x, y);
+                if (data.objectType == MapObjectType.Apple)
                 {
-                    free.Add(candidate);
+                    if (CanPlaceApple(tile))
+                        candidates.Add(tile);
+                }
+                else if (CanPlaceAt(tile) && map.TryGetTile(x, y, out TileData cell) &&
+                         cell.CanPlayerGo && cell.CanEnemyGo)
+                {
+                    candidates.Add(tile);
                 }
             }
         }
 
-        tile = Vector2Int.zero;
-
-        if (free.Count == 0)
+        for (int i = 0; i < count && candidates.Count > 0; i++)
         {
-            return false;
+            int index = Random.Range(0, candidates.Count);
+            Vector2Int tile = candidates[index];
+            candidates.RemoveAt(index);
+            Place(data, tile, tile);
         }
-
-        tile = free[Random.Range(0, free.Count)];
-        return true;
     }
 
     void Place(MapObjectData data, Vector2Int tile, Vector2Int receiver)
@@ -165,7 +235,20 @@ public class BattleObjects : MonoBehaviour
         PlacedObject placed = new PlacedObject();
         placed.data = data;
         placed.tile = tile;
-        placed.view = MakeView(data.sprite, tile, data.name);
+        Sprite sprite = data.sprite;
+        bool isApple = data.objectType == MapObjectType.Apple;
+        if (isApple)
+        {
+            placed.healAmount = Mathf.Max(0, data.healAmount);
+            if (sprite == null)
+            {
+                if (temporaryAppleSprite == null)
+                    temporaryAppleSprite = CreateAppleSprite();
+                sprite = temporaryAppleSprite;
+            }
+        }
+
+        placed.view = MakeView(sprite, tile, data.name, isApple ? 5 : 3);
         objects.Add(placed);
 
         if (data.objectType == MapObjectType.PostIt && map.TryGetTile(tile.x, tile.y, out TileData tileData))
@@ -183,7 +266,7 @@ public class BattleObjects : MonoBehaviour
         }
     }
 
-    GameObject MakeView(Sprite sprite, Vector2Int tile, string name)
+    GameObject MakeView(Sprite sprite, Vector2Int tile, string name, int sortingOrder = 3)
     {
         GameObject view = new GameObject(name);
         view.transform.SetParent(transform);
@@ -197,7 +280,7 @@ public class BattleObjects : MonoBehaviour
         {
             SpriteRenderer renderer = view.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
-            renderer.sortingOrder = 3; // 타일 위, 적·플레이어 아래
+            renderer.sortingOrder = sortingOrder; // 사과는 겹친 장치보다 위에 표시
 
             Vector3 size = sprite.bounds.size;
             float scale = ObjectSize * Mathf.Min(map.TileWidthSize / size.x, map.TileHeightSize / size.y);
@@ -218,11 +301,12 @@ public class BattleObjects : MonoBehaviour
         map.SetEnemyPassable(data, !blocked && Find(tile)?.data.objectType != MapObjectType.PostIt);
     }
 
-    PlacedObject Find(Vector2Int tile)
+    // 통행 검사와 적 이동은 사과를 무시한다. 수집할 때만 사과를 따로 찾는다.
+    PlacedObject Find(Vector2Int tile, bool apple = false)
     {
         foreach (PlacedObject placed in objects)
         {
-            if (placed.tile == tile)
+            if (placed.tile == tile && (placed.data.objectType == MapObjectType.Apple) == apple)
             {
                 return placed;
             }
@@ -245,7 +329,12 @@ public class BattleObjects : MonoBehaviour
 
     public bool TestAdd(MapObjectData data, Vector2Int tile, Vector2Int receiver) // 레이저는 receiver = 수신기 칸
     {
-        if (data.objectType == MapObjectType.PostIt ? !CanPlacePostIt(tile) : !CanPlaceAt(tile))
+        if (data.objectType == MapObjectType.Apple)
+        {
+            if (!CanPlaceApple(tile))
+                return false;
+        }
+        else if (data.objectType == MapObjectType.PostIt ? !CanPlacePostIt(tile) : !CanPlaceAt(tile))
         {
             return false;
         }
@@ -261,16 +350,7 @@ public class BattleObjects : MonoBehaviour
 
     public bool TestRemove(Vector2Int tile) // 이 칸 오브젝트 지움 (레이저는 수신기 칸 눌러도 됨)
     {
-        PlacedObject found = null;
-
-        foreach (PlacedObject placed in objects)
-        {
-            if (placed.tile == tile || (placed.receiverView != null && placed.receiver == tile))
-            {
-                found = placed;
-            }
-        }
-
+        PlacedObject found = FindVisibleObject(tile);
         if (found == null)
         {
             return false;
@@ -331,12 +411,21 @@ public class BattleObjects : MonoBehaviour
 
     // ===== 플레이어·적이 칸에 들어옴 =====
 
-    // 플레이어가 x,y에 들어옴. 웜홀이면 도착 칸을 돌려줌 (true)
+    // 일반 이동, 창 전진, 종이비행기, 웜홀 출구가 공유한다. HP가 가득 차도 사과는 소모한다.
     public bool PlayerEnter(int x, int y, out Vector2Int warpTo)
     {
         warpTo = Vector2Int.zero;
-        PlacedObject placed = Find(new Vector2Int(x, y));
+        Vector2Int tile = new Vector2Int(x, y);
+        PlacedObject apple = Find(tile, apple: true);
+        if (apple != null)
+        {
+            Remove(apple);
+            if (battle.PlayerStats.CurrentHp < battle.PlayerStats.MaxHp)
+                battle.ObjectHealPlayer(apple.healAmount);
+        }
 
+        // 사과를 수집한 뒤에도 같은 칸의 웜홀이나 장치를 처리한다.
+        PlacedObject placed = Find(tile);
         if (placed == null)
         {
             return false;
@@ -371,6 +460,7 @@ public class BattleObjects : MonoBehaviour
     }
 
     // 적이 x,y에 들어옴. 웜홀만 적에게도 먹힘
+    // 적이 들어온 칸을 검사한다. 실제 이동과 연출은 Battle이 이어서 처리한다.
     public bool EnemyEnter(int x, int y, out Vector2Int warpTo)
     {
         warpTo = Vector2Int.zero;
@@ -474,6 +564,7 @@ public class BattleObjects : MonoBehaviour
 
     // ===== 턴 =====
 
+    // Battle.EndTurn에서 호출해 턴 단위로 유지되는 효과의 시간을 갱신한다.
     public void TickTurn() // 턴 끝날 때
     {
         if (pinFresh)
@@ -497,6 +588,7 @@ public class BattleObjects : MonoBehaviour
 
     // ===== 공격이 닿음 (화약통, 레이저) =====
 
+    // 양쪽 공격에서 범위에 들어온 화약통과 레이저를 처리한다.
     public void HitTiles(List<Vector2Int> tiles)
     {
         if (tiles == null)
@@ -724,158 +816,70 @@ public class BattleObjects : MonoBehaviour
         }
     }
 
-    // ===== 마우스 올리면 툴팁 =====
-
-    bool showingTip; // 내가 띄운 툴팁인지 (아이템 툴팁 안 건드리게)
-
-    bool PickingTile() // 칸 고르는 중 (이동 칸, 공격 방향, 아이템 쓸 칸) → 툴팁 안 띄움
+    // 테스트 창에서 지울 때도 툴팁과 똑같이 맨 위 사과, 장치, 레이저 수신기를 찾는다.
+    private PlacedObject FindVisibleObject(Vector2Int tile)
     {
-        if (battle == null)
-        {
-            return false;
-        }
-
-        if (battle.CurrentStep == Battle.Battle_Step.SelectDirection || battle.CurrentStep == Battle.Battle_Step.SelectAttack)
-        {
-            return true;
-        }
-
-        return battle.Items != null && battle.Items.IsTargeting;
-    }
-
-    void OnDisable() // 전투 끝나서 꺼질 때 내가 띄운 툴팁 끄기
-    {
-        if (showingTip)
-        {
-            ItemTooltip.Hide(this);
-            showingTip = false;
-        }
-    }
-
-    void Update()
-    {
-        string title;
-        string body;
-
-        if (battle != null && (battle.TryGetCharacterStatusTooltip(out title, out body) ||
-            (!PickingTile() && TryMouseObject(out title, out body))))
-        {
-            ItemTooltip.ShowText(title, body, this);
-            showingTip = true;
-        }
-        else if (showingTip)
-        {
-            ItemTooltip.Hide(this);
-            showingTip = false;
-        }
-    }
-
-    bool TryMouseObject(out string title, out string body)
-    {
-        title = "";
-        body = "";
-
-        Camera camera = Camera.main;
-
-        if (Mouse.current == null || camera == null || map == null)
-        {
-            return false;
-        }
-
-        Vector3 mouse = camera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-
-        // 마우스가 어느 칸 위인지 (칸 가운데에서 반 칸 안쪽)
-        for (int x = 0; x < map.Width; x++)
-        {
-            for (int y = 0; y < map.Height; y++)
-            {
-                if (!map.TryGetTileWorldPosition(x, y, out Vector3 center))
-                {
-                    continue;
-                }
-
-                if (Mathf.Abs(mouse.x - center.x) > map.TileWidthSize / 2f || Mathf.Abs(mouse.y - center.y) > map.TileHeightSize / 2f)
-                {
-                    continue;
-                }
-
-                return TryTileText(new Vector2Int(x, y), out title, out body);
-            }
-        }
-
-        return false;
-    }
-
-    bool TryTileText(Vector2Int tile, out string title, out string body)
-    {
-        title = "";
-        body = "";
-
-        if (map.HasApple(tile.x, tile.y))
-        {
-            title = "사과";
-            body = "밟으면 HP가 1 회복됩니다.\n창 공격 시 일정 확률로 생성됩니다.";
-            return true;
-        }
+        PlacedObject apple = Find(tile, apple: true);
+        if (apple != null)
+            return apple;
 
         foreach (PlacedObject placed in objects)
         {
-            bool here = placed.tile == tile;
+            if (placed.tile == tile || (placed.receiverView != null && placed.receiver == tile))
+                return placed;
+        }
+        return null;
+    }
 
-            if (placed.data.objectType == MapObjectType.PlasmaLaser)
-            {
-                here = here || (placed.receiverView != null && placed.receiver == tile);
-            }
+    public bool TryGetObjectInfo(Vector2Int tile, out MapObjectData data, out bool laserOn, out int healAmount)
+    {
+        PlacedObject placed = FindVisibleObject(tile);
+        data = placed?.data;
+        laserOn = placed != null && placed.laserOn;
+        healAmount = placed != null ? placed.healAmount : 0;
+        return placed != null;
+    }
 
-            if (!here)
-            {
-                continue;
-            }
+    private void OnDestroy()
+    {
+        if (map != null)
+            map.TilesCreated -= PlaceInitialApples;
+        if (fallbackApple != null)
+            Destroy(fallbackApple);
+        if (temporaryAppleSprite != null)
+        {
+            Destroy(temporaryAppleSprite.texture);
+            Destroy(temporaryAppleSprite);
+        }
+    }
 
-            MapObjectData data = placed.data;
+    private static Sprite CreateAppleSprite()
+    {
+        const int size = 16;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Point
+        };
 
-            if (data.objectType == MapObjectType.SupplyStation)
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
             {
-                title = "보급 스테이션";
-                body = "밟으면 보급 효과 1개를 무작위로 획득합니다.\n(이동력, HP 회복, 최대 HP, 공격력, 아이템)";
-            }
-            else if (data.objectType == MapObjectType.Thumbtack)
-            {
-                title = "압정";
-                body = "밟으면 " + data.immobilizeTurns + "턴 동안 고정됩니다.\n고정 중에는 일반 이동을 할 수 없습니다.";
-            }
-            else if (data.objectType == MapObjectType.StickyGlue)
-            {
-                title = "끈적이";
-                body = "밟으면 이동력이 " + data.moveRangePenalty + " 감소합니다.\n" + data.stickyLifetimeTurns + "턴 뒤 사라집니다.";
-            }
-            else if (data.objectType == MapObjectType.Wormhole)
-            {
-                title = "웜홀";
-                body = "플레이어나 적이 밟으면 무작위 칸으로 이동합니다.";
-            }
-            else if (data.objectType == MapObjectType.PowderBarrel)
-            {
-                int size = data.explosionRadius * 2 + 1;
-                title = "화약통";
-                body = "공격이 닿으면 폭발합니다.\n주변 " + size + "x" + size + " 칸에 " + data.explosionDamage + " 피해를 줍니다.";
-            }
-            else if (data.objectType == MapObjectType.PostIt)
-            {
-                title = "포스트잇";
-                body = "플레이어만 이 칸을 통과할 수 있습니다.";
-            }
-            else if (data.objectType == MapObjectType.PlasmaLaser)
-            {
-                string state = placed.laserOn ? "켜짐" : "꺼짐";
-                title = "플라즈마 레이저 (" + state + ")";
-                body = "켜져 있으면 가로질러 이동할 수 없고, 닿으면 " + data.laserContactDamage + " 피해를 받습니다.\n공격하면 켜짐/꺼짐이 전환됩니다.";
-            }
+                Vector2 pixel = new Vector2(x, y);
+                bool body = Vector2.SqrMagnitude(pixel - new Vector2(6, 6)) <= 25 ||
+                            Vector2.SqrMagnitude(pixel - new Vector2(10, 6)) <= 25;
+                Color color = body ? new Color32(222, 43, 52, 255) : Color.clear;
+                if (x == 8 && y >= 11 && y <= 14)
+                    color = new Color32(113, 68, 35, 255);
+                if (y >= 13 && x > 8 && x - 9 <= y - 12)
+                    color = new Color32(82, 166, 57, 255);
 
-            return title != "";
+                texture.SetPixel(x, y, color);
+            }
         }
 
-        return false;
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
 
     // ===== 그림 =====

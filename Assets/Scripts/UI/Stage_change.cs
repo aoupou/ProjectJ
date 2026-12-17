@@ -1,132 +1,64 @@
+// 버튼이나 Battle이 지정한 목적지를 씬 이름으로 바꿔 이동한다. 버튼의 진입점은 ChangeStage다.
+
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class Stage_change : MonoBehaviour
 {
-    [SerializeField] private Stg stg_num; // 타이틀은 0 스테이지 는 각각 1~4 스테체인지 5 상점 6 7,8 각각 클리어 게임오버 9 대장간
-    public Stg StgInfo => stg_num;
-    public enum Stg  // 스테이지 정보
+    [SerializeField] private Stg stg_num;
 
+    // 씬이 숫자를 저장하므로 기존 번호는 유지한다. 1~4번 개별 전투 씬은 GoToSTG와 SampleScene으로 통합됐다.
+    public enum Stg
     {
         title = 0,
-        stg1,
-        stg2,
-        stg3,
-        stg4,
-        stg_changer,
-        shop,
-        stg_CLR,
-        Game_Over,
-        Forge,
+        stg_changer = 5,
+        shop = 6,
+        stg_CLR = 7,
+        Game_Over = 8,
+        Forge = 9,
         Nooooo = 14,
         Quit = 15,
-        Sample = 16,
-    };
+        Sample = 16
+    }
 
-    private void Update()
-    {
-
-    }
-    public void ChangeStage() 
-    { 
-        change_stg(); 
-    }
-    public void GameClear()
-    {
-        stg_num = Stg.stg_CLR;
-        change_stg();
-    }
-    public void GameOver()
-    {
-        stg_num = Stg.Game_Over;
-        change_stg();
-    }
     public void ChangeStageTo(Stg destination)
     {
         stg_num = destination;
         ChangeStage();
     }
 
-
-
-    // Update is called once per frame
-    void change_stg()
+    // 버튼은 인스펙터에 저장한 목적지를 쓰고, 전투 결과는 ChangeStageTo가 지정한 목적지를 쓴다.
+    public void ChangeStage()
     {
-        // SceneManager.LoadScene("stage_choice");
         switch (stg_num)
         {
             case Stg.title:
-                {
-                    SceneManager.LoadScene("Title");
-                    break;
-                }
-            case Stg.stg1:
-                {
-                    SceneManager.LoadScene("stg_1");
-                    break;
-                }
-            case Stg.stg2:
-                {
-                    SceneManager.LoadScene("stg_2");
-                    break;
-                }
-            case Stg.stg3:
-                {
-                    SceneManager.LoadScene("stg_3");
-                    break;
-                }
-            case Stg.stg4:
-                {
-                    SceneManager.LoadScene("stg_4");
-                    break;
-                }
+                SceneManager.LoadScene("Title");
+                break;
             case Stg.stg_changer:
-                {
-                    if (SceneManager.GetActiveScene().name == "Title")
-                    {
-                        ComicPlayer.Play("Start", "stage_choice"); // 타이틀에서 시작하면 처음 한 번 만화 보고 스테이지 선택
-                        break;
-                    }
-
+                if (SceneManager.GetActiveScene().name == "Title")
+                    ComicPlayer.Play("Start", "stage_choice");
+                else
                     SceneManager.LoadScene("stage_choice");
-                    break;
-                }
+                break;
             case Stg.shop:
-                {
-                    SceneManager.LoadScene("shop");
-                    break;
-                }
+                SceneManager.LoadScene("shop");
+                break;
             case Stg.stg_CLR:
-                {
-                    SceneManager.LoadScene("stg_CLR");
-                    break;
-                }
+                SceneManager.LoadScene("stg_CLR");
+                break;
             case Stg.Game_Over:
-                {
-                    SceneManager.LoadScene("Game_Over");
-                    break;
-                }
+                SceneManager.LoadScene("Game_Over");
+                break;
             case Stg.Forge:
-                {
-                    SceneManager.LoadScene("Forge");
-                    break;
-                }
+                SceneManager.LoadScene("Forge");
+                break;
             case Stg.Quit:
-                {
-                    Application.Quit(); 
-                    break;
-                }
+                Application.Quit();
+                break;
             case Stg.Sample:
-                {
-                    SceneManager.LoadScene("SampleScene");
-                    break;
-                }
-                default:
-                {
-                    break;
-                }
+                SceneManager.LoadScene("SampleScene");
+                break;
         }
     }
-    
 }

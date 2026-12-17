@@ -1,3 +1,5 @@
+// GoToSTG에서 선택한 맵을 받아 전투판을 만든다. Battle과 EnemyAi가 이곳의 좌표와 이동 가능 여부를 조회한다.
+
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -20,10 +22,8 @@ public class Map : MonoBehaviour
     [SerializeField] BattlePreview battlePreview;
 
     private TileData[,] mapData;
-    [SerializeField] private Sprite appleSprite;
-    private Sprite temporaryAppleSprite;
-
-    private readonly MapObjects mapObjects = new();
+    // 타일의 월드 좌표가 정해지는 시점을 BattleObjects에 알린다.
+    public event System.Action TilesCreated;
 
     public GameObject MapSize;
     public GameObject TilePrefab;
@@ -49,7 +49,6 @@ public class Map : MonoBehaviour
     public bool HasPlayerTile => hasPlayerTile;
     public bool HasEnemyTile => hasEnemyTile;
 
-    private BattlePreview tileColor;
 
     // 타일 콜라이더로 해당 타일의 데이터를 찾음
     private Dictionary<Collider2D, TileData> tileDataByCollider =
@@ -63,6 +62,7 @@ public class Map : MonoBehaviour
     private CharacterData phaseEnemyData;
     public CharacterData EnemyData => phaseEnemyData != null ? phaseEnemyData : mapDataAsset?.EnemyData;
 
+    // 적이 쓰러지면 Battle.GoClear가 호출한다. 다음 적이 있으면 해당 페이즈로 넘어간다.
     public bool TryAdvanceEnemyPhase()
     {
         if (phaseEnemyData != null || mapDataAsset == null || mapDataAsset.SecondPhaseEnemy == null)
@@ -75,7 +75,6 @@ public class Map : MonoBehaviour
     public Color EnemyColor => mapDataAsset.enemyColor; // 스테이지별 적 공격·이동 칸 색
     public Color EnemyHpColor => mapDataAsset.enemyHpColor; // 스테이지별 적 HP 꽃잎 색
     public string MapName => mapDataAsset.name; // Stg1 ~ Stg4 (스테이지별 소리 고를 때)
-    public bool HasApple(int x, int y) => mapObjects.HasApple(new Vector2Int(x, y)); // 오브젝트 툴팁용
     public List<MapObjectPlacement> Placements => mapDataAsset.objectPlacements; // 오브젝트 배치 (BattleObjects)
     public int Height => mapDataAsset.height;
     public string[] ClearUnlocks => mapDataAsset.Unlock;
@@ -108,6 +107,7 @@ public class Map : MonoBehaviour
             image.sprite = sprite;
     }
 
+    // 선택한 맵 데이터를 읽고 플레이어와 적의 시작 칸을 정한다.
     private void Awake()
     {
         MapData selectedMap = GoToSTG.TakePendingMap();
@@ -178,14 +178,11 @@ public class Map : MonoBehaviour
         }
 
         // 플레이어가 배치될 타일의 x, y를 무작위로 선택
-        if (TryGetRandomPlayerTile(out int startX, out int startY))
-        {
-            SetPlayerTile(startX, startY);
-        }
-        if(TryGetRandomEnemyTile(out int Ex, out int Ey))
-        {
-            SetEnemyTile(Ex, Ey);
-        }
+        if (TryChooseStartTile(forEnemy: false, out TileData playerStart))
+            SetPlayerTile(playerStart.x, playerStart.y);
+
+        if (TryChooseStartTile(forEnemy: true, out TileData enemyStart))
+            SetEnemyTile(enemyStart.x, enemyStart.y);
         else
         {
             Debug.LogError("플레이어 혹은 적을 배치할 수 있는 타일이 없습니다.");
@@ -199,6 +196,7 @@ public class Map : MonoBehaviour
             mapSizeRenderer.enabled = false;
     }
 
+    // 타일을 만든 뒤 배치 준비가 끝났음을 알리고 테두리를 그린다.
     private void Start()
     {
         if (TilePrefab == null)
@@ -207,72 +205,39 @@ public class Map : MonoBehaviour
             return;
         }
 
-        tileColor = FindObjectOfType<BattlePreview>();
+        if (battlePreview == null)
+            battlePreview = FindFirstObjectByType<BattlePreview>();
 
         CreateTiles();
-        if (mapDataAsset.objectPlacements != null)
-            PlaceInitialApples();
+        TilesCreated?.Invoke();
         CreateFrame();
     }
 
-    // 실제 배열에 존재하는 타일 중 하나를 무작위로 선택
-    private bool TryGetRandomPlayerTile(out int x, out int y)
+    // 배열 순서대로 후보를 모은다. 적만 통행 가능 여부와 플레이어와의 거리까지 검사한다.
+    private bool TryChooseStartTile(bool forEnemy, out TileData selected)
     {
-        x = -1;
-        y = -1;
-
-        List<TileData> availableTiles = new List<TileData>();
-
-        for (int tileX = 0; tileX < Width; tileX++)
+        var candidates = new List<TileData>();
+        foreach (TileData tile in mapData)
         {
-            for (int tileY = 0; tileY < Height; tileY++)
-            {
-                if (mapData[tileX, tileY] != null)
-                    availableTiles.Add(mapData[tileX, tileY]);
-            }
+            if (tile == null)
+                continue;
+
+            if (forEnemy && (!tile.Visitable || !tile.CanEnemyGo || IsNearPlayer(tile.x, tile.y)))
+                continue;
+
+            candidates.Add(tile);
         }
 
-        if (availableTiles.Count == 0)
+        selected = null;
+        if (candidates.Count == 0)
             return false;
 
-        TileData selectedTile =
-            availableTiles[Random.Range(0, availableTiles.Count)];
-
-        x = selectedTile.x;
-        y = selectedTile.y;
-        return true; 
-    }
-    private bool TryGetRandomEnemyTile(out int x, out int y)
-    {
-        x = -1;
-        y = -1;
-
-        List<TileData> availableTiles = new List<TileData>();
-
-        for (int tileX = 0; tileX < Width; tileX++)
-        {
-            for (int tileY = 0; tileY < Height; tileY++)
-            {
-                if (mapData[tileX, tileY] != null &&
-                    mapData[tileX, tileY].Visitable &&
-                    mapData[tileX, tileY].CanEnemyGo &&
-                    !IsNearPlayer(tileX, tileY))
-                    availableTiles.Add(mapData[tileX, tileY]);
-            }
-        }
-
-        if (availableTiles.Count == 0)
-            return false;
-
-        TileData selectedTile =
-            availableTiles[Random.Range(0, availableTiles.Count)];
-
-        x = selectedTile.x;
-        y = selectedTile.y;
-        return true; 
+        selected = candidates[Random.Range(0, candidates.Count)];
+        return true;
     }
 
     // 플레이어 타일 좌표와 OnPlayer 표시를 함께 갱신
+    // 이동 판정에 쓰는 좌표와 점유 표시를 바꾼다. 화면 속 캐릭터의 이동은 Battle에서 처리한다.
     public bool SetPlayerTile(int newX, int newY)
     {
         if (!IsValidTile(newX, newY))
@@ -296,6 +261,7 @@ public class Map : MonoBehaviour
 
         return true;
     }
+    // 적의 출발 칸과 도착 칸의 점유 상태를 함께 바꾼다. 플레이어의 공격은 갱신된 좌표를 읽는다.
     public bool SetEnemyTile(int newX, int newY)
     {
         if (!IsValidTile(newX, newY)) return false;
@@ -391,15 +357,12 @@ public class Map : MonoBehaviour
         SpriteRenderer fill =
             tile.transform.Find("Fill").GetComponent<SpriteRenderer>();
 
-        TMP_Text damageText =
-            tile.transform.Find("DamageText").GetComponent<TMP_Text>();
-
         fill.color = (x + y) % 2 == 0
             ? CheckerColor
             : Color.clear;
 
-        if (tileColor != null)
-            tileColor.AddTile(x, y, fill, damageText);
+        if (battlePreview != null)
+            battlePreview.AddTile(x, y, fill);
     }
 
     // 콜라이더에 해당하는 타일의 x, y를 반환
@@ -555,139 +518,11 @@ public class Map : MonoBehaviour
         }
         return false;
     }
-    public void SetVisitableFalse(int x, int y) // 비짓터블 코드 끄면은 캔 플레이어,에너미 고 같이 꺼지도록 헀습니다. 그래도 혹시 모르니, 다른 코드에서는 비짓터블 예외처리 넣어주세요.
-    {
-        if (!IsValidTile(x, y))
-            return;
-
-        mapData[x,y].Visitable = false;
-        mapData[x,y].CanPlayerGo = false;
-        mapData[x,y].CanEnemyGo = false;
-
-        // 플레이어가 이동불가 상태를 바꾸지 못하도록 함
-        if (hasPlayerTile && playerTileX == x && playerTileY == y)
-            playerTileOriginalCanEnemyGo = false;
-    }
     public void SetEnemyPassable(TileData tile, bool passable)
     {
         tile.CanEnemyGo = !tile.OnPlayer && passable;
         if (tile.OnPlayer)
             playerTileOriginalCanEnemyGo = passable;
-    }
-
-    public void SpawnApple()
-    {
-        SpawnRandomApple(Resources.Load<MapObjectData>("MapObjects/Apple"));
-    }
-
-    private bool CanPlaceApple(TileData tile)
-    {
-        return tile != null && tile.Visitable && tile.CanPlayerGo &&
-            !tile.OnPlayer && !tile.OnEnemy &&
-            !mapObjects.HasApple(new Vector2Int(tile.x, tile.y));
-    }
-
-    private void SpawnRandomApple(MapObjectData data)
-    {
-        var candidates = new List<TileData>();
-        foreach (TileData tile in mapData)
-        {
-            if (CanPlaceApple(tile))
-                candidates.Add(tile);
-        }
-
-        if (candidates.Count > 0)
-            PlaceApple(candidates[Random.Range(0, candidates.Count)], data);
-    }
-
-    private void PlaceInitialApples()
-    {
-        foreach (MapObjectPlacement placement in mapDataAsset.objectPlacements)
-        {
-            if (placement?.objectData == null ||
-                placement.objectData.objectType != MapObjectType.Apple ||
-                placement.mode != MapObjectPlacementMode.Fixed)
-                continue;
-
-            if (TryGetTile(placement.position.x, placement.position.y, out TileData tile) &&
-                CanPlaceApple(tile))
-                PlaceApple(tile, placement.objectData);
-        }
-
-        foreach (MapObjectPlacement placement in mapDataAsset.objectPlacements)
-        {
-            if (placement?.objectData == null ||
-                placement.objectData.objectType != MapObjectType.Apple ||
-                placement.mode != MapObjectPlacementMode.Random)
-                continue;
-
-            for (int i = 0; i < Mathf.Min(placement.randomCount, mapData.Length); i++)
-                SpawnRandomApple(placement.objectData);
-        }
-    }
-
-    private void PlaceApple(TileData tile, MapObjectData data)
-    {
-        Sprite sprite = data != null && data.sprite != null ? data.sprite : appleSprite;
-        if (sprite == null)
-        {
-            if (temporaryAppleSprite == null)
-                temporaryAppleSprite = CreateAppleSprite();
-            sprite = temporaryAppleSprite;
-        }
-
-        var view = new GameObject("Apple");
-        var renderer = view.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.sortingOrder = 5;
-        Vector3 size = sprite.bounds.size;
-        float scale = BattleObjects.ObjectSize * Mathf.Min(TileWidthSize / size.x, TileHeightSize / size.y); // 칸의 0.9배
-        view.transform.position = tile.worldPosition;
-        view.transform.localScale = new Vector3(scale, scale, 1f);
-        view.transform.SetParent(transform, worldPositionStays: true);
-        mapObjects.AddApple(new Vector2Int(tile.x, tile.y), view, data != null ? data.healAmount : 1);
-    }
-
-    public bool TryCollectApple(int x, int y, out int healAmount) =>
-        mapObjects.TryCollectApple(new Vector2Int(x, y), out healAmount);
-
-    private static Sprite CreateAppleSprite()
-    {
-        const int size = 16;
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            filterMode = FilterMode.Point
-        };
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                Vector2 pixel = new Vector2(x, y);
-                bool body = Vector2.SqrMagnitude(pixel - new Vector2(6, 6)) <= 25 ||
-                            Vector2.SqrMagnitude(pixel - new Vector2(10, 6)) <= 25;
-                Color color = body ? new Color32(222, 43, 52, 255) : Color.clear;
-                if (x == 8 && y >= 11 && y <= 14)
-                    color = new Color32(113, 68, 35, 255);
-                if (y >= 13 && x > 8 && x - 9 <= y - 12)
-                    color = new Color32(82, 166, 57, 255);
-
-                texture.SetPixel(x, y, color);
-            }
-        }
-
-        texture.Apply();
-        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-    }
-
-    private void OnDestroy()
-    {
-        // Inspector에 넣은 에셋은 공유 리소스이므로 임시 그림만 정리한다.
-        if (temporaryAppleSprite == null)
-            return;
-
-        Destroy(temporaryAppleSprite.texture);
-        Destroy(temporaryAppleSprite);
     }
 
     public bool TryGetTile(int x, int y, out TileData tile)

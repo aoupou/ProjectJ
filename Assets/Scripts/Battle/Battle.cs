@@ -1,10 +1,9 @@
+// 전투의 진행을 맡는다. BattlePreview가 행동을 확정하면 적의 대응을 요청하고, 연출이 끝나면 승패를 확인한다.
+
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 
 public class Battle : MonoBehaviour
@@ -19,8 +18,8 @@ public class Battle : MonoBehaviour
     [SerializeField] private ItemManager itemManager;
     [SerializeField] private EnemyAi enemyAi;
     [SerializeField] private PhaseTwoBanner phaseTwoBanner;
-    public PlayerStats PlayerStats { get; private set; }
-    public EnemyStats EnemyStats { get; private set; }
+    public CharacterStats PlayerStats { get; private set; }
+    public CharacterStats EnemyStats { get; private set; }
     public ItemManager Items => itemManager;
     public WeaponData selectWeapon;
     [SerializeField] private ClearData clearData;
@@ -50,6 +49,7 @@ public class Battle : MonoBehaviour
 
     [Header("플레이어 스킬")]
 
+    private readonly MagicButtonView magicButton = new MagicButtonView();
     private readonly PlayerSkills playerSkills = new PlayerSkills();
     [Header("적 스탯")]
 
@@ -67,7 +67,7 @@ public class Battle : MonoBehaviour
         SelectAction = 0, // 행동 선택
         SelectDirection, // 이동 위치 또는 방향 선택
         SelectWeapon, // 무기 선택
-        SelectAttack, // 공격 방식 선택
+        SelectAttack, // 선택한 무기의 공격 방향 또는 대상 칸 선택
         EnemySellect, //  AI 행동 선택
         TurnEnd, // 턴 종료
         PhaseTransition
@@ -88,12 +88,16 @@ public class Battle : MonoBehaviour
         int enemyHp = Mathf.Max(1, enemyData != null ? enemyData.hp : fallbackEnemyHp);
         int enemyMaxHp = Mathf.Max(enemyHp, enemyData != null ? enemyData.maxHp : 0);
 
-        PlayerStats = new PlayerStats(
+        PlayerStats = new CharacterStats(
             Mathf.Clamp(playerMaxHp - (basePlayerMaxHp - playerHp), 1, playerMaxHp), playerMaxHp,
             GameSession.GetPlayerMoveRange(playerData, moverange));
-        EnemyStats = new EnemyStats(
+        EnemyStats = new CharacterStats(
             enemyHp, enemyMaxHp, Mathf.Max(0, enemyData != null ? enemyData.moveRange : 0));
         moverange = PlayerStats.MoveRange;
+
+        // Map.Start가 타일을 만든 직후 배치할 수 있도록 Awake에서 연결한다.
+        objects = gameObject.AddComponent<BattleObjects>();
+        objects.Setup(this, map);
     }
 
     private void Start() //HP 화면 표시, 행동 선택 시작
@@ -127,23 +131,21 @@ public class Battle : MonoBehaviour
 
         spriteAnimator.gameObject.AddComponent<JuiceBreath>(); // 적은 Idle 애니메이션이 있어서 숨쉬기 안 붙임
 
-        // 판 위 오브젝트 (보급, 압정, 끈적이, 웜홀, 화약통, 레이저)
-        objects = gameObject.AddComponent<BattleObjects>();
-        objects.Setup(this, map);
+        gameObject.AddComponent<BattleTooltip>().Setup(this, map, portraits, playerSkills);
 
         ShowPlayerHP();
         ShowEnemyHP();
         EnterActionSelection();
     }
 
-    private void EnterActionSelection() //상태를  셀렉액션으로 바꾸고, 무기선택창 닫고, 액션 선택창 열기
+    private void EnterActionSelection() // 전투 시작과 턴 종료 후에 행동 버튼을 다시 활성화한다.
     {
         ChangeStep(Battle_Step.SelectAction);
         WeaponUI.SetActive(false);
         ActionUI.SetActive(true);
     }
 
-    public void ChooseMove() // 이동 버튼을 눌렀을 시 실행. 샐렉 디렉션으로 바꾸고, 이동 범위를 보여줌
+    public void ChooseMove() // 이동 버튼에서 호출한다. 압정에 묶여 있으면 행동 선택 단계에 머문다.
     {
         if (CurrentStep != Battle_Step.SelectAction)
             return;
@@ -157,7 +159,7 @@ public class Battle : MonoBehaviour
         itemManager?.CancelTargeting();
         ChangeStep(Battle_Step.SelectDirection);
         ActionUI.SetActive(false);
-        battlePreview.PlayerMovePreview(); // 배틀 프리뷰의 이동범위 보여주는 코드
+        battlePreview.PlayerMovePreview();
     }
 
     public void GoBack() // 뒤로가기: 이동 범위 보기 → 행동 선택, 무기 고르기 → 행동 선택, 공격 방향 고르기 → 무기 고르기
@@ -177,11 +179,11 @@ public class Battle : MonoBehaviour
             selectWeapon = null;
             ChangeStep(Battle_Step.SelectWeapon);
             WeaponUI.SetActive(true);
-            GrayMagicButton(); // 마도 스택 부족하면 회색
+            magicButton.Refresh(WeaponUI, playerSkills.MagicStacks); // 마도 스택 부족하면 회색
         }
     }
 
-    public void ChooseAttack() // 어택 버튼을 눌렀을 시 실행. 셀렉 웨폰으로 바꾸고, 무기 선택창 열기
+    public void ChooseAttack() // 공격 버튼을 누르면 아이템 조준을 취소하고 무기 선택 창을 연다.
     {
         if (CurrentStep != Battle_Step.SelectAction)
             return;
@@ -190,10 +192,11 @@ public class Battle : MonoBehaviour
         ChangeStep(Battle_Step.SelectWeapon);
         ActionUI.SetActive(false);
         WeaponUI.SetActive(true);
-        GrayMagicButton(); // 마도 스택 부족하면 회색
+        magicButton.Refresh(WeaponUI, playerSkills.MagicStacks); // 마도 스택 부족하면 회색
     }
 
-    private void ApplyPlayerAttackDamage(List<Vector2Int> attackTiles) // 적 행동이 끝난 뒤 적의 칸이 플레이어 공격범위 내에 있는지 확인. 조건이랑, 명중률 검사도 함.
+    // 적의 이동 연출을 기다리지 않고 현재 타일로 판정한다. 적 공격의 피해는 EnemyAttackAni가 따로 처리한다.
+    private void ApplyPlayerAttackDamage(List<Vector2Int> attackTiles)
     {
 
         Vector2Int enemyTile = new Vector2Int(map.EnemyTileX, map.EnemyTileY);
@@ -235,7 +238,9 @@ public class Battle : MonoBehaviour
             break;
         }
     }
-    public void AttackPlayer() // 공격 확정 후 적 행동, 플레이어 피해 판정, 턴 전환 및 무기 스킬·이펙트 처리
+
+    // 방향을 확정하면 적의 대응을 먼저 시작한다. 적이 이동하면 바뀐 칸을 기준으로 명중을 검사한다.
+    public void AttackPlayer()
     {
         if (CurrentStep != Battle_Step.SelectAttack)
             return;
@@ -253,21 +258,32 @@ public class Battle : MonoBehaviour
 
         if (map.HasEnemyTile)
         {
-            StartEnemyAction(); // 적 액션 시작
+            StartEnemyAction();
         }
         
         if (map.HasEnemyTile && !EnemyStats.IsDead)
         {
-            ApplyPlayerAttackDamage(attackTiles); // 데미지 주는 함수
+            ApplyPlayerAttackDamage(attackTiles);
         }
 
-        ChangeStep(Battle_Step.TurnEnd); // 턴엔드로 바꿈
+        ChangeStep(Battle_Step.TurnEnd);
 
         if (playerSkills.ShouldSpawnApple(selectWeapon)) // 창의 경우 사과를 생성함
         {
-            map.SpawnApple();
+            objects.SpawnApple();
         }
 
+        UpdateMagicStacksAfterAttack();
+
+        // 공격 이펙트 + 창 전진 (적이 이동했으면 이동 끝나고)
+        StartCoroutine(PlayerAttackShow(selectWeapon, new List<Vector2Int>(attackTiles), direction, battlePreview.MouseTile));
+
+        battlePreview.CleanPreviewColor(); // 미리보기 색 지우기
+    }
+
+    // 공격이 빗나가도 스택은 갱신한다. 이번 공격으로 처음 한도에 도달했을 때만 준비 효과를 낸다.
+    private void UpdateMagicStacksAfterAttack()
+    {
         int stacksBefore = playerSkills.MagicStacks;
 
         playerSkills.RecordAttack(selectWeapon, GetWeapon(
@@ -279,13 +295,9 @@ public class Battle : MonoBehaviour
             juice.Flash(spriteAnimator.transform, new Color(0.75f, 0.5f, 1f));
             ShowFloatText(spriteAnimator.transform, "마법 준비!", new Color(0.55f, 0.25f, 0.85f));
         }
-
-        // 공격 이펙트 + 창 전진 (적이 이동했으면 이동 끝나고)
-        StartCoroutine(PlayerAttackShow(selectWeapon, new List<Vector2Int>(attackTiles), direction, battlePreview.MouseTile));
-
-        battlePreview.CleanPreviewColor(); // 미리보기 색 없얘기
     }
 
+    // 공격 범위를 복사해 두므로 입력 미리보기를 지운 뒤에도 같은 칸에 효과를 낼 수 있다.
     private IEnumerator PlayerAttackShow(WeaponData weapon, List<Vector2Int> attackTiles, Vector2Int direction, Vector2Int mouseTile)
     {
         while (enemyMoving) // 이동이 먼저
@@ -300,7 +312,7 @@ public class Battle : MonoBehaviour
             TrySpearAdvance(direction);
     }
 
-    private void TrySpearAdvance(Vector2Int direction) // 창 공격 할 때 전진시도 (창 레벨 2 이상 일때부터 실행)
+    private void TrySpearAdvance(Vector2Int direction) // ShouldAdvance가 허용한 경우 앞 한 칸을 검사한다.
     {
         if (PlayerHp <= 0 || Mathf.Abs(direction.x) + Mathf.Abs(direction.y) != 1) //플레이어가 죽었거나, 방향이 잘못 되었을 때 실행 X
             return;
@@ -331,7 +343,6 @@ public class Battle : MonoBehaviour
         {
             playerTransform.position = moveTile;
             Landing(spriteAnimator.transform);
-            CollectAppleAt(x, y);
             if (TryApplyPlayerTileObject(x, y, out Vector3 warpWorld))
                 warpDestination = player.GetPositionOnTile(warpWorld);
         }
@@ -346,29 +357,31 @@ public class Battle : MonoBehaviour
         playerMoving = false;
     }
 
+    // 일반 이동과 창 전진은 좌표와 효과부터 확정하고 나중에 출구 연출을 재생한다.
     private bool TryApplyPlayerTileObject(int x, int y, out Vector3 warpWorld)
     {
-        warpWorld = default;
-        if (!objects.PlayerEnter(x, y, out Vector2Int warpTo) ||
-            !map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out warpWorld) ||
-            !map.SetPlayerTile(warpTo.x, warpTo.y))
+        if (!TryEnterPlayerTile(x, y, out Vector2Int exit, out warpWorld))
             return false;
 
-        CollectAppleAt(warpTo.x, warpTo.y);
-        objects.PlayerEnter(warpTo.x, warpTo.y, out _);
+        ApplyWarpExit(exit);
         return true;
     }
 
-    private void CollectAppleAt(int x, int y) // 나중에 오브젝트 관련 코드로 수정할 예정
+    // 착지 효과는 항상 실행한다. 반환값은 웜홀로 좌표까지 바뀐 경우에만 참이다.
+    private bool TryEnterPlayerTile(int x, int y, out Vector2Int exit, out Vector3 exitWorld)
     {
-        if (map.TryCollectApple(x, y, out int healAmount) && PlayerHp < PlayerMaxHp)
-        {
-            PlayerStats.Heal(Mathf.Min(healAmount, PlayerMaxHp - PlayerHp)); // HP회복시킴
-            ShowPlayerHP(); // 플레이어 HP 갱신
-        }
+        exitWorld = default;
+        return objects.PlayerEnter(x, y, out exit) &&
+               map.TryGetTileWorldPosition(exit.x, exit.y, out exitWorld) &&
+               map.SetPlayerTile(exit.x, exit.y);
     }
 
-    public void MovePlayer(int x, int y)  // 플레이어를 x,y로 옮겨주는 코드
+    private void ApplyWarpExit(Vector2Int exit)
+    {
+        objects.PlayerEnter(exit.x, exit.y, out _); // 출구에서 요청한 추가 워프는 무시한다.
+    }
+
+    public void MovePlayer(int x, int y)  // BattlePreview가 클릭을 확정하면 착지 효과부터 처리한 뒤 적에게 목표를 전달한다.
     {
         if (CurrentStep != Battle_Step.SelectDirection)
             return;
@@ -386,37 +399,34 @@ public class Battle : MonoBehaviour
 
         if(!map.TryGetTileWorldPosition(x,y, out Vector3 worldPosition))
         {
-            Debug.LogWarning("월드 포지션 없음 ㅅㄱ");
+            Debug.LogWarning("이동할 타일의 월드 좌표를 찾지 못했습니다.");
             return;
         }
         Vector2Int playerTileBeforeMove = new Vector2Int(map.PlayerTileX, map.PlayerTileY);
         if (!map.SetPlayerTile(x, y))
             return;
 
-        CollectAppleAt(x, y); // 이것도 수정할 예정
 
-        // 오브젝트 (보급·압정·끈적이·웜홀)
+        // 사과 수집과 같은 칸의 오브젝트 효과를 한 번에 처리한다.
         bool warp = TryApplyPlayerTileObject(x, y, out Vector3 warpWorld);
 
+        // 예측에 성공한 적은 웜홀까지 처리한 최종 칸을, 실패한 적은 출발 칸을 노린다.
         bool predictsMove = enemyMovePredictionPercent >= 100 ||
                             (enemyMovePredictionPercent > 0 && Random.Range(0, 100) < enemyMovePredictionPercent);
         StartEnemyAction(predictsMove
             ? new Vector2Int(map.PlayerTileX, map.PlayerTileY)
             : playerTileBeforeMove);
-        ChangeStep(Battle_Step.TurnEnd); // 턴엔드
+        ChangeStep(Battle_Step.TurnEnd); // 연출이 끝날 때까지 다음 입력을 받지 않는다.
 
+        Vector3? exitPosition = null;
         if (warp)
-        {
-            StartCoroutine(PlayerWarpAni(player.GetPositionOnTile(worldPosition), player.GetPositionOnTile(warpWorld)));
-        }
-        else
-        {
-            MoveAni(player.GetPositionOnTile(worldPosition)); // 애니메이션 실행
-        }
+            exitPosition = player.GetPositionOnTile(warpWorld);
+
+        StartCoroutine(AnimatePlayerMove(player.GetPositionOnTile(worldPosition), exitPosition));
         battlePreview.CleanPreviewColor(); // 색칠한 컬러 되돌리기
 
     }
-    public void StartEnemyAction() // 애너미의 코드 실행
+    private void StartEnemyAction() // 현재 플레이어 칸을 목표로 적 행동 시작
     {
         StartEnemyAction(new Vector2Int(map.PlayerTileX, map.PlayerTileY));
     }
@@ -426,7 +436,7 @@ public class Battle : MonoBehaviour
         ChangeStep(Battle_Step.EnemySellect);
         enemyAi.Active(targetTile);
     }
-    public void MoveEnemy(int x, int y) // 적 움직이는 코드
+    public void MoveEnemy(int x, int y) // 적 좌표를 먼저 확정해야 같은 행동에서 플레이어의 공격이 맞는지 판단할 수 있다.
     {
         if (currentStep != Battle_Step.EnemySellect)
             return; 
@@ -449,7 +459,7 @@ public class Battle : MonoBehaviour
 
         if (!map.TryGetTileWorldPosition(x, y, out Vector3 worldPosition))
         {
-            Debug.LogWarning("월드 포지션 없음 ㅅㄱ");
+            Debug.LogWarning("이동할 타일의 월드 좌표를 찾지 못했습니다.");
             return;
         }
         if (!map.SetEnemyTile(x, y))
@@ -461,14 +471,14 @@ public class Battle : MonoBehaviour
         if (objects.EnemyEnter(x, y, out warpTo) && map.TryGetTileWorldPosition(warpTo.x, warpTo.y, out Vector3 warpWorld) && map.SetEnemyTile(warpTo.x, warpTo.y))
         {
             StartCoroutine(EnemyWarpAni(enemy.GetPositionOnTile(worldPosition), x, y, enemy.GetPositionOnTile(warpWorld), warpTo.x, warpTo.y));
-            itemManager?.TriggerTrap(x, y);
-            itemManager?.TriggerTrap(warpTo.x, warpTo.y);
+            objects.TriggerTrap(x, y);
+            objects.TriggerTrap(warpTo.x, warpTo.y);
             battlePreview.CleanPreviewColor();
             return;
         }
 
         StartCoroutine(EnemyMoveAni(enemy.GetPositionOnTile(worldPosition), x, y)); // 걸어가는 애니메이션 + 이동할 칸 색칠
-        itemManager?.TriggerTrap(x, y);
+        objects.TriggerTrap(x, y);
 
         battlePreview.CleanPreviewColor();
 
@@ -528,9 +538,10 @@ public class Battle : MonoBehaviour
         // 공격 칸 = 적 위치 + 스킬 범위를 공격 방향으로 돌린 칸
         List<Vector2Int> tiles = new List<Vector2Int>();
 
+        Vector2Int facing = AttackCell.Direction(direction);
         foreach (AttackCell attackCell in skill.skillRD)
         {
-            Vector2Int cell = RotateCell(attackCell.cell, direction);
+            Vector2Int cell = attackCell.RotatedOffset(facing);
             tiles.Add(new Vector2Int(map.EnemyTileX + cell.x, map.EnemyTileY + cell.y));
         }
 
@@ -538,20 +549,7 @@ public class Battle : MonoBehaviour
         StartCoroutine(EnemyAttackAni(skill, direction, tiles, applyDamage));
     }
 
-    private Vector2Int RotateCell(Vector2Int cell, int direction) // EnemyAi.Rotate와 같은 계산
-    {
-        if (direction == 1) // 아래
-            return new Vector2Int(-cell.x, -cell.y);
-
-        if (direction == 2) // 오른쪽
-            return new Vector2Int(cell.y, -cell.x);
-
-        if (direction == 3) // 왼쪽
-            return new Vector2Int(-cell.y, cell.x);
-
-        return cell; // 위
-    }
-
+    // 적이 노린 칸과 실제로 맞는 칸은 다를 수 있다. 이동이 끝난 뒤 플레이어의 최종 좌표를 검사한다.
     private IEnumerator EnemyAttackAni(EnemySkillData skill, int direction, List<Vector2Int> tiles, bool applyDamage)
     {
         yield return null; // 같은 프레임에 플레이어 이동이 시작되고 미리보기 색도 지워져서 한 프레임 기다림
@@ -643,14 +641,13 @@ public class Battle : MonoBehaviour
 
     private IEnumerator EnemyDamageShow(int damage) // 적 HP·피격·데미지 숫자 (적이 이동 중이면 이동 끝나고)
     {
-        EnemyStats damagedEnemy = EnemyStats;
+        CharacterStats damagedEnemy = EnemyStats;
         yield return null;
 
         while (enemyMoving)
             yield return null;
 
         if (damagedEnemy != EnemyStats)
-
             yield break;
 
         ShowEnemyHP();
@@ -678,58 +675,6 @@ public class Battle : MonoBehaviour
 
     // ===== 그리는 순서 =====
     // 타일 0~1, 아이템 2, 사과 5 → 적 6 → 플레이어 7 → 공격 이펙트 10 (BattleShow) → 데미지 숫자 (ui 레이어)
-
-    internal bool TryGetCharacterStatusTooltip(out string title, out string body)
-    {
-        title = "";
-        body = "";
-        if (portraits == null || !portraits.TryGetHoveredCharacter(out bool isEnemy))
-            return false;
-
-        CharacterStats stats = isEnemy ? EnemyStats : PlayerStats;
-        if (stats == null || stats.IsDead)
-            return false;
-
-        if (isEnemy)
-        {
-            string enemyName = map.EnemyData?.displayName;
-            title = string.IsNullOrWhiteSpace(enemyName) ? "적 상태" : $"{enemyName} 상태";
-        }
-        else
-        {
-            title = "플레이어 상태";
-        }
-
-        var effects = new StringBuilder();
-        if (stats.AccuracyBonus > 0)
-            effects.AppendLine($"[버프] 명중률 +{stats.AccuracyBonus}%p · {stats.AccuracyTurns}턴");
-        if (stats.IsInvincible)
-            effects.AppendLine($"[버프] 무적 · {stats.InvincibilityTurns}턴");
-        if (stats.BattleMaxHpBonus > 0)
-            effects.AppendLine($"[버프] 최대 체력 +{stats.BattleMaxHpBonus}");
-
-        if (isEnemy)
-        {
-            if (playerSkills.PoisonTurns > 0)
-                effects.AppendLine($"[디버프] 독 · 턴당 피해 {playerSkills.PoisonDamage} · {playerSkills.PoisonTurns}턴");
-        }
-        else
-        {
-            if (attackBonus > 0)
-                effects.AppendLine($"[버프] 공격력 +{attackBonus}");
-            if (moveBonus > 0)
-                effects.AppendLine($"[버프] 이동력 +{moveBonus}");
-            if (objects.PinTurns > 0)
-                effects.AppendLine($"[디버프] 이동 불가 · {objects.PinTurns}턴");
-            if (objects.MovePenalty > 0)
-                effects.AppendLine($"[디버프] 이동력 -{objects.MovePenalty} · {objects.GlueTurns}턴");
-            if (playerSkills.MagicStacks > 0)
-                effects.AppendLine($"마도 스택 {playerSkills.MagicStacks}/{PlayerSkills.RequiredMagicStacks}");
-        }
-
-        body = effects.Length > 0 ? effects.ToString().TrimEnd() : "활성 버프·디버프 없음";
-        return true;
-    }
 
     private void SetCharacterOrder()
     {
@@ -826,80 +771,36 @@ public class Battle : MonoBehaviour
         ShowFloatText(target, "-" + damage, damageTextColor);
     }
 
-    private void ShowFloatText(Transform target, string message, Color color) // 머리 위에 글자 띄움
+    // 인스펙터의 기존 설정은 이 컴포넌트에 두고 표시와 애니메이션만 맡긴다.
+    private void ShowFloatText(Transform target, string message, Color color)
     {
-        SpriteRenderer body = target.GetComponent<SpriteRenderer>();
-        Vector3 position = target.position;
-
-        if (body != null) // 그림 맨 위 = 머리
-            position = new Vector3(body.bounds.center.x, body.bounds.max.y, target.position.z);
-
-        position.y += damageTextHeight;
-
-        GameObject textObject = new GameObject("DamageText");
-        textObject.transform.position = position;
-
-        TextMeshPro text = textObject.AddComponent<TextMeshPro>();
-        text.text = message;
-        text.fontSize = damageTextSize;
-        text.color = color;
-        text.alignment = TextAlignmentOptions.Center;
-        text.fontStyle = FontStyles.Bold;       // 굵게
-        text.outlineWidth = damageTextOutline;  // 흰 테두리
-        text.outlineColor = Color.white;
-
-        MeshRenderer textRenderer = textObject.GetComponent<MeshRenderer>(); // 캐릭터·이펙트보다 앞에 그림
-        textRenderer.sortingLayerName = "ui";
-        textRenderer.sortingOrder = 30;
-
-        StartCoroutine(DamageTextAni(text));
+        StartCoroutine(BattleFloatingText.Show(target, message, color,
+            damageTextSize, damageTextHeight, damageTextOutline));
     }
 
-    private IEnumerator DamageTextAni(TextMeshPro text) // 1초 동안 위로 올라가면서 사라짐
-    {
-        Vector3 start = text.transform.position;
-        float time = 0f;
-
-        while (time < 1f)
-        {
-            time += Time.deltaTime;
-            text.transform.position = start + Vector3.up * (time * 0.3f);
-            text.alpha = 1f - time;
-
-            // 처음 0.15초: 크게 튀어나왔다가 원래 크기로
-            float pop = 1f;
-
-            if (time < 0.15f)
-                pop = 2.3f - (time / 0.15f) * 1.3f;
-
-            text.transform.localScale = new Vector3(pop, pop, 1f);
-            yield return null;
-        }
-
-        Destroy(text.gameObject);
-    }
-
-    public void MoveAni(Vector3 moveTile) // 코루틴 실행
-    {
-        StartCoroutine(CoroutineMove(moveTile));
-    }
-    private IEnumerator CoroutineMove(Vector3 moveTile) //애니메이션 종료 후 캐릭터 옮기는 코드
+    // 일반 이동은 목적지에, 웜홀 이동은 출구에 착지한다. 두 경우 모두 마지막 동작 뒤에 한 번만 턴 종료를 요청한다.
+    private IEnumerator AnimatePlayerMove(Vector3 destination, Vector3? exitPosition)
     {
         playerMoving = true;
         GameSound.Play("PlayerMove", 0.8f);
         spriteAnimator.SetState("WalkingOff", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
-        playerTransform.position = moveTile;
-        Landing(spriteAnimator.transform);
+        playerTransform.position = destination;
+        if (!exitPosition.HasValue)
+            Landing(spriteAnimator.transform);
 
         spriteAnimator.SetState("WalkingOn", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
+
+        if (exitPosition.HasValue)
+            yield return PlayPlayerWarpExit(exitPosition.Value);
 
         spriteAnimator.SetState("Idle", true);
         playerMoving = false;
         FinishAnim();
     }
+
     public void FinishAnim() // 애니메이션 종료 
     {
         if (CurrentStep == Battle_Step.TurnEnd)
@@ -915,7 +816,7 @@ public class Battle : MonoBehaviour
             EndTurn();
     }
 
-    private void EndTurn() // 턴 종료 후 여러 해야 할 것들 실행
+    private void EndTurn() // 지속 효과를 갱신한 뒤 사망 여부와 다음 행동을 정한다.
     {
         currentTurn++;
         BattleRecord.Turn(); // 테스트 창 기록: 턴 수
@@ -925,7 +826,7 @@ public class Battle : MonoBehaviour
         if (poisonDamage > 0 && map.HasEnemyTile && EnemyHp > 0)
             DamageEnemy(poisonDamage); // 버프 및 독 처리 
 
-        // 동시에 쓰러졌을 때는 스테이지 클리어를 우선시
+        // 적 사망을 먼저 검사한다. 동시 사망이면 GoClear에서 다음 페이즈가 있을 때만 패배한다.
         if (EnemyStats.IsDead)
         {
             GoClear();
@@ -941,12 +842,12 @@ public class Battle : MonoBehaviour
         EnterActionSelection(); // 다시 처음부터
     }
 
-    private void ChangeStep(Battle_Step nextStep) // 배틀 스탭 바꾸는 놈
+    private void ChangeStep(Battle_Step nextStep) // 현재 입력 단계를 변경한다
     {
         currentStep = nextStep;
     }
 
-    public int Moverange() // 이동력 가져오는 놈 (보급 +, 끈적이 -)
+    public int Moverange() // 이번 턴 이동력 (보급 +, 끈적이 -)
     {
         int range = PlayerStats.MoveRange + moveBonus;
 
@@ -956,103 +857,12 @@ public class Battle : MonoBehaviour
         return Mathf.Max(1, range);
     }
 
-    //버튼이랑 연계해서 편하게 관리할 수 있게 해주는 친구들(이러면 코드 여러개 작성할 필요 X)
-    // 무기 창의 마법 버튼: 마도 스택이 모자라면 회색 (누르면 '마도 스택이 부족해요 (1/3)' 뜨게 버튼은 살려 둠)
-    private Dictionary<Graphic, Color> magicButtonColors = new Dictionary<Graphic, Color>(); // 마법 버튼 원래 색
-
-    private void GrayMagicButton()
-    {
-        bool ready = playerSkills.MagicStacks >= PlayerSkills.RequiredMagicStacks;
-
-        foreach (Button button in WeaponUI.GetComponentsInChildren<Button>(true))
-        {
-            bool isMagic = false;
-
-            for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
-            {
-                if (button.onClick.GetPersistentMethodName(i) == "ChooseMagic")
-                    isMagic = true;
-            }
-
-            if (!isMagic)
-                continue;
-
-            foreach (Graphic graphic in button.GetComponentsInChildren<Graphic>(true)) // 버튼 그림 + 글자 다
-            {
-                if (!magicButtonColors.ContainsKey(graphic)) // 처음 한 번 원래 색 기억
-                    magicButtonColors[graphic] = graphic.color;
-
-                Color original = magicButtonColors[graphic];
-
-                if (ready)
-                    graphic.color = original;
-                else
-                    graphic.color = new Color(original.r * 0.5f, original.g * 0.5f, original.b * 0.5f, original.a);
-            }
-
-            MagicStackFill(button);
-        }
-    }
-
-    // 마법 버튼을 5칸으로 나눠서 스택만큼 원래 색으로 칠함 (3이면 5칸 중 왼쪽 3칸)
-    private Image magicFill;
-
-    private void MagicStackFill(Button button)
-    {
-        Image buttonImage = button.targetGraphic as Image;
-
-        if (buttonImage == null)
-            return;
-
-        if (magicFill == null)
-        {
-            // 버튼 그림을 그대로 복사해서 위에 올림 (글자보다는 밑에)
-            GameObject fillObject = new GameObject("MagicStackFill", typeof(RectTransform));
-            fillObject.transform.SetParent(button.transform, false);
-            fillObject.transform.SetSiblingIndex(0);
-
-            RectTransform fillRect = fillObject.GetComponent<RectTransform>();
-            fillRect.anchorMin = Vector2.zero;
-            fillRect.anchorMax = Vector2.one;
-            fillRect.offsetMin = Vector2.zero;
-            fillRect.offsetMax = Vector2.zero;
-
-            magicFill = fillObject.AddComponent<Image>();
-            magicFill.sprite = buttonImage.sprite;
-            magicFill.preserveAspect = buttonImage.preserveAspect;
-            magicFill.type = Image.Type.Filled;
-            magicFill.fillMethod = Image.FillMethod.Horizontal;
-            magicFill.fillOrigin = 0; // 왼쪽부터
-            magicFill.raycastTarget = false;
-
-            // 칸 나누는 세로줄 4개
-            for (int i = 1; i < PlayerSkills.RequiredMagicStacks; i++)
-            {
-                GameObject line = new GameObject("Line", typeof(RectTransform));
-                line.transform.SetParent(fillObject.transform, false);
-
-                RectTransform lineRect = line.GetComponent<RectTransform>();
-                float x = (float)i / PlayerSkills.RequiredMagicStacks;
-                lineRect.anchorMin = new Vector2(x, 0.15f);
-                lineRect.anchorMax = new Vector2(x, 0.85f);
-                lineRect.sizeDelta = new Vector2(2f, 0f);
-
-                Image lineImage = line.AddComponent<Image>();
-                lineImage.color = new Color(0f, 0f, 0f, 0.35f);
-                lineImage.raycastTarget = false;
-            }
-        }
-
-        magicFill.color = magicButtonColors[buttonImage]; // 원래 색
-        magicFill.fillAmount = (float)playerSkills.MagicStacks / PlayerSkills.RequiredMagicStacks;
-    }
-
     public void ChooseSword() => ChooseWeapon(UpgradeType.Sword, WeaponType.Sword);
     public void ChooseSpear() => ChooseWeapon(UpgradeType.Spear, WeaponType.Spear);
     public void ChooseGun() => ChooseWeapon(UpgradeType.Gun, WeaponType.Gun);
     public void ChooseMagic() => ChooseWeapon(UpgradeType.Magic, WeaponType.Magic);
 
-    private void ChooseWeapon(UpgradeType upgradeType, WeaponType weaponType) // 무기 데이터 가져오는 친구
+    private void ChooseWeapon(UpgradeType upgradeType, WeaponType weaponType) // 무기 버튼 네 개가 이곳에서 강화 단계와 사용 조건을 확인한다.
     {
         if (CurrentStep != Battle_Step.SelectWeapon)
             return;
@@ -1075,7 +885,7 @@ public class Battle : MonoBehaviour
         EnterAttackSelection(weapon);
     }
 
-    private void EnterAttackSelection(WeaponData weapon) // 선택한 무기를 저장하고 셀렉 액션으로 전환해주는 친구 공격 미리보기 실행해줌 
+    private void EnterAttackSelection(WeaponData weapon) // 선택한 무기를 저장하고 공격 방향 선택 단계로 전환한다. 공격 범위를 미리 보여 준다.
     {
         selectWeapon = weapon;
         ChangeStep(Battle_Step.SelectAttack);
@@ -1083,7 +893,7 @@ public class Battle : MonoBehaviour
         battlePreview.PlayerAttackPreview(weapon); // 공격 미리보기
     }
 
-    private static WeaponData GetWeapon(int level, WeaponType type) // 웨폰 데이터 가져오는 놈
+    private static WeaponData GetWeapon(int level, WeaponType type) // 에셋 이름은 무기 종류와 강화 단계를 밑줄로 연결한 값이다.
     {
         return WeaponDatabase.Get($"{type}_{level}");
     }
@@ -1172,17 +982,13 @@ public class Battle : MonoBehaviour
                     return false;
 
                 playerTransform.position = player.GetPositionOnTile(position);
-                CollectAppleAt(x, y);
 
-                // 오브젝트 칸이면 효과 (보급·압정·끈적이·웜홀)
-                if (objects.PlayerEnter(x, y, out Vector2Int planeWarp) &&
-                    map.TryGetTileWorldPosition(planeWarp.x, planeWarp.y, out Vector3 planeWarpPosition) &&
-                    map.SetPlayerTile(planeWarp.x, planeWarp.y))
+                // 종이비행기는 출구로 그림을 옮긴 다음에 출구 효과를 적용한다.
+                if (TryEnterPlayerTile(x, y, out Vector2Int planeWarp, out Vector3 planeWarpPosition))
                 {
                     playerTransform.position = player.GetPositionOnTile(planeWarpPosition);
                     ShowFloatText(spriteAnimator.transform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
-                    CollectAppleAt(planeWarp.x, planeWarp.y);
-                    objects.PlayerEnter(planeWarp.x, planeWarp.y, out _);
+                    ApplyWarpExit(planeWarp);
                 }
                 return true;
             case ItemEffectType.Eraser: // 지우개
@@ -1191,7 +997,7 @@ public class Battle : MonoBehaviour
                     return false;
 
                 enemy.transform.position = enemy.GetPositionOnTile(position);
-                itemManager?.TriggerTrap(x, y);
+                objects.TriggerTrap(x, y);
 
                 // 웜홀 칸으로 보냈으면 한 번 더
                 if (objects.EnemyEnter(x, y, out Vector2Int eraserWarp) &&
@@ -1200,12 +1006,11 @@ public class Battle : MonoBehaviour
                 {
                     enemy.transform.position = enemy.GetPositionOnTile(eraserWarpPosition);
                     ShowFloatText(enemyTranform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
-                    itemManager?.TriggerTrap(eraserWarp.x, eraserWarp.y);
+                    objects.TriggerTrap(eraserWarp.x, eraserWarp.y);
                 }
                 return true;
             case ItemEffectType.Sharpener: 
-                return tile.CanEnemyGo && itemManager != null &&
-                    itemManager.TryPlaceTrap(item, new Vector2Int(x, y), position,
+                return tile.CanEnemyGo && objects.TryPlaceTrap(item, new Vector2Int(x, y), position,
                         Mathf.Min(map.TileWidthSize, map.TileHeightSize));
             default:
                 return false;
@@ -1220,7 +1025,7 @@ public class Battle : MonoBehaviour
         DamageEnemy(damage);
     }
 
-    public void CheckItemVictory() // 아이템 처리 후 적 죽었는지 확ㅇ니
+    public void CheckItemVictory() // 아이템 처리 후 적 죽었는지 확인
     {
         if (EnemyStats.IsDead)
             GoClear();
@@ -1271,24 +1076,6 @@ public class Battle : MonoBehaviour
         juice.Shake(juice.bigShakeStrength);
     }
 
-    private IEnumerator PlayerWarpAni(Vector3 holePosition, Vector3 warpPosition) // 웜홀까지 가서 빈 칸으로 한 번 더
-    {
-        playerMoving = true;
-        GameSound.Play("PlayerMove", 0.8f);
-
-        spriteAnimator.SetState("WalkingOff", true);
-        yield return new WaitForSeconds(spriteAnimator.Duration);
-        playerTransform.position = holePosition;
-        spriteAnimator.SetState("WalkingOn", true);
-        yield return new WaitForSeconds(spriteAnimator.Duration);
-
-        yield return PlayPlayerWarpExit(warpPosition);
-
-        spriteAnimator.SetState("Idle", true);
-        playerMoving = false;
-        FinishAnim();
-    }
-
     private IEnumerator PlayPlayerWarpExit(Vector3 warpPosition)
     {
         ShowFloatText(spriteAnimator.transform, "웜홀!", new Color(0.55f, 0.25f, 0.85f));
@@ -1314,7 +1101,7 @@ public class Battle : MonoBehaviour
     private BattleJuice juice;
     private bool clearing; // 적 쓰러짐 연출 중 (클리어 두 번 안 가게)
 
-    private void GoClear() // 적 쓰러짐 연출 후 클리어 화면
+    private void GoClear() // 다음 적이 있으면 전투를 이어 가고, 마지막 적이면 결과 화면을 준비한다.
     {
         if (clearing)
             return;
@@ -1329,7 +1116,7 @@ public class Battle : MonoBehaviour
 
             CharacterData phase = map.EnemyData;
             int hp = Mathf.Max(1, phase.hp);
-            EnemyStats = new EnemyStats(hp, Mathf.Max(hp, phase.maxHp), Mathf.Max(0, phase.moveRange));
+            EnemyStats = new CharacterStats(hp, Mathf.Max(hp, phase.maxHp), Mathf.Max(0, phase.moveRange));
             playerSkills.ClearPoison();
             enemyAi.RefreshEnemyData();
             if (enemySkillPanel != null)
@@ -1390,10 +1177,12 @@ public class Battle : MonoBehaviour
         EnterActionSelection();
     }
 
+    // 마지막 적의 퇴장 후 진행 기록을 저장하고 결과 화면에 이번 승리 정보를 넘긴다.
     private IEnumerator ClearAfterDefeat()
     {
         yield return juice.DefeatAni(enemyTranform);
         string stageId = map.MapName;
+        // 기록을 먼저 추가하면 첫 승리도 재도전으로 보이므로 이전 상태를 먼저 읽는다.
         bool isFirstClear = !GameSession.IsStageCleared(stageId);
         GameSession.RecordStageClear(stageId);
         ClearData result = map.StageClearData;

@@ -1,3 +1,5 @@
+// 캐릭터 에셋을 이름으로 찾아 전투 초기화에 제공한다. 플레이를 새로 시작하면 이전 목록을 비운다.
+
 using System.Collections.Generic;
 using UnityEngine;
 

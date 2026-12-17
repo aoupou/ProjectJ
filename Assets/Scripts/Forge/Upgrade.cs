@@ -1,3 +1,5 @@
+// EnchantManager가 요청한 강화를 검사한다. 조건이 맞으면 GameSession에 새 레벨과 잔액을 넘긴다.
+
 using System.Collections.Generic;
 using UnityEngine;
 using System;
@@ -100,6 +102,7 @@ public sealed class Upgrade : MonoBehaviour
     {
         new UpgradeRule(30, 100)
     };
+    // 다음 단계의 해금 조건과 비용을 검사하고, 저장 성공 여부까지 결과로 돌려준다.
     public UpgradeResult TryUpgrade(UpgradeType type)
     {
         UpgradeRule[] rules = GetRules(type);

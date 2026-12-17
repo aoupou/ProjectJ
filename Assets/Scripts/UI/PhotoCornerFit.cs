@@ -1,3 +1,5 @@
+// 씬이 열릴 때 아이템 그림을 찾아 사진 모서리 장식을 그림 크기에 맞춘다.
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -50,10 +52,11 @@ public class PhotoCornerFit : MonoBehaviour
 
             if (image.sprite.name.Contains("PhotoConer"))
                 corners.Add(image);
-            else if (IsItemIcon(image.sprite))
+            else if (ItemDatabase.FindByIcon(image.sprite) != null)
                 icons.Add(image);
         }
 
+        var layout = new ItemIconLayout();
         foreach (Image icon in icons)
         {
             if (icon.GetComponent<PhotoCornerFit>() != null)
@@ -62,9 +65,10 @@ public class PhotoCornerFit : MonoBehaviour
             // 이 아이템 그림 가운데를 덮는 코너들 (그림 넓이 4배 이하만)
             List<Image> covering = new List<Image>();
 
+            layout.MeasureIcon(icon.rectTransform);
             foreach (Image corner in corners)
             {
-                if (Covers(corner.rectTransform, icon.rectTransform))
+                if (layout.CoversIcon(corner.rectTransform, out _))
                     covering.Add(corner);
             }
 
@@ -78,31 +82,6 @@ public class PhotoCornerFit : MonoBehaviour
             if (icon.gameObject.activeInHierarchy)
                 fit.HideOld(true);
         }
-    }
-
-    static bool IsItemIcon(Sprite sprite)
-    {
-        foreach (ItemData item in ItemDatabase.All)
-        {
-            if (item.icon == sprite)
-                return true;
-        }
-
-        return false;
-    }
-
-    static bool Covers(RectTransform corner, RectTransform icon)
-    {
-        Vector3[] points = new Vector3[4];
-        icon.GetWorldCorners(points);
-        Vector3 center = (points[0] + points[2]) / 2f;
-        float iconArea = Mathf.Abs((points[2].x - points[0].x) * (points[2].y - points[0].y));
-
-        corner.GetWorldCorners(points);
-        float cornerArea = Mathf.Abs((points[2].x - points[0].x) * (points[2].y - points[0].y));
-
-        bool inside = center.x >= points[0].x && center.x <= points[2].x && center.y >= points[0].y && center.y <= points[2].y;
-        return inside && cornerArea <= iconArea * 4f;
     }
 
     void MakeCorner(Sprite cornerSprite)

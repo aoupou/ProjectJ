@@ -1,3 +1,5 @@
+// 펼치기와 접기 버튼이 호출되면 안내 이미지와 버튼 표시를 전환한다.
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,37 +8,20 @@ public class InfoHellper : MonoBehaviour
 {
     [SerializeField] private List<Image> ImageList = new List<Image>();
 
-    // 1. 폴디드 2. 스프리드 3. 인포 이미지
-    public void PushSpread()
+    // 씬 버튼의 OnClick 이름을 유지한다.
+    public void PushSpread() => SetExpanded(true);
+    public void Pushfolded() => SetExpanded(false);
+
+    private void SetExpanded(bool expanded)
     {
         if (ImageList.Count != 3)
         {
-            Debug.Log("이미지 속히 넣을것. 이상.");
+            Debug.LogWarning("접힌 그림, 펼친 그림, 정보 그림을 순서대로 연결해 주세요.", this);
             return;
         }
 
-        DeActiveUI(0);
-        DeActiveUI(2);
-        ActiveUI(1);
+        ImageList[0].gameObject.SetActive(!expanded);
+        ImageList[2].gameObject.SetActive(!expanded);
+        ImageList[1].gameObject.SetActive(expanded);
     }
-    public void Pushfolded()
-    {
-        if (ImageList.Count != 3)
-        {
-            Debug.Log("이미지 속히 넣을것. 이상.");
-            return;
-        }
-        ActiveUI(0);
-        ActiveUI(2);
-        DeActiveUI(1);
-    }
-    public void ActiveUI(int ImageNUM)
-    {
-        ImageList[ImageNUM].gameObject.SetActive(true);
-    }
-    public void DeActiveUI(int ImageNUM)
-    {
-        ImageList[ImageNUM].gameObject.SetActive(false);
-    }
-
 }

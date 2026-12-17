@@ -1,3 +1,5 @@
+// 매 프레임 GameSession 잔액을 읽어 표시 숫자가 실제 구슬 수에 도달할 때까지 움직인다.
+
 using UnityEngine;
 using TMPro;
 

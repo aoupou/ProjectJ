@@ -1,3 +1,5 @@
+// Battle이 공격할 때 무기 효과를 읽고, 전투 중 쌓이는 마법 스택과 독의 남은 턴을 관리한다.
+
 using UnityEngine;
 
 public sealed class PlayerSkills
@@ -61,8 +63,10 @@ public sealed class PlayerSkills
         poisonApplied = false;
     }
 
+    // 턴 종료 때 남은 시간을 갱신한다. 반환한 피해량은 Battle이 적 HP에 적용한다.
     public int TickPoison()
     {
+        // 독을 건 바로 그 턴에는 피해와 남은 턴 수를 모두 유지한다. 첫 피해는 다음 턴 종료부터다.
         if (poisonApplied)
         {
             poisonApplied = false;

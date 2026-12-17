@@ -1,3 +1,5 @@
+// EnemyAi가 현재 적의 스킬을 요청하면 Resources에서 읽어 둔 목록을 소유자별로 걸러 준다.
+
 using System.Collections.Generic;
 using UnityEngine;
 

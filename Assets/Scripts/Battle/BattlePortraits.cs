@@ -1,3 +1,5 @@
+// Battle이 연결한 얼굴 아이콘을 피격과 상태 변화에 맞춰 갱신한다. 마우스가 가리키는 캐릭터도 찾는다.
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

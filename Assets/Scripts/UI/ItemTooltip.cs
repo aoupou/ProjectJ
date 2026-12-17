@@ -1,3 +1,5 @@
+// ItemHover 등이 넘긴 설명을 표시한다. 창이 열린 동안 마우스를 따라가며 위치를 갱신한다.
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;

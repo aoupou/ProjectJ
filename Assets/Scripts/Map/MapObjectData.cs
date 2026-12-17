@@ -1,3 +1,5 @@
+// BattleObjects가 배치하고 발동시키는 오브젝트의 종류별 설정이다. 피해량이나 지속 시간은 이 에셋에서 조정한다.
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;

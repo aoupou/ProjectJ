@@ -1,3 +1,5 @@
+// 결과 화면이 열리면 Battle이 넘긴 결과를 받아 구슬을 지급하고 해금 정보를 표시한다.
+
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -44,6 +46,7 @@ public class ClearManager : MonoBehaviour
         ShowInfo();
     }
 
+    // 최초 승리에만 추가 구슬을 더한다. 같은 결과 화면이 다시 켜져도 보상을 두 번 지급하지 않는다.
     private void StageClear()
     {
         int reward = clearData.Gold + (clearData.IsFirstClear ? clearData.FirstGold : 0);

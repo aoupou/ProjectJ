@@ -1,3 +1,5 @@
+// Unity의 OnDrop 이벤트에서 받은 아이템을 Inventory에 장착하고 해제 버튼으로 칸을 비운다.
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;

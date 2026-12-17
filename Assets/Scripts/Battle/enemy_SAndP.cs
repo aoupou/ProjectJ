@@ -1,3 +1,5 @@
+// 적의 크기와 위치를 맞춘다. Battle은 적을 움직일 때 GetPositionOnTile로 도착 위치를 구한다.
+
 using UnityEngine;
 
 public class enemy_SAndP : MonoBehaviour
@@ -7,7 +9,6 @@ public class enemy_SAndP : MonoBehaviour
     [SerializeField] private Vector2 positionInTile = new Vector2(0.5f, 0.5f);
     [SerializeField] private float ESize;
     [SerializeField] private Player_SAndP player;
-    private Vector3 playerPosition;
 
     private void Start()
     {
@@ -40,8 +41,7 @@ public class enemy_SAndP : MonoBehaviour
             return;
         }
 
-        worldPosition += new Vector3(positionInTile.x, positionInTile.y, 0f);
-        transform.position = worldPosition;
+        transform.position = GetPositionOnTile(worldPosition);
     }
 
     private void SetSize()

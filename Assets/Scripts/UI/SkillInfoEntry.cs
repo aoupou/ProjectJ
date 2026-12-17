@@ -1,3 +1,5 @@
+// SkillInfoPanel이 넘긴 기술 한 개의 이름과 피해량, 명중률, 설명과 범위 그림을 표시한다.
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;

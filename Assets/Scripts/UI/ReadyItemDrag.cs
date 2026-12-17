@@ -1,3 +1,5 @@
+// 준비 화면에서 아이템을 끌 때 장착 위치를 보여 준다. 놓은 칸의 EquipSlotDrop이 장착을 처리한다.
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;

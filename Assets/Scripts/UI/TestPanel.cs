@@ -1,3 +1,5 @@
+// 테스트 창의 탭을 그리고 Battle과 GameSession에 조작을 요청한다. 구슬, 강화, 아이템과 초기화는 실제 저장에 반영된다.
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -6,6 +8,25 @@ using UnityEngine.SceneManagement;
 // 탭: 기본 / 강화 / 아이템 / 이동 / 전투 / 적 공격 / 연출 / 밸런스 / 상황 / 기록 / 편의
 public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상황·기록·편의)은 TestPanelPlan.cs
 {
+    // 이 패널은 씬을 넘어 유지된다. 전투가 없는 씬에서도 매 프레임 검색하지 않도록 로드 때 갱신한다.
+    private Battle sceneBattle;
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        sceneBattle = FindFirstObjectByType<Battle>();
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        sceneBattle = FindFirstObjectByType<Battle>();
+    }
+
     bool open;
     int tab;
     int direction = -1; // 적 공격 방향: -1 플레이어 쪽, 0 위, 1 아래, 2 오른쪽, 3 왼쪽
@@ -32,6 +53,7 @@ public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상�
         DontDestroyOnLoad(panel);
     }
 
+    // Unity가 화면을 그릴 때 현재 탭의 조작 버튼과 정보를 만든다.
     void OnGUI()
     {
         if (!Application.isEditor && !open)
@@ -60,7 +82,7 @@ public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상�
         tab = GUILayout.Toolbar(tab, tabNames, GUILayout.Height(30));
         scroll = GUILayout.BeginScrollView(scroll);
 
-        Battle battle = FindObjectOfType<Battle>();
+        Battle battle = sceneBattle;
 
         if (tab == 0)
             BasicTab();
@@ -167,6 +189,7 @@ public partial class TestPanel : MonoBehaviour // 기획용 탭(밸런스·상�
         GUILayout.Label("체력은 내릴 때 최대 HP가 안 줄어요. 줄이려면 기본 탭 '처음 상태로'.");
     }
 
+    // 테스트로 지정한 레벨을 현재 구슬 수와 함께 저장한다.
     void SetUpgrade(int index, int level)
     {
         GameSession.SaveUpgradeResult(upgradeTypes[index], GameSession.Beads, level); // 구슬은 그대로

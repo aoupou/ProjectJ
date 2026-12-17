@@ -1,3 +1,5 @@
+// Unity의 포인터 이벤트에 따라 버튼의 크기와 기울기를 바꾸고 비활성화할 때 복원한다.
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 

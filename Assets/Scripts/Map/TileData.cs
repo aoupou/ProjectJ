@@ -1,3 +1,5 @@
+// Map이 관리하는 한 칸의 좌표와 점유 상태다. BattlePreview와 EnemyAi가 이동 후보를 검사할 때 읽는다.
+
 using UnityEngine;
 
 [System.Serializable]

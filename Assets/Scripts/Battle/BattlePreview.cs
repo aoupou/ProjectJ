@@ -1,5 +1,6 @@
+// 매 프레임 마우스 위치로 범위를 표시한다. 입력이 확정되면 Battle.AttackPlayer 또는 MovePlayer로 넘긴다.
+
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -13,7 +14,7 @@ public class BattlePreview : MonoBehaviour
     public Map map;
 
     private SpriteRenderer[,] tileFill;
-    private TMP_Text[,] tileText;
+    private readonly List<Vector2Int> paintedTiles = new List<Vector2Int>();
     private Color[,] originalTileColors;
 
     private bool[,] reachableTiles;
@@ -80,10 +81,10 @@ public class BattlePreview : MonoBehaviour
         }
 
         tileFill = new SpriteRenderer[map.Width, map.Height];
-        tileText = new TMP_Text[map.Width, map.Height];
         originalTileColors = new Color[map.Width, map.Height];
     }
 
+    // 한 번의 클릭을 두 행동이 공유하지 않도록 아이템 조준, 취소, 공격, 이동 순으로 검사한다.
     private void Update()
     {
         if (Mouse.current == null || mainCamera == null || map == null || battle == null)
@@ -180,82 +181,39 @@ public class BattlePreview : MonoBehaviour
         return !TryMouseTile(out _, out _);
     }
 
-    private Vector2Int Rotate(Vector2Int cell, int direction)
+    // 대각선이면 가로 방향을 우선한다. 자기 칸을 가리킬 때도 기존처럼 왼쪽이다.
+    private Vector2Int GetAttackDirection()
     {
-        if (direction == 0) 
-        {
-            Vector2Int directionChangeCell = new Vector2Int(cell.x, cell.y);
-            return directionChangeCell;
-        }
-        else if (direction == 1)
-        {
-            Vector2Int directionChangeCell = new Vector2Int(-cell.x, -cell.y);
-            return directionChangeCell;
-        }
-        else if (direction == 2)
-        {
-            Vector2Int directionChangeCell = new Vector2Int(cell.y, -cell.x);
-            return directionChangeCell;
-        }
-        else // (direction == 3)
-        {
-            Vector2Int directionChangeCell = new Vector2Int(-cell.y, cell.x);
-            return directionChangeCell;
-        }
-        
-    }
-    private Vector2Int GetMouseDirection(Vector2Int targetTile)
-    {
-        Vector2Int playerTile = new Vector2Int(map.PlayerTileX, map.PlayerTileY);
-
-        int dx = lastTileX - playerTile.x ;
-        int dy = lastTileY - playerTile.y ;
-
+        int dx = lastTileX - map.PlayerTileX;
+        int dy = lastTileY - map.PlayerTileY;
         if (Mathf.Abs(dy) > Mathf.Abs(dx))
-        {
-            if (dy > 0) { Vector2Int RotateTile = Rotate(targetTile, 0); return RotateTile; }
-            else { Vector2Int RotateTile = Rotate(targetTile, 1); return RotateTile; }
-        }
-        else // dx < dy 
-        {
-            if (dx > 0) { Vector2Int RotateTile = Rotate(targetTile, 2); return RotateTile; }
-            else { Vector2Int RotateTile = Rotate(targetTile, 3); return RotateTile; }
-        }
+            return dy > 0 ? Vector2Int.up : Vector2Int.down;
+
+        return dx > 0 ? Vector2Int.right : Vector2Int.left;
     }
 
     public void PlayerAttackPreview(WeaponData weapon)
     {
         currentWeapon = weapon;
-        lastDirection = GetMouseDirection(Vector2Int.up);
+        DrawAttackPreview(GetAttackDirection());
+    }
 
+    // 한 번 계산한 방향을 모든 칸에 쓴다. 칸 순서가 무기의 피해량 순서와 같아야 한다.
+    private void DrawAttackPreview(Vector2Int direction)
+    {
+        lastDirection = direction;
         CleanPreviewColor();
         attackTiles.Clear();
 
-        Vector2Int playerTile = new Vector2Int(map.PlayerTileX, map.PlayerTileY);
-        
-        if (weapon.weaponType == WeaponType.Magic)
+        Vector2Int origin = currentWeapon.weaponType == WeaponType.Magic
+            ? new Vector2Int(lastTileX, lastTileY)
+            : new Vector2Int(map.PlayerTileX, map.PlayerTileY);
+
+        foreach (AttackCell attackCell in currentWeapon.weaponRD)
         {
-            foreach (AttackCell attackCell in weapon.weaponRD)
-            {
-                Vector2Int targetTile = attackCell.cell;
-                Vector2Int curruentTile = new Vector2Int (lastTileX, lastTileY);
-                Vector2Int getMousePosition = GetMouseDirection(targetTile) + curruentTile;
-
-                attackTiles.Add(getMousePosition);
-                Paint(getMousePosition.x, getMousePosition.y, attackPreviewColor);
-            }
-        }
-
-        else
-        {
-            foreach (AttackCell attackCell in weapon.weaponRD)
-            {
-                Vector2Int targetTile = attackCell.cell;
-                Vector2Int getMouseDirection = playerTile + GetMouseDirection(targetTile);
-
-                attackTiles.Add(getMouseDirection);
-                Paint(getMouseDirection.x, getMouseDirection.y, attackPreviewColor);
-            }
+            Vector2Int tile = origin + attackCell.RotatedOffset(direction);
+            attackTiles.Add(tile);
+            Paint(tile.x, tile.y, attackPreviewColor);
         }
     }
 
@@ -287,12 +245,11 @@ public class BattlePreview : MonoBehaviour
             return;
         }
 
-        Vector2Int direction = GetMouseDirection(Vector2Int.up);
+        Vector2Int direction = GetAttackDirection();
         if (direction == lastDirection)
             return;
 
-        lastDirection = direction;
-        PlayerAttackPreview(currentWeapon);
+        DrawAttackPreview(direction);
     }
 
 
@@ -302,6 +259,7 @@ public class BattlePreview : MonoBehaviour
         ShowMovePreview(reachableTiles);
     }
 
+    // 미리보기와 실제 이동에서 같은 조건으로 목적지를 검사한다.
     public bool CanMoveTo(int x, int y)
     {
         return reachableTiles != null &&
@@ -397,11 +355,9 @@ public class BattlePreview : MonoBehaviour
     public void AddTile(
         int x,
         int y,
-        SpriteRenderer fill,
-        TMP_Text tileDamage)
+        SpriteRenderer fill)
     {
         tileFill[x, y] = fill;
-        tileText[x, y] = tileDamage;
         originalTileColors[x, y] = fill.color;
     }
     private void Paint(int x, int y, Color color)
@@ -415,6 +371,7 @@ public class BattlePreview : MonoBehaviour
         if (tileFill[x, y] == null)
             return;
 
+        paintedTiles.Add(new Vector2Int(x, y));
         tileFill[x, y].color = color;
     }
 
@@ -456,18 +413,15 @@ public class BattlePreview : MonoBehaviour
             tileFill[x, y].color = originalTileColors[x, y];
     }
 
+    // 방향을 바꿀 때 맵 전체를 훑지 않고 이번에 칠했던 칸만 복원한다.
     private void ResetPreviewColors()
     {
-        if (tileFill == null)
-            return;
-
-        for (int x = 0; x < map.Width; x++)
+        foreach (Vector2Int tile in paintedTiles)
         {
-            for (int y = 0; y < map.Height; y++)
-            {
-                if (tileFill[x, y] != null && !tileFill[x, y].color.Equals(originalTileColors[x, y]))
-                    tileFill[x, y].color = originalTileColors[x, y];
-            }
+            SpriteRenderer fill = tileFill[tile.x, tile.y];
+            if (fill != null)
+                fill.color = originalTileColors[tile.x, tile.y];
         }
+        paintedTiles.Clear();
     }
 }

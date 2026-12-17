@@ -1,3 +1,5 @@
+// Battle이 전투를 준비하거나 적이 바뀔 때 무기와 적 기술 목록을 SkillInfoEntry로 채운다.
+
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;

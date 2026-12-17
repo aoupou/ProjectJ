@@ -1,3 +1,5 @@
+// 씬이 로드되면 아이템 그림과 버튼을 찾아 마우스 반응을 담당할 ItemHover를 연결한다.
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -24,6 +26,9 @@ public static class ItemHoverAuto
     {
         Image[] images = Object.FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
+        // 한 씬에서 아이템마다 전체 버튼을 다시 찾지 않는다.
+        Button[] buttons = null;
+        var layout = new ItemIconLayout();
         foreach (Image image in images)
         {
             // ReadyItemDrag owns the hover tint for inventory icons.
@@ -33,7 +38,7 @@ public static class ItemHoverAuto
             if (image.sprite == null)
                 continue;
 
-            ItemData item = FindItem(image.sprite);
+            ItemData item = ItemDatabase.FindByIcon(image.sprite);
 
             if (item == null)
                 continue;
@@ -50,7 +55,9 @@ public static class ItemHoverAuto
             GameObject owner = image.gameObject;
 
             // 상점처럼 그림 위에 다른 버튼(사진 모서리)이 덮여 있으면 그 버튼에 붙임
-            Button cover = CoverButton(image);
+            if (buttons == null)
+                buttons = Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Button cover = CoverButton(image, buttons, layout);
 
             if (cover != null)
                 owner = cover.gameObject;
@@ -75,17 +82,14 @@ public static class ItemHoverAuto
     }
 
     // 그림 가운데를 덮고 있는 버튼 중 제일 작은 것 (그림의 4배보다 크면 배경 버튼이라 뺌)
-    static Button CoverButton(Image image)
+    static Button CoverButton(Image image, Button[] buttons, ItemIconLayout layout)
     {
-        Vector3[] corners = new Vector3[4];
-        image.rectTransform.GetWorldCorners(corners);
-        Vector3 center = (corners[0] + corners[2]) / 2f;
-        float imageArea = Area(corners);
+        layout.MeasureIcon(image.rectTransform);
 
         Button best = null;
         float bestArea = 0f;
 
-        foreach (Button button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Button button in buttons)
         {
             if (button.gameObject.scene != image.gameObject.scene)
                 continue;
@@ -101,12 +105,7 @@ public static class ItemHoverAuto
             if (rect == null)
                 continue;
 
-            rect.GetWorldCorners(corners);
-
-            bool inside = center.x >= corners[0].x && center.x <= corners[2].x && center.y >= corners[0].y && center.y <= corners[2].y;
-            float area = Area(corners);
-
-            if (!inside || area > imageArea * 4f)
+            if (!layout.CoversIcon(rect, out float area))
                 continue;
 
             if (best == null || area < bestArea)
@@ -117,21 +116,5 @@ public static class ItemHoverAuto
         }
 
         return best;
-    }
-
-    static float Area(Vector3[] corners)
-    {
-        return Mathf.Abs((corners[2].x - corners[0].x) * (corners[2].y - corners[0].y));
-    }
-
-    static ItemData FindItem(Sprite sprite)
-    {
-        foreach (ItemData item in ItemDatabase.All)
-        {
-            if (item.icon == sprite)
-                return item;
-        }
-
-        return null;
     }
 }

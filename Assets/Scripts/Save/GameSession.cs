@@ -1,3 +1,5 @@
+// 현재 플레이의 저장 내용을 보관한다. 상점과 강화 화면, 전투 결과가 이곳을 통해 SaveManager에 변경을 맡긴다.
+
 using UnityEngine;
 using System;
 using System.Collections.Generic;
@@ -6,6 +8,7 @@ public static class GameSession
 {
     private const int UpgradeTypeCount = (int)UpgradeType.MoveRange + 1;
     private static SaveData data;
+    // 첫 조회에서만 파일을 읽고 이후에는 메모리에 보관한 값을 사용한다.
     private static SaveData Data => data ??= SaveManager.Load();
     public static int Beads => Data.beads;
     public static int PlayerMaxHp =>
@@ -55,10 +58,14 @@ public static class GameSession
 
         return true;
     }
-    public static bool CanBuyItem(ItemData item) =>
-        item != null && IsStageCleared("Stg1") &&
-        (item.unlockStage <= 1 || IsStageCleared($"Stg{item.unlockStage}"));
+    // 상품 표시와 결제에서 같은 해금 조건을 쓴다. 실제 결제에는 상점 입장 조건도 필요하다.
+    public static bool IsItemUnlocked(ItemData item) =>
+        item != null && (item.unlockStage <= 1 || IsStageCleared($"Stg{item.unlockStage}"));
 
+    public static bool CanBuyItem(ItemData item) =>
+        item != null && IsStageCleared("Stg1") && IsItemUnlocked(item);
+
+    // 상점에서 결제할 때 아이템 수량과 남은 구슬을 한 번에 저장한다.
     public static bool TryBuyItem(ItemData item)
     {
         if (!CanBuyItem(item))
@@ -92,6 +99,7 @@ public static class GameSession
         SaveAndApply(updatedData, notifyBeadsChanged: false);
     }
 
+    // 저장에 실패해도 기존 목록은 그대로 남도록 별도의 목록에 변경을 적용한다.
     private static void SaveItemCount(string key, int count, int remainingBeads)
     {
         var inventory = Data.inventory == null
@@ -112,16 +120,11 @@ public static class GameSession
 
     public static void SaveWallet(BeadWallet updatedWallet)
     {
-        SaveAndApply(new SaveData
-        {
-            beads = updatedWallet.Balance,
-            PlayerMaxHp = Data.PlayerMaxHp,
-            Moverange = Data.Moverange,
-            upgradeLevels = Data.upgradeLevels,
-            clearedStageIds = Data.clearedStageIds,
-            inventory = Data.inventory
-        });
+        SaveData updatedData = Data.Copy();
+        updatedData.beads = updatedWallet.Balance;
+        SaveAndApply(updatedData);
     }
+    // 강화 비용과 새 레벨을 함께 기록한다. 체력이나 이동력이 오르면 해당 능력치도 계산한다.
     public static void SaveUpgradeResult(
         UpgradeType type, int remainingBeads, int level)
     {
@@ -141,15 +144,12 @@ public static class GameSession
         if (type == UpgradeType.MoveRange && level > GetUpgradeLevel(type))
             moveRange = Upgrade.GetPlayerMoveRange(CharacterDatabase.Get(CharacterDatabase.PlayerKey), 1, level);
 
-        SaveAndApply(new SaveData
-        {
-            beads = remainingBeads,
-            PlayerMaxHp = maxHp,
-            Moverange = moveRange,
-            upgradeLevels = updatedLevels,
-            clearedStageIds = Data.clearedStageIds,
-            inventory = Data.inventory
-        });
+        SaveData updatedData = Data.Copy();
+        updatedData.beads = remainingBeads;
+        updatedData.PlayerMaxHp = maxHp;
+        updatedData.Moverange = moveRange;
+        updatedData.upgradeLevels = updatedLevels;
+        SaveAndApply(updatedData);
     }
     public static int GetUnlockedUpgradeLevel(UpgradeType type)
     {
@@ -189,6 +189,7 @@ public static class GameSession
             && Array.IndexOf(Data.clearedStageIds, stageId) >= 0;
     }
 
+    // Battle이 승리 후 호출한다. 이미 깬 스테이지는 다시 추가하지 않는다.
     public static void RecordStageClear(string stageId)
     {
         if (string.IsNullOrEmpty(stageId) || IsStageCleared(stageId))
@@ -199,15 +200,9 @@ public static class GameSession
         Array.Copy(clearedStages, updatedStages, clearedStages.Length);
         updatedStages[clearedStages.Length] = stageId;
 
-        SaveAndApply(new SaveData
-        {
-            beads = Data.beads,
-            PlayerMaxHp = Data.PlayerMaxHp,
-            Moverange = Data.Moverange,
-            upgradeLevels = Data.upgradeLevels,
-            clearedStageIds = updatedStages,
-            inventory = Data.inventory
-        });
+        SaveData updatedData = Data.Copy();
+        updatedData.clearedStageIds = updatedStages;
+        SaveAndApply(updatedData);
     }
 
     public static void ResetForTest() // 테스트 버튼용: 구슬 0, 강화 전부 0강, 최대 HP 기본값
@@ -218,6 +213,7 @@ public static class GameSession
         });
     }
 
+    // 파일 쓰기가 성공한 뒤에만 현재 데이터와 화면을 갱신한다. 구슬 알림이 필요하면 구독한 UI에 새 잔액을 보낸다.
     private static void SaveAndApply(SaveData updatedData, bool notifyBeadsChanged = true)
     {
         SaveManager.Save(updatedData);

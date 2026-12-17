@@ -1,4 +1,5 @@
-using System;
+// 시작 위치와 크기를 맞추고, Battle이 요청한 타일 좌표를 플레이어가 서 있을 화면 위치로 바꾼다.
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,9 +14,6 @@ public class Player_SAndP : MonoBehaviour
     [SerializeField] private AudioClip moveInSound;  // 마법진으로 들어갈 때
     [SerializeField] private AudioClip moveOutSound; // 마법진에서 나올 때
     [SerializeField, Range(0f, 1f)] private float moveVolume = 1f;
-
-    public static event Action movingOut;
-    public static event Action moveSellecting;
 
     private SpriteAnimator animator;
     private SpriteRenderer spriteRenderer;
@@ -76,112 +74,23 @@ public class Player_SAndP : MonoBehaviour
             new Vector3(positionInTile.x, positionInTile.y, 0f);
     }
 
-    public void MoveUp()
+    // PlayerInput이 액션 이름으로 찾는 진입점이다. 이동 가능 여부와 좌우 반전은 한곳에서 처리한다.
+    public void OnMoveUp(InputValue value) => TryMove(Vector2Int.up);
+    public void OnMoveDown(InputValue value) => TryMove(Vector2Int.down);
+    public void OnMoveLeft(InputValue value) => TryMove(Vector2Int.left);
+    public void OnMoveRight(InputValue value) => TryMove(Vector2Int.right);
+
+    // 기존 키보드 경로는 화면상의 위치만 바꾼다. 클릭 이동과 턴 판정은 Battle.MovePlayer에서 처리한다.
+    private void TryMove(Vector2Int direction)
     {
-        if (isMoving)
+        if (battle == null || battle.CurrentStep != Battle_Step.SelectDirection || isMoving)
             return;
 
-        StartCoroutine(Move(
-            Vector3.up * map.TileHeightSize
-        ));
-    }
+        if (direction.x != 0)
+            spriteRenderer.flipX = direction.x < 0;
 
-    public void MoveDown()
-    {
-        if (isMoving)
-            return;
-
-        StartCoroutine(Move(
-            Vector3.down * map.TileHeightSize
-        ));
-    }
-
-    public void MoveLeft()
-    {
-        if (isMoving)
-            return;
-
-        spriteRenderer.flipX = true;
-
-        StartCoroutine(Move(
-            Vector3.left * map.TileWidthSize
-        ));
-    }
-
-    public void MoveRight()
-    {
-        if (isMoving)
-            return;
-
-        spriteRenderer.flipX = false;
-
-        StartCoroutine(Move(
-            Vector3.right * map.TileWidthSize
-        ));
-    }
-
-    public void OnMoveUp(InputValue value) // 이거 공격으로도 쓸 수 있을 듯 싶긴한데 나중에 차차 생각해보기
-    {
-        if (battle.CurrentStep != Battle_Step.SelectDirection)
-            return;
-
-        if (isMoving)
-            return;
-
-        StartCoroutine(Move(
-            Vector3.up * map.TileHeightSize
-        ));
-
-        MoveSellecting();
-    }
-
-    public void OnMoveDown(InputValue value)
-    {
-        if (battle.CurrentStep != Battle_Step.SelectDirection)
-            return;
-
-        if (isMoving)
-            return;
-
-        StartCoroutine(Move(
-            Vector3.down * map.TileHeightSize
-        ));
-
-        MoveSellecting();
-    }
-
-    public void OnMoveLeft(InputValue value)
-    {
-        if (battle.CurrentStep != Battle_Step.SelectDirection)
-            return;
-
-        if (isMoving)
-            return;
-
-        spriteRenderer.flipX = true;
-
-        StartCoroutine(Move(
-            Vector3.left * map.TileWidthSize
-        ));
-
-        MoveSellecting();
-    }
-
-    public void OnMoveRight(InputValue value)
-    {
-        if (battle.CurrentStep != Battle_Step.SelectDirection)
-            return;
-
-        if (isMoving)
-            return;
-
-        spriteRenderer.flipX = false;
-
-        StartCoroutine(Move(
-            Vector3.right * map.TileWidthSize
-        ));
-
-        MoveSellecting();
+        Vector3 movement = new Vector3(direction.x * map.TileWidthSize, direction.y * map.TileHeightSize, 0f);
+        StartCoroutine(Move(movement));
     }
 
     private IEnumerator Move(Vector3 movement)
@@ -205,9 +114,6 @@ public class Player_SAndP : MonoBehaviour
         animator.SetState("Idle", true);
 
         isMoving = false;
-
-        // 이동이 끝났으므로 턴
-        MovingOut();
     }
 
     // 효과음 재생 (Inspector에 안 넣었으면 아무것도 안 함)
@@ -236,15 +142,5 @@ public class Player_SAndP : MonoBehaviour
             elapsedTime += Time.deltaTime;
             yield return null;
         }
-    }
-
-    public void MovingOut()
-    {
-        movingOut?.Invoke();
-    }
-
-    public void MoveSellecting()
-    {
-        moveSellecting?.Invoke();
     }
 }

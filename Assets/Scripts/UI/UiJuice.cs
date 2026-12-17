@@ -1,3 +1,5 @@
+// 씬 로드 이벤트에서 화면별 연출을 준비한다. 다른 UI도 이곳에 강조 효과나 짧은 안내 문구를 요청한다.
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -35,6 +37,7 @@ public class UiJuice : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
+    // 새 씬마다 필요한 화면 효과를 다시 연결한다.
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         StartScene(scene.name);

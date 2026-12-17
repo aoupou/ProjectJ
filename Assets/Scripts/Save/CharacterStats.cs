@@ -1,7 +1,9 @@
+// Battle이 피해와 회복을 적용할 때 쓰는 공통 전투 상태다. 플레이어와 적은 각각 별도의 인스턴스를 쓴다. 턴이 끝나면 아이템 효과의 남은 시간을 줄인다.
+
 using UnityEngine;
 using System;
 
-public abstract class CharacterStats
+public sealed class CharacterStats
 {
     public int MaxHp { get; private set; }
     public int CurrentHp { get; private set; }
@@ -18,7 +20,7 @@ public abstract class CharacterStats
     public bool IsInvincible => invincibilityTurns > 0;
     public bool IsDead => CurrentHp == 0;
 
-    protected CharacterStats(int startingHp, int maxHp, int moveRange)
+    public CharacterStats(int startingHp, int maxHp, int moveRange)
     {
         if (maxHp <= 0)
             throw new ArgumentOutOfRangeException(nameof(maxHp));
@@ -47,11 +49,7 @@ public abstract class CharacterStats
         if (!IsInvincible)
             CurrentHp -= Math.Min(damage, CurrentHp);
     }
-    /// <summary>
-    /// 체력 추가 세팅  함수 
-    /// </summary>
-    /// <param name="amount"></param> item.value
-    /// <exception cref="ArgumentOutOfRangeException"></exception>
+    // 회복으로 쓰러진 캐릭터를 되살리지는 않는다. 최대 체력까지만 회복한다.
     public void Heal(int amount)
     {
         if (amount < 0)

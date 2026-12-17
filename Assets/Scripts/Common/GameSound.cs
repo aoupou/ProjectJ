@@ -1,3 +1,5 @@
+// 전투와 UI가 이름으로 요청한 효과음을 재생한다. 씬이 바뀌면 버튼 클릭 소리도 연결한다.
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

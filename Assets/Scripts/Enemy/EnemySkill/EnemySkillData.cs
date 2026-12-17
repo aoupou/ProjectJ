@@ -1,3 +1,5 @@
+// 적 스킬의 범위와 칸별 피해를 담는다. EnemyAi가 범위를 검사하고 Battle이 맞은 칸의 피해를 적용한다.
+
 using System.Collections.Generic;
 using UnityEngine;
 

@@ -1,3 +1,5 @@
+// 무기 효과 종류와 수치를 묶는다. 시트 문자열을 변환하고 PlayerSkills가 효과 값을 읽는다.
+
 using System;
 using System.Reflection;
 using UnityEngine;

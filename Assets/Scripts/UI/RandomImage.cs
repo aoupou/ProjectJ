@@ -1,3 +1,5 @@
+// Start에서 후보 목록 중 하나를 골라 같은 오브젝트의 Image에 표시한다.
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;

@@ -1,3 +1,5 @@
+// Battle이 타격과 착지를 알리면 흔들림과 섬광, 먼지 등을 재생한다. 실제 HP 계산은 Battle이 맡는다.
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -194,6 +196,7 @@ public class BattleJuice : MonoBehaviour
         }
     }
 
+    // 타격 순간에만 시간을 잠시 늦추고 연출이 끝나면 복구한다.
     IEnumerator HitStopAni(float time)
     {
         stopping = true;

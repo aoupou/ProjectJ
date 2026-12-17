@@ -1,3 +1,5 @@
+// Unity가 클릭 대상을 찾을 때 우선 버튼과 설정 창의 상태를 보고 클릭을 통과시킬지 정한다.
+
 using UnityEngine;
 using UnityEngine.UI;
 

@@ -1,9 +1,9 @@
+// 스테이지 그림을 끌어 목표에 놓으면 GoToSTG에 선택 번호를 전달하고 UI_tojo의 표시를 바꾼다.
+
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using TMPro;
 
 public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 
@@ -81,8 +81,6 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
     }
     public void OnEndDrag(PointerEventData eventData) // 드래그 종료
     {
-        RectTransform imageRect = GetComponent<RectTransform>();
-
         Vector3 imageCenter = imageRect.TransformPoint(imageRect.rect.center);
         Vector2 centerInTarget = targetArea.InverseTransformPoint(imageCenter);
 
@@ -126,37 +124,13 @@ public class DragIMG : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
         {
             StgN.gameObject.SetActive(true);
         }
-        STGnSellect();
-        StgN_Off.gameObject.SetActive(false);
-    }
-    void STGnSellect()
-    {
-        switch (stg)
+        // 같은 번호를 출발 버튼과 카드에 전달한다. 0은 아직 스테이지를 지정하지 않은 그림이다.
+        int stageNumber = (int)stg;
+        if (stageNumber >= 1 && stageNumber <= 4)
         {
-            case IMGSTG.stg1:
-                {
-                    Stg.STG1Sellect();
-                    UI.StageTo(UI_tojo.Stage_sellect.stage1);
-                    break;
-                }
-            case IMGSTG.stg2:
-                {
-                    Stg.STG2Sellect();
-                    UI.StageTo(UI_tojo.Stage_sellect.stage2);
-                    break;
-                }
-            case IMGSTG.stg3:
-                {
-                    Stg.STG3Sellect();
-                    UI.StageTo(UI_tojo.Stage_sellect.stage3);
-                    break;
-                }
-            case IMGSTG.stg4:
-                {
-                    Stg.STG4Sellect();
-                    UI.StageTo(UI_tojo.Stage_sellect.stage4);
-                    break;
-                }
+            Stg.SelectStage(stageNumber);
+            UI.ShowStage(stageNumber);
         }
+        StgN_Off.gameObject.SetActive(false);
     }
 }

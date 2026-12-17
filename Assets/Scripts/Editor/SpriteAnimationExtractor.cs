@@ -1,3 +1,5 @@
+// 에디터 창에서 시트의 그림을 분리하고 애니메이션 에셋을 만든다.
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -108,6 +110,7 @@ public class SpriteAnimationExtractor : EditorWindow
         previews.Clear();
     }
 
+    // 창에서 선택한 시트와 설정을 사용해 애니메이션 데이터를 생성한다.
     private void CreateAllAssets()
     {
         int count = 0;

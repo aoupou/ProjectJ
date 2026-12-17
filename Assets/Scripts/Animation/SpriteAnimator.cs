@@ -1,3 +1,5 @@
+// Battle 등이 상태를 지정하면 해당 그림 묶음을 선택한다. Update에서 시간이 지날 때마다 다음 그림을 표시한다.
+
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
@@ -65,10 +67,6 @@ public class SpriteAnimator : MonoBehaviour
 
     /// <summary>컬렉션에 이 상태 이름의 애니메이션이 있는지</summary>
     public bool HasState(string state) => collection != null && collection.Get(state) != null;
-
-    /// <summary>컬렉션의 콤보 단계 목록 (없으면 null)</summary>
-    public System.Collections.Generic.List<SpriteAnimationCollection.ComboStep> GetCombo(string name)
-        => collection != null ? collection.GetCombo(name) : null;
 
     private void Update()
     {

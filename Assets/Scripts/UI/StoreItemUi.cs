@@ -1,3 +1,5 @@
+// 상품을 고르면 상세 정보를 보여 준다. Buy 버튼은 GameSession에 구매를 요청한다.
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -70,7 +72,8 @@ public class StoreItemUi : MonoBehaviour
     /// <summary>
     /// 아이템 구매 버튼 함수 
     /// </summary>
-    public void  Buy()
+    // 상세 창을 연 뒤 잔액이나 구매 조건이 바뀌었을 수 있어 결제 시점에 다시 확인한다.
+    public void Buy()
     {
         if (SelectItem == null)
             return;

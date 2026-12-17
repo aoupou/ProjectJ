@@ -1,3 +1,5 @@
+// 에디터 메뉴에서 시트 내용을 읽어 데이터 에셋에 반영하고 입력용 표도 내보낸다.
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -32,6 +34,7 @@ public static class GoogleSheetImporter
     // ───────── 메뉴 ─────────
 
     [MenuItem("ProjectJ/구글 시트/전부 가져오기", priority = 0)]
+    // 설정에 등록한 시트를 가져온다. 개별 데이터 변환은 종류별 가져오기 함수에서 확인한다.
     private static void ImportAll()
     {
         GoogleSheetSettings settings = GoogleSheetSettings.GetOrCreate();
@@ -855,6 +858,7 @@ public static class GoogleSheetImporter
     // ───────── CSV ─────────
 
     // 따옴표 안의 쉼표 / 줄바꿈 / "" 처리 (RFC 4180)
+    // 내려받은 표를 행과 칸으로 나눠 이후 단계에서 필드별로 읽을 수 있게 한다.
     private static List<string[]> ParseCsv(string text)
     {
         List<string[]> rows = new List<string[]>();

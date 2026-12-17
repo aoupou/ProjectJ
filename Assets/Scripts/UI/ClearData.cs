@@ -1,3 +1,5 @@
+// 스테이지별 보상과 해금 설정을 담는다. Battle이 남긴 이번 전투 결과는 ClearManager가 읽는다.
+
 using System;
 using UnityEngine;
 

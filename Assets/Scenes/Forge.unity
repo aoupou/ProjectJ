@@ -847,8 +847,6 @@ MonoBehaviour:
   upgrade: {fileID: 925364771}
   enchantButton: {fileID: 1832869533}
   selectWeapon: {fileID: 0}
-  Plus: {fileID: 0}
-  ChoiceEnchant: {fileID: 978182998}
   SellectedItem: {fileID: 764525561}
   EnchantName: {fileID: 475247863}
   beadsText: {fileID: 595875257}

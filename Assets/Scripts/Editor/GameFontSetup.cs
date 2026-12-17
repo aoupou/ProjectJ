@@ -1,3 +1,5 @@
+// 에디터 시작 또는 메뉴 실행 때 폰트 에셋을 준비하고 TextMesh Pro 기본 글꼴을 설정한다.
+
 using TMPro;
 using UnityEditor;
 using UnityEngine;

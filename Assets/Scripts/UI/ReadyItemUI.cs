@@ -1,3 +1,5 @@
+// 준비 화면이 시작되면 보유 아이템을 확인하고 표시할 칸의 순서를 정리한다.
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,11 +20,11 @@ public class ReadyItemUI : MonoBehaviour
     {
         for (int i = 0; i < itemDatas.Length; i++)
         {
-            if (Inventory.ItemCount(itemKeys[i]) == 0)
+            int count = Inventory.ItemCount(itemKeys[i]);
+            if (count == 0)
                 itemDatas[i].gameObject.SetActive(false);
             else
             {
-                int count = Inventory.ItemCount(itemKeys[i]);
                 itemDatas[i].gameObject.SetActive(true); // 테스트 창에서 늘렸을 때 다시 보이게
                 ItemCount[i].text = count.ToString() + "개";
             } 
@@ -43,7 +45,7 @@ public class ReadyItemUI : MonoBehaviour
             for (int i = 0; i < itemDatas.Length; i++)
                 slots[i] = itemDatas[i].GetComponent<RectTransform>().anchoredPosition;
 
-            System.Array.Sort(slots, CompareSlot);
+            System.Array.Sort(slots, (a, b) => ItemIconLayout.CompareSlots(a, b, 0.5f));
         }
 
         // 상점이랑 같은 순서 (해금 스테이지 → 이름)
@@ -74,17 +76,6 @@ public class ReadyItemUI : MonoBehaviour
         if (dataA == null || dataB == null) // 데이터 없는 건 뒤로
             return (dataA == null).CompareTo(dataB == null);
 
-        return ShopLockedHide.CompareItems(dataA, dataB);
-    }
-
-    private static int CompareSlot(Vector2 a, Vector2 b) // 위 줄 먼저, 같은 줄이면 왼쪽 먼저
-    {
-        if (Mathf.Abs(a.y - b.y) > 0.5f)
-            return b.y.CompareTo(a.y);
-
-        return a.x.CompareTo(b.x);
+        return ItemIconLayout.CompareItems(dataA, dataB);
     }
 }
-
-
-

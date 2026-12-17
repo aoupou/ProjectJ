@@ -1,3 +1,5 @@
+// 무기 정보 화면이 켜지면 범위 그림을 갱신한다. 피해량을 표시할 문자열도 만든다.
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;

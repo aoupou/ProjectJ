@@ -1,3 +1,5 @@
+// 준비 화면의 장착 칸과 보유 수량 조회를 맡는다. 수량 변경은 GameSession에 전달한다.
+
 using UnityEngine;
 
 public static class Inventory 

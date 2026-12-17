@@ -1,10 +1,11 @@
+// Battle이 종류와 강화 단계에 맞는 무기를 고를 수 있도록 Resources의 무기 목록을 제공한다.
+
 using System.Collections.Generic;
 using UnityEngine;
 
 // Resources/Weapons 폴더의 WeaponData를 전부 불러와서 key(에셋 파일 이름)로 찾아준다
 // 사용: WeaponData data = WeaponDatabase.Get("key");
 //       foreach (WeaponData data in WeaponDatabase.All) { ... }
-//       foreach (WeaponData data in WeaponDatabase.OfType(WeaponType.Magic)) { ... }
 public static class WeaponDatabase
 {
     private static Dictionary<string, WeaponData> all;
@@ -45,21 +46,5 @@ public static class WeaponDatabase
             Load();
             return all.Values;
         }
-    }
-
-    // 같은 종류(weaponType)인 무기만 모아서 돌려준다 (예: Magic → Magic_0, Magic_1)
-    public static List<WeaponData> OfType(WeaponType type)
-    {
-        Load();
-
-        List<WeaponData> result = new List<WeaponData>();
-
-        foreach (WeaponData data in all.Values)
-        {
-            if (data.weaponType == type)
-                result.Add(data);
-        }
-
-        return result;
     }
 }

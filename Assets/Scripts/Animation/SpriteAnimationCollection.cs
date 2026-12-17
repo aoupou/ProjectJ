@@ -1,3 +1,5 @@
+// SpriteAnimator가 상태 이름으로 요청한 애니메이션을 찾아 준다. 그림 묶음이 바뀌면 조회 정보를 갱신한다.
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -35,13 +37,6 @@ public class SpriteAnimationCollection : ScriptableObject
 
     private void OnEnable() => lookup = null;
     private void OnValidate() => lookup = null;
-
-    public List<ComboStep> GetCombo(string name)
-    {
-        foreach (Combo c in combos)
-            if (string.Equals(c.name, name, StringComparison.OrdinalIgnoreCase)) return c.steps;
-        return null;
-    }
 
     public SpriteAnimationData Get(string state)
     {

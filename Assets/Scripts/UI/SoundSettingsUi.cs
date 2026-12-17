@@ -1,3 +1,5 @@
+// 씬 로드 시 설정 창에 음량 조절 UI를 연결한다. 슬라이더 변경을 효과음과 배경음 설정에 반영한다.
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;

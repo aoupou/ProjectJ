@@ -1,3 +1,5 @@
+// 화면 효과와 소리의 조절 값을 모아 둔다. 테스트 패널에서 값을 바꾸거나 기본값으로 되돌린다.
+
 using System.Reflection;
 using UnityEngine;
 
