@@ -1,4 +1,4 @@
-// Unity의 포인터 이벤트에 따라 버튼의 크기와 기울기를 바꾸고 비활성화할 때 복원한다.
+// 버튼 손맛: 마우스 올리면 커지고 누르면 기울어짐 (꺼지면 원래대로)
 
 using UnityEngine;
 using UnityEngine.EventSystems;

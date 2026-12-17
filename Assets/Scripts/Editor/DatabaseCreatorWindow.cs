@@ -1,4 +1,4 @@
-// 에디터에서 데이터 구조를 정의해 C# 파일을 만들거나 기존 클래스에 필드를 추가한다.
+// 에디터 창: 데이터 구조 적으면 C# 파일 만들어주거나 있는 클래스에 변수 추가
 
 using System;
 using System.Collections.Generic;
@@ -48,7 +48,7 @@ public class DatabaseCreatorWindow : EditorWindow
     [SerializeField] private int mode;
     [SerializeField] private string targetType; // 칸을 추가할 데이터 (FullName)
 
-    private static readonly string[] Modes = { "새 데이터베이스 만들기", "기존 데이터베이스에 칸 추가" };
+    private static string[] Modes = { "새 데이터베이스 만들기", "기존 데이터베이스에 칸 추가" };
     private string sourcePath; // targetType이 적힌 파일 (못 찾으면 null)
     private string sourceFor;  // sourcePath를 찾은 targetType
 
@@ -57,13 +57,13 @@ public class DatabaseCreatorWindow : EditorWindow
     private List<TypeOption> options;
     private string[] optionLabels;
 
-    private static readonly Regex Identifier = new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
-    private static readonly Regex Number = new Regex(@"-?\d+(\.\d+)?([eE][-+]?\d+)?");
+    private static Regex Identifier = new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+    private static Regex Number = new Regex(@"-?\d+(\.\d+)?([eE][-+]?\d+)?");
 
     // 칸 이름으로 못 쓰는 것: C# 예약어 + ScriptableObject가 이미 가진 이름 + key(파일 이름으로 씀)
-    private static readonly HashSet<string> ReservedFieldNames = new HashSet<string> { "name", "hideFlags", "key" };
+    private static HashSet<string> ReservedFieldNames = new HashSet<string> { "name", "hideFlags", "key" };
 
-    private static readonly HashSet<string> Keywords = new HashSet<string>
+    private static HashSet<string> Keywords = new HashSet<string>
     {
         "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class", "const",
         "continue", "decimal", "default", "delegate", "do", "double", "else", "enum", "event", "explicit", "extern",
@@ -84,7 +84,9 @@ public class DatabaseCreatorWindow : EditorWindow
     private void OnEnable()
     {
         if (fields.Count == 0)
+        {
             ResetFields();
+        }
 
         BuildOptions();
 
@@ -146,12 +148,16 @@ public class DatabaseCreatorWindow : EditorWindow
         foreach (Type type in TypeCache.GetTypesWithAttribute<GameDatabaseAttribute>().OrderBy(t => t.Name))
         {
             if (typeof(ScriptableObject).IsAssignableFrom(type) && !type.IsAbstract)
+            {
                 Add($"데이터/{type.Name} ({Info(type).DisplayName})", type);
+            }
         }
 
         // 프로젝트에 있는 enum (예: ItemEffectType)
         foreach (Type type in ProjectEnums())
+        {
             Add("enum/" + CodeName(type), type);
+        }
 
         optionLabels = options.Select(o => o.Label).ToArray();
     }
@@ -200,11 +206,26 @@ public class DatabaseCreatorWindow : EditorWindow
 
     private static string DefaultHint(Type type)
     {
-        if (type == typeof(Vector2) || type == typeof(Vector2Int)) return "x, y";
-        if (type == typeof(Vector3) || type == typeof(Vector3Int)) return "x, y, z";
-        if (type == typeof(Color)) return "#RRGGBB";
-        if (type == typeof(bool)) return "true / false";
-        if (type.IsEnum) return Enum.GetNames(type).FirstOrDefault() ?? "";
+        if (type == typeof(Vector2) || type == typeof(Vector2Int))
+        {
+            return "x, y";
+        }
+        if (type == typeof(Vector3) || type == typeof(Vector3Int))
+        {
+            return "x, y, z";
+        }
+        if (type == typeof(Color))
+        {
+            return "#RRGGBB";
+        }
+        if (type == typeof(bool))
+        {
+            return "true / false";
+        }
+        if (type.IsEnum)
+        {
+            return Enum.GetNames(type).FirstOrDefault() ?? "";
+        }
         return "";
     }
 
@@ -221,7 +242,9 @@ public class DatabaseCreatorWindow : EditorWindow
             mode = newMode;
 
             if (mode == 0)
+            {
                 ResetFields();
+            }
             else
             {
                 fields.Clear();
@@ -234,9 +257,13 @@ public class DatabaseCreatorWindow : EditorWindow
         EditorGUILayout.Space();
 
         if (mode == 0)
+        {
             DrawCreate();
+        }
         else
+        {
             DrawAppend();
+        }
 
         EditorGUILayout.EndScrollView();
     }
@@ -270,12 +297,16 @@ public class DatabaseCreatorWindow : EditorWindow
         List<string> errors = Validate();
 
         foreach (string error in errors)
+        {
             EditorGUILayout.HelpBox(error, MessageType.Warning);
+        }
 
         using (new EditorGUI.DisabledScope(errors.Count > 0))
         {
             if (GUILayout.Button("만들기", GUILayout.Height(30)))
+            {
                 Create();
+            }
         }
     }
 
@@ -292,7 +323,9 @@ public class DatabaseCreatorWindow : EditorWindow
         int index = Array.FindIndex(types, t => t.FullName == targetType);
 
         if (index < 0)
+        {
             index = 0;
+        }
 
         index = EditorGUILayout.Popup("데이터베이스", index, types.Select(t => $"{Info(t).DisplayName} ({t.Name})").ToArray());
         Type type = types[index];
@@ -304,13 +337,20 @@ public class DatabaseCreatorWindow : EditorWindow
             sourceFor = targetType;
         }
 
-        EditorGUILayout.LabelField("파일", sourcePath ?? "못 찾음");
+        string fileText = "못 찾음";
+        if (sourcePath != null)
+        {
+            fileText = sourcePath;
+        }
+        EditorGUILayout.LabelField("파일", fileText);
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("지금 있는 칸", EditorStyles.boldLabel);
 
         foreach (FieldInfo field in ExistingFields(type))
+        {
             EditorGUILayout.LabelField($"  {field.Name}", TypeLabel(field.FieldType));
+        }
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("추가할 칸  (맨 아래에 추가됨, 기존 데이터는 기본값으로 채워짐)", EditorStyles.boldLabel);
@@ -319,22 +359,30 @@ public class DatabaseCreatorWindow : EditorWindow
         List<string> errors = new List<string>();
 
         if (sourcePath == null)
+        {
             errors.Add("이 데이터가 적힌 파일을 Assets 안에서 못 찾았어요");
+        }
 
         if (fields.Count == 0)
+        {
             errors.Add("칸을 하나 이상 추가해주세요");
+        }
 
         HashSet<string> existing = new HashSet<string>(
             type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Select(f => f.Name));
         ValidateFields(errors, existing, type.Name);
 
         foreach (string error in errors)
+        {
             EditorGUILayout.HelpBox(error, MessageType.Warning);
+        }
 
         using (new EditorGUI.DisabledScope(errors.Count > 0))
         {
             if (GUILayout.Button("추가", GUILayout.Height(30)))
+            {
                 AppendFields(type);
+            }
         }
     }
 
@@ -357,7 +405,9 @@ public class DatabaseCreatorWindow : EditorWindow
     private static string TypeLabel(Type type)
     {
         if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>))
+        {
             return $"List<{TypeLabel(type.GetGenericArguments()[0])}>";
+        }
 
         switch (type.Name)
         {
@@ -432,7 +482,9 @@ public class DatabaseCreatorWindow : EditorWindow
             string hint = DefaultHint(option.Type);
 
             if (field.defaultValue.Length == 0 && hint.Length > 0 && Event.current.type == EventType.Repaint)
+            {
                 EditorStyles.centeredGreyMiniLabel.Draw(c[3], hint, false, false, false, false);
+            }
         }
 
         field.description = EditorGUI.TextField(c[4], field.description);
@@ -449,10 +501,14 @@ public class DatabaseCreatorWindow : EditorWindow
         get
         {
             if (Regex.IsMatch(className, "(s|x|sh|ch)$"))
+            {
                 return className + "es";
+            }
 
             if (Regex.IsMatch(className, "[^aeiouAEIOU]y$"))
+            {
                 return className.Substring(0, className.Length - 1) + "ies";
+            }
 
             return className + "s";
         }
@@ -463,19 +519,31 @@ public class DatabaseCreatorWindow : EditorWindow
         List<string> errors = new List<string>();
 
         if (className.Length == 0)
+        {
             errors.Add("영문 이름을 적어주세요 (예: Weapon)");
+        }
         else if (!Identifier.IsMatch(className) || !char.IsUpper(className[0]))
+        {
             errors.Add("영문 이름은 대문자로 시작하고 영문 / 숫자만 쓸 수 있어요 (예: Weapon)");
+        }
         else if (TypeExists(className + "Data") || TypeExists(className + "Database") || Directory.Exists(ScriptFolder))
+        {
             errors.Add($"'{className}'은(는) 이미 있는 이름이에요");
+        }
 
         if (displayName.Length == 0)
+        {
             errors.Add("한글 이름을 적어주세요 (예: 무기)");
+        }
         else if (TypeCache.GetTypesWithAttribute<GameDatabaseAttribute>().Any(t => Info(t).DisplayName == displayName))
+        {
             errors.Add($"'{displayName}' 데이터베이스가 이미 있어요");
+        }
 
         if (fields.Count == 0)
+        {
             errors.Add("칸을 하나 이상 추가해주세요");
+        }
 
         ValidateFields(errors, new HashSet<string>(), className + "Data");
         return errors;
@@ -495,21 +563,33 @@ public class DatabaseCreatorWindow : EditorWindow
             }
 
             if (!Identifier.IsMatch(field.name))
+            {
                 errors.Add($"칸 이름 '{field.name}': 영문 / 숫자 / _만 쓸 수 있고 숫자로 시작하면 안 돼요");
+            }
             else if (ReservedFieldNames.Contains(field.name) || IsKeyword(field.name) || field.name == typeName)
+            {
                 errors.Add($"칸 이름 '{field.name}'은(는) 쓸 수 없는 이름이에요");
+            }
             else if (existing.Contains(field.name))
+            {
                 errors.Add($"칸 '{field.name}'은(는) 이미 있어요");
+            }
             else if (!names.Add(field.name))
+            {
                 errors.Add($"칸 이름 '{field.name}'이(가) 두 번 있어요");
+            }
 
             TypeOption option = OptionOf(field);
 
             if (option == null)
+            {
                 errors.Add($"'{field.name}' 형식 '{field.type}'을(를) 찾을 수 없어요. 형식을 다시 골라주세요");
+            }
             else if (field.defaultValue.Trim().Length > 0 && DefaultLiteral(option.Type, field.defaultValue) == null)
+            {
                 errors.Add($"'{field.name}' 기본값 '{field.defaultValue}'은(는) {option.Code}(으)로 못 읽어요"
                            + (DefaultHint(option.Type).Length > 0 ? $" (예: {DefaultHint(option.Type)})" : ""));
+            }
         }
     }
 
@@ -530,19 +610,29 @@ public class DatabaseCreatorWindow : EditorWindow
         CultureInfo inv = CultureInfo.InvariantCulture;
 
         if (type == typeof(string))
+        {
             return "\"" + Escape(text) + "\"";
+        }
 
         if (type == typeof(int))
+        {
             return int.TryParse(value, NumberStyles.Integer, inv, out int i) ? i.ToString(inv) : null;
+        }
 
         if (type == typeof(long))
+        {
             return long.TryParse(value, NumberStyles.Integer, inv, out long l) ? l.ToString(inv) + "L" : null;
+        }
 
         if (type == typeof(float))
+        {
             return float.TryParse(value, NumberStyles.Float, inv, out float f) ? Float(f) : null;
+        }
 
         if (type == typeof(double))
+        {
             return double.TryParse(value, NumberStyles.Float, inv, out double d) ? d.ToString("R", inv) + "d" : null;
+        }
 
         if (type == typeof(bool))
         {
@@ -589,7 +679,9 @@ public class DatabaseCreatorWindow : EditorWindow
                     .FirstOrDefault() as InspectorNameAttribute;
 
                 if (value.Equals(name, StringComparison.OrdinalIgnoreCase) || (label != null && value == label.displayName))
+                {
                     return $"{CodeName(type)}.{name}";
+                }
             }
 
             return null;
@@ -608,7 +700,9 @@ public class DatabaseCreatorWindow : EditorWindow
         MatchCollection matches = Number.Matches(text);
 
         if (matches.Count == 0)
+        {
             return null;
+        }
 
         return matches.Cast<Match>().Select(m => float.Parse(m.Value, CultureInfo.InvariantCulture)).ToArray();
     }
@@ -620,7 +714,7 @@ public class DatabaseCreatorWindow : EditorWindow
 
     // ───────── 만들기 ─────────
 
-    // 입력한 데이터 정의를 소스 코드로 변환해 프로젝트에 기록한다.
+    // 적은 내용으로 코드 만들어서 파일로 저장
     private void Create()
     {
         Directory.CreateDirectory(ScriptFolder);
@@ -628,7 +722,9 @@ public class DatabaseCreatorWindow : EditorWindow
         File.WriteAllText($"{ScriptFolder}/{className}Database.cs", BuildDatabaseScript());
 
         if (!AssetDatabase.IsValidFolder(DataFolder))
+        {
             AssetDatabase.CreateFolder("Assets/Resources", FolderName);
+        }
 
         GoogleSheetSettings.GetOrCreate().AddOtherSheet(className + "Data");
 
@@ -652,7 +748,9 @@ public class DatabaseCreatorWindow : EditorWindow
         StringBuilder code = new StringBuilder();
 
         if (fields.Any(f => f.list))
+        {
             code.Append("using System.Collections.Generic;\n");
+        }
 
         code.Append("using UnityEngine;\n\n");
         code.Append($"// {displayName} 하나의 정보 (ProjectJ → 데이터베이스 → 새 데이터베이스 만들기로 생성)\n");
@@ -664,7 +762,9 @@ public class DatabaseCreatorWindow : EditorWindow
         code.Append($"public class {className}Data : ScriptableObject\n{{\n");
 
         foreach (Field field in fields)
+        {
             code.Append(FieldCode(field, "    "));
+        }
 
         code.Append("}\n");
         return code.ToString();
@@ -677,22 +777,34 @@ public class DatabaseCreatorWindow : EditorWindow
         StringBuilder code = new StringBuilder();
 
         if (field.description.Trim().Length > 0)
+        {
             code.Append($"{indent}[Tooltip(\"{Escape(field.description.Trim())}\")]\n");
+        }
 
         if (option.Multiline)
+        {
             code.Append($"{indent}[TextArea]\n");
+        }
 
         string type = field.list ? $"List<{option.Code}>" : option.Code;
         string value = "";
 
         if (field.list)
+        {
             value = $" = new List<{option.Code}>()";
+        }
         else if (field.defaultValue.Trim().Length > 0)
+        {
             value = " = " + DefaultLiteral(option.Type, field.defaultValue);
+        }
         else if (option.Type == typeof(AnimationCurve))
+        {
             value = " = AnimationCurve.Linear(0f, 0f, 1f, 1f)";
+        }
         else if (option.Type == typeof(Color))
+        {
             value = " = Color.white"; // 기본 (0,0,0,0)은 투명이라 안 보임
+        }
 
         code.Append($"{indent}public {type} {field.name}{value};\n");
         return code.ToString();
@@ -708,7 +820,9 @@ public class DatabaseCreatorWindow : EditorWindow
         foreach (string path in Directory.GetFiles("Assets", "*.cs", SearchOption.AllDirectories))
         {
             if (pattern.IsMatch(File.ReadAllText(path)))
+            {
                 return path.Replace('\\', '/');
+            }
         }
 
         return null;
@@ -744,7 +858,9 @@ public class DatabaseCreatorWindow : EditorWindow
         text = braceOnOwnLine ? text.Insert(closeLineStart, added) : text.Insert(close, newline + added);
 
         if (fields.Any(f => f.list) && !Regex.IsMatch(text, @"using\s+System\.Collections\.Generic\s*;"))
+        {
             text = "using System.Collections.Generic;" + newline + text;
+        }
 
         File.WriteAllText(sourcePath, text, new UTF8Encoding(bom));
 
@@ -782,12 +898,16 @@ public static class #DB#
     private static void Load()
     {
         if (all != null)
+        {
             return;
+        }
 
         all = new Dictionary<string, #DATA#>();
 
         foreach (#DATA# data in Resources.LoadAll<#DATA#>(""#FOLDER#""))
+        {
             all[data.name] = data;
+        }
     }
 
     public static #DATA# Get(string key)
@@ -795,7 +915,9 @@ public static class #DB#
         Load();
 
         if (string.IsNullOrEmpty(key))
+        {
             return null;
+        }
 
         all.TryGetValue(key, out #DATA# data);
         return data;

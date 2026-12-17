@@ -112,7 +112,7 @@ public class Battle : MonoBehaviour
         juice = gameObject.AddComponent<BattleJuice>();
         juice.Setup(this, map, playerFlowers);
 
-        BgmPlayer.PlayByName(map.MapName); // 스테이지 보스 배경음 (Resources/Bgm/Stg1 ~ Stg4)
+        BgmPlayer.PlayBgmByName(map.MapName); // 스테이지 보스 배경음 (Resources/Bgm/Stg1 ~ Stg4)
 
         // 판 칸 연출 (마우스 올린 칸, 클릭 테두리)
         BattleTileFx tileFx = gameObject.AddComponent<BattleTileFx>();
@@ -334,7 +334,7 @@ public class Battle : MonoBehaviour
     private IEnumerator SpearAdvanceAni(int x, int y, Player_SAndP player, Vector3 moveTile) // 창 전진용 이동 애니메이션 (턴 종료는 공격 이펙트 쪽에서 함)
     {
         playerMoving = true;
-        GameSound.Play("PlayerMove", 0.8f);
+        SfxPlayer.Play("PlayerMove", 0.8f);
         spriteAnimator.SetState("WalkingOff", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 
@@ -502,7 +502,7 @@ public class Battle : MonoBehaviour
 
     private IEnumerator EnemyMoveAni(Vector3 target, int tileX, int tileY) // 플레이어처럼 사라졌다가 다음 칸에서 나타남
     {
-        GameSound.Play(map.MapName + "EnemyMove", 1f); // 스테이지별 적 이동 소리 (Stg3EnemyMove 등, 없으면 조용)
+        SfxPlayer.Play(map.MapName + "EnemyMove", 1f); // 스테이지별 적 이동 소리 (Stg3EnemyMove 등, 없으면 조용)
 
         enemyMoving = true;
         SpriteAnimator anim = EnemyAnimator();
@@ -585,7 +585,7 @@ public class Battle : MonoBehaviour
         }
 
         battlePreview.PaintEnemyAttack(tiles);
-        GameSound.Play(map.MapName + "EnemyAttack", 1.5f); // 스테이지별 적 공격 소리 (Stg1EnemyAttack 등)
+        SfxPlayer.Play(map.MapName + "EnemyAttack", 1.5f); // 스테이지별 적 공격 소리 (Stg1EnemyAttack 등)
 
         // 확정된 공격 범위와 이동이 끝난 플레이어의 타일을 비교한다.
         int damage = 0;
@@ -716,7 +716,7 @@ public class Battle : MonoBehaviour
         StartCoroutine(EnemyDamageShow(followUpDamage));
         juice.Shake(juice.bigShakeStrength); // 추가타는 항상 크게
         ShowFloatText(enemyTranform, "추가공격!", new Color(0.55f, 0.25f, 0.85f));
-        GameSound.Play("Sword", 1.2f);
+        SfxPlayer.Play("Sword", 1.2f);
 
         followUpDamage = 0;
     }
@@ -782,7 +782,7 @@ public class Battle : MonoBehaviour
     private IEnumerator AnimatePlayerMove(Vector3 destination, Vector3? exitPosition)
     {
         playerMoving = true;
-        GameSound.Play("PlayerMove", 0.8f);
+        SfxPlayer.Play("PlayerMove", 0.8f);
         spriteAnimator.SetState("WalkingOff", true);
         yield return new WaitForSeconds(spriteAnimator.Duration);
 

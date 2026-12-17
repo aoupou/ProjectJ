@@ -1,4 +1,4 @@
-// Unity의 OnDrop 이벤트에서 받은 아이템을 Inventory에 장착하고 해제 버튼으로 칸을 비운다.
+// 장착 칸: 아이템 끌어다 놓으면(OnDrop) 장착, 누르면 해제
 
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,11 +10,11 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
     [SerializeField] private int slotIndex;  // 몇 번째 칸인지 (0, 1, 2)
     [SerializeField] private Image slotIcon; // 칸 안에 보여줄 아이콘 (자식 ItemIcon)
 
-    private ItemHover hover; // 마우스 올리면 아이콘 회색 + 툴팁
+    private ItemHoverTint hover; // 마우스 올리면 아이콘 회색 + 툴팁
 
     private void Start()
     {
-        hover = gameObject.AddComponent<ItemHover>();
+        hover = gameObject.AddComponent<ItemHoverTint>();
         hover.targetImage = slotIcon;
 
         ShowSlot();
@@ -23,7 +23,7 @@ public class EquipSlotDrop : MonoBehaviour, IDropHandler
     public void OnDrop(PointerEventData eventData) // 이 칸 위에서 드래그를 놓았을 때
     {
         ReadyItemDrag drag = eventData.pointerDrag.GetComponent<ReadyItemDrag>();
-        GameSound.Play("Paper"); // 장착 칸에 놓는 소리
+        SfxPlayer.Play("Paper"); // 장착 칸에 놓는 소리
 
         if (drag == null) // 아이템 아이콘이 아니면 무시
         {

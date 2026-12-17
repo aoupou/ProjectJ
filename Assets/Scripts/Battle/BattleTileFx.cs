@@ -1,4 +1,4 @@
-// Battle이 시작할 때 붙이는 컴포넌트다. 마우스로 가리킨 칸과 클릭 성공 여부를 테두리로 표시한다.
+// 전투 시작할 때 Battle이 붙임. 마우스 올린 칸이랑 클릭한 칸 테두리 표시
 
 using System.Collections;
 using UnityEngine;
@@ -115,7 +115,9 @@ public class BattleTileFx : MonoBehaviour
         }
 
         if (!preview.TryMouseTile(out int x, out int y))
+        {
             return false;
+        }
 
         tile = new Vector2Int(x, y);
         return true;

@@ -1,4 +1,4 @@
-// SpriteAnimator가 상태 이름으로 요청한 애니메이션을 찾아 준다. 그림 묶음이 바뀌면 조회 정보를 갱신한다.
+// 상태 이름(Idle, WalkingOn 등)으로 애니메이션 찾아줌. 그림 묶음 바뀌면 목록 다시 만듦
 
 using System;
 using System.Collections.Generic;
@@ -35,18 +35,43 @@ public class SpriteAnimationCollection : ScriptableObject
 
     private Dictionary<string, SpriteAnimationData> lookup;
 
-    private void OnEnable() => lookup = null;
-    private void OnValidate() => lookup = null;
+    private void OnEnable()
+    {
+        lookup = null; // 다시 만들게 비움
+    }
+
+    private void OnValidate()
+    {
+        lookup = null; // 인스펙터에서 바꾸면 다시 만들게 비움
+    }
 
     public SpriteAnimationData Get(string state)
     {
+        // 처음 부를 때 이름 → 애니메이션 목록 만들어둠
         if (lookup == null)
         {
             lookup = new Dictionary<string, SpriteAnimationData>(StringComparer.OrdinalIgnoreCase);
+
             foreach (Entry e in entries)
+            {
                 if (!string.IsNullOrEmpty(e.state) && e.animation != null)
+                {
                     lookup[e.state] = e.animation;
+                }
+            }
         }
-        return state != null && lookup.TryGetValue(state, out var anim) ? anim : null;
+
+        if (state == null)
+        {
+            return null;
+        }
+
+        SpriteAnimationData anim;
+        if (lookup.TryGetValue(state, out anim))
+        {
+            return anim;
+        }
+
+        return null;
     }
 }

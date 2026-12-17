@@ -1,4 +1,4 @@
-// 공격 기준점에서 떨어진 거리와 한 칸의 피해량을 묶는다. 시트 가져오기와 공격 범위 계산에 쓰인다.
+// 공격 칸 하나: 기준점에서 얼마나 떨어졌는지 + 데미지
 
 using System;
 using System.Text.RegularExpressions;
@@ -14,7 +14,7 @@ public struct AttackCell : ISheetCell
     [Tooltip("이 칸의 데미지")]
     public int damage;
 
-    // 적 AI와 전투 연출이 쓰는 방향 번호를 타일 방향으로 바꾼다.
+    // 방향 번호(0 위, 1 아래, 2 오른쪽, 3 왼쪽)를 칸 방향으로
     public static Vector2Int Direction(int index)
     {
         switch (index)
@@ -26,19 +26,25 @@ public struct AttackCell : ISheetCell
         }
     }
 
-    // 무기와 적 스킬은 위를 기준으로 저장된다. 미리보기, AI 탐색, 피해 판정에서 같은 칸을 사용한다.
+    // 무기, 적 스킬은 위 방향 기준으로 저장돼 있어서 방향대로 돌림 (미리보기, 적 AI, 데미지 다 이거 씀)
     public Vector2Int RotatedOffset(Vector2Int direction)
     {
         if (direction == Vector2Int.down)
+        {
             return new Vector2Int(-cell.x, -cell.y);
+        }
         if (direction == Vector2Int.right)
+        {
             return new Vector2Int(cell.y, -cell.x);
+        }
         if (direction == Vector2Int.left)
+        {
             return new Vector2Int(-cell.y, cell.x);
+        }
         return cell;
     }
 
-    private static readonly Regex Format = new Regex(@"^\(?\s*(-?\d+)\s*,\s*(-?\d+)\s*\)?\s*:\s*(-?\d+)$");
+    private static Regex Format = new Regex(@"^\(?\s*(-?\d+)\s*,\s*(-?\d+)\s*\)?\s*:\s*(-?\d+)$");
 
     public bool TryParse(string text, out string error)
     {

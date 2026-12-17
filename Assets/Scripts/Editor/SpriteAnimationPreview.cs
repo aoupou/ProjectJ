@@ -1,4 +1,4 @@
-// 인스펙터에서 SpriteAnimationData의 현재 프레임을 골라 재생 모습을 미리 그린다.
+// SpriteAnimationData 인스펙터에서 움직이는 거 미리보기
 
 using UnityEditor;
 using UnityEngine;
@@ -7,7 +7,10 @@ public static class SpriteAnimationPreview
 {
     public static Sprite CurrentFrame(SpriteAnimationData data)
     {
-        if (data == null || data.sprites == null || data.sprites.Length == 0) return null;
+        if (data == null || data.sprites == null || data.sprites.Length == 0)
+        {
+            return null;
+        }
         int count = data.sprites.Length;
         int frame = (int)(EditorApplication.timeSinceStartup * Mathf.Max(0.01f, data.framesPerSecond));
         frame = data.loop ? frame % count : Mathf.Min(frame % (count + 1), count - 1);
@@ -18,7 +21,10 @@ public static class SpriteAnimationPreview
     {
         EditorGUI.DrawRect(rect, new Color(0.16f, 0.16f, 0.16f));
         Sprite s = CurrentFrame(data);
-        if (s == null || s.texture == null) return;
+        if (s == null || s.texture == null)
+        {
+            return;
+        }
 
         Rect tr = s.textureRect;
         Texture2D tex = s.texture;
@@ -28,7 +34,10 @@ public static class SpriteAnimationPreview
         float left = 0, right = 0, up = 0, down = 0;
         foreach (Sprite f in data.sprites)
         {
-            if (f == null) continue;
+            if (f == null)
+            {
+                continue;
+            }
             Vector2 pv = f.pivot;
             left = Mathf.Max(left, pv.x);
             right = Mathf.Max(right, f.rect.width - pv.x);
@@ -63,11 +72,15 @@ public class SpriteAnimationDataEditor : Editor
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
-        var data = (SpriteAnimationData)target;
+        SpriteAnimationData data = (SpriteAnimationData)target;
         EditorGUILayout.Space();
         Rect r = GUILayoutUtility.GetRect(0, 160, GUILayout.ExpandWidth(true));
         SpriteAnimationPreview.Draw(r, data);
-        int n = data.sprites?.Length ?? 0;
+        int n = 0;
+        if (data.sprites != null)
+        {
+            n = data.sprites.Length;
+        }
         EditorGUILayout.LabelField($"{n} frames / {(n / Mathf.Max(0.01f, data.framesPerSecond)):0.00}s");
     }
 }

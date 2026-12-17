@@ -1,4 +1,4 @@
-// 씬 로드 이벤트에서 해금 조건을 확인해 잠긴 상품과 그 상품의 클릭 영역을 함께 숨긴다.
+// 상점에서 아직 안 풀린 상품 숨김 (버튼도 같이)
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -45,7 +45,7 @@ public static class ShopLockedHide
         List<ItemData> itemDatas = new List<ItemData>();
         List<List<Button>> covers = new List<List<Button>>();
 
-        var layout = new ItemIconLayout();
+        ItemIconLayout layout = new ItemIconLayout();
         foreach (Image image in images)
         {
             if (image.sprite == null || image.gameObject.scene != scene)
@@ -79,7 +79,7 @@ public static class ShopLockedHide
             slots.Add(image.rectTransform.anchoredPosition);
         }
 
-        slots.Sort((a, b) => ItemIconLayout.CompareSlots(a, b, 10f));
+        slots.Sort(CompareSlot);
 
         // 3. 해금 스테이지 순서로 아이템 줄 세우기
         List<int> order = new List<int>();
@@ -89,7 +89,19 @@ public static class ShopLockedHide
             order.Add(i);
         }
 
-        order.Sort((a, b) => ItemIconLayout.CompareItems(itemDatas[a], itemDatas[b]));
+        // 앞에서부터 하나씩 보면서 자리 바꾸기 (해금 스테이지 → 이름 순)
+        for (int i = 0; i < order.Count; i++)
+        {
+            for (int j = i + 1; j < order.Count; j++)
+            {
+                if (ItemIconLayout.CompareItems(itemDatas[order[j]], itemDatas[order[i]]) < 0)
+                {
+                    int temp = order[i];
+                    order[i] = order[j];
+                    order[j] = temp;
+                }
+            }
+        }
 
         // 4. 앞 칸부터 채움 (그림 위 버튼도 같이 옮김), 해금 안 된 건 끔
         for (int n = 0; n < order.Count; n++)
@@ -117,18 +129,28 @@ public static class ShopLockedHide
         }
     }
 
-    // 잠긴 상품은 겹친 버튼을 모두 숨겨야 클릭이 남지 않는다.
+    static int CompareSlot(Vector2 a, Vector2 b)
+    {
+        return ItemIconLayout.CompareSlots(a, b, 10f);
+    }
+
+    // 잠긴 상품 위에 있는 버튼 다 숨겨야 안 눌림
     static List<Button> CoverButtons(Image image, Button[] buttons, ItemIconLayout layout)
     {
-        var result = new List<Button>();
+        List<Button> result = new List<Button>();
         layout.MeasureIcon(image.rectTransform);
         foreach (Button button in buttons)
         {
             if (button.gameObject.scene != image.gameObject.scene || button.gameObject == image.gameObject)
+            {
                 continue;
+            }
 
-            if (layout.CoversIcon(button.GetComponent<RectTransform>(), out _))
+            float coverArea;
+            if (layout.CoversIcon(button.GetComponent<RectTransform>(), out coverArea))
+            {
                 result.Add(button);
+            }
         }
         return result;
     }

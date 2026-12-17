@@ -1,4 +1,4 @@
-// 씬 로드 시 설정 창에 음량 조절 UI를 연결한다. 슬라이더 변경을 효과음과 배경음 설정에 반영한다.
+// 설정창 소리 크기 슬라이더 (효과음, 배경음). 바꾸면 바로 적용되고 저장됨
 
 using TMPro;
 using UnityEngine;
@@ -20,7 +20,7 @@ public class SoundSettingsUi : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        GameSound.volume = PlayerPrefs.GetFloat("SfxVolume", 1f);
+        SfxPlayer.sfxVolume = PlayerPrefs.GetFloat("SfxVolume", 1f);
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -113,8 +113,8 @@ public class SoundSettingsUi : MonoBehaviour
         Vector3 windowScale = window.localScale;
         panelRect.localScale = new Vector3(1f / windowScale.x, 1f / windowScale.y, 1f);
 
-        MakeRow(panelRect, "효과음", 0f, GameSound.volume, ChangeSfx);
-        MakeRow(panelRect, "배경음", -55f, BgmPlayer.volume, ChangeBgm);
+        MakeRow(panelRect, "효과음", 0f, SfxPlayer.sfxVolume, ChangeSfx);
+        MakeRow(panelRect, "배경음", -55f, BgmPlayer.bgmVolume, ChangeBgm);
 
         // 모든 설정창에 새 게임 버튼
         panelRect.sizeDelta = new Vector2(620f, 175f);
@@ -171,14 +171,14 @@ public class SoundSettingsUi : MonoBehaviour
 
     static void ChangeSfx(float value)
     {
-        GameSound.volume = value;
+        SfxPlayer.sfxVolume = value;
         PlayerPrefs.SetFloat("SfxVolume", value);
         PlayerPrefs.Save();
     }
 
     static void ChangeBgm(float value)
     {
-        BgmPlayer.volume = value;
+        BgmPlayer.bgmVolume = value;
         PlayerPrefs.SetFloat("BgmVolume", value);
         PlayerPrefs.Save();
     }
@@ -250,7 +250,11 @@ public class SoundSettingsUi : MonoBehaviour
         slider.value = value;
 
         slider.onValueChanged.AddListener(onChange);
-        slider.onValueChanged.AddListener(changed => percent.text = Percent(changed));
+
+        // 퍼센트 글자도 같이 바꿈
+        SliderPercent percentText = slider.gameObject.AddComponent<SliderPercent>();
+        percentText.text = percent;
+        slider.onValueChanged.AddListener(percentText.Show);
     }
 
     static string Percent(float value)
@@ -298,5 +302,16 @@ public class SoundSettingsUi : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
         return text;
+    }
+}
+
+// 슬라이더 옆 퍼센트 글자
+public class SliderPercent : MonoBehaviour
+{
+    public TMP_Text text;
+
+    public void Show(float value)
+    {
+        text.text = Mathf.RoundToInt(value * 100f) + "%";
     }
 }

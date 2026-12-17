@@ -1,4 +1,4 @@
-// 화면 요소가 떨어지거나 흔들리는 동안 코루틴으로 위치와 크기를 바꾸고 원래 상태로 되돌린다.
+// 종이 떨어지기, 흔들리기 같은 UI 연출 (코루틴, 끝나면 원래대로)
 
 using System.Collections;
 using UnityEngine;

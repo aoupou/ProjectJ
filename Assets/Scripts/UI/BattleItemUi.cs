@@ -78,9 +78,9 @@ public class BattleItemUi : MonoBehaviour
         itemManager.ItemUse(slotIndex);
     }
 
-    private ItemHover SlotHover(int slot) // 아이템 칸(아이콘 부모)에 붙은 ItemHover
+    private ItemHoverTint SlotHover(int slot) // 아이템 칸(아이콘 부모)에 붙은 ItemHoverTint
     {
-        return itemIcons[slot].transform.parent.GetComponent<ItemHover>();
+        return itemIcons[slot].transform.parent.GetComponent<ItemHoverTint>();
     }
 
     private void RefreshSlots()
@@ -98,10 +98,10 @@ public class BattleItemUi : MonoBehaviour
             icon.SetActive(item != null);
 
             // 포인터는 부모 칸이 받고 색은 자식 아이콘에 적용한다.
-            ItemHover hover = SlotHover(slot);
+            ItemHoverTint hover = SlotHover(slot);
 
             if (hover == null)
-                hover = icon.transform.parent.gameObject.AddComponent<ItemHover>();
+                hover = icon.transform.parent.gameObject.AddComponent<ItemHoverTint>();
 
             hover.itemKey = item != null ? item.name : null;
             if (image != null)
@@ -110,7 +110,7 @@ public class BattleItemUi : MonoBehaviour
                 hover.CaptureInitialColor(image);
                 hover.changeColor = true;
                 if (hover.IsHovered)
-                    image.color = ItemHover.HoverTint;
+                    image.color = ItemHoverTint.HoverTint;
             }
         }
         RefreshGuide();

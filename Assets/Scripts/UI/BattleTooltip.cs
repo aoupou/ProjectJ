@@ -1,5 +1,5 @@
 // Battle.Start가 연결한 캐릭터와 타일의 상태를 읽어 마우스 아래 설명을 고른다.
-// 실제 창은 아이템 설명과 같은 ItemTooltip을 사용한다.
+// 실제 창은 아이템 설명과 같은 HoverTooltip을 사용한다.
 
 using System.Text;
 using UnityEngine;
@@ -43,7 +43,7 @@ public sealed class BattleTooltip : MonoBehaviour
     {
         if (showingTip)
         {
-            ItemTooltip.Hide(this);
+            HoverTooltip.Hide(this);
             showingTip = false;
         }
     }
@@ -57,12 +57,12 @@ public sealed class BattleTooltip : MonoBehaviour
         if (battle != null && (TryGetCharacterStatusTooltip(out title, out body) ||
             (!PickingTile() && TryMouseObject(out title, out body))))
         {
-            ItemTooltip.ShowText(title, body, this);
+            HoverTooltip.ShowObject(title, body, this);
             showingTip = true;
         }
         else if (showingTip)
         {
-            ItemTooltip.Hide(this);
+            HoverTooltip.Hide(this);
             showingTip = false;
         }
     }

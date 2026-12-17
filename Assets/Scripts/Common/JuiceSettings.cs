@@ -1,4 +1,4 @@
-// 화면 효과와 소리의 조절 값을 모아 둔다. 테스트 패널에서 값을 바꾸거나 기본값으로 되돌린다.
+// 손맛 연출 숫자 모음 (흔들림 세기, 히트스톱 시간 등). 테스트 창에서 바꾸거나 기본값으로 돌림
 
 using System.Reflection;
 using UnityEngine;
@@ -114,7 +114,7 @@ public static class JuiceSettings
             "창 열림 시간: " + popInTime + "초\n" +
             "안내 쪽지 시간: " + toastTime + "초\n" +
             "[소리]\n" +
-            "효과음 전체 크기: " + GameSound.volume + "\n" +
+            "효과음 전체 크기: " + SfxPlayer.sfxVolume + "\n" +
             SoundText();
     }
 
@@ -122,8 +122,10 @@ public static class JuiceSettings
     {
         string text = "";
 
-        foreach (string group in GameSound.GroupNames())
-            text += "효과음 " + group + ": " + GameSound.GroupVolume(group) + "\n";
+        foreach (string group in SfxPlayer.GroupNames())
+        {
+            text += "효과음 " + group + ": " + SfxPlayer.GroupVolume(group) + "\n";
+        }
 
         return text;
     }

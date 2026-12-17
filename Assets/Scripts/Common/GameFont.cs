@@ -1,4 +1,4 @@
-// 새 씬이 로드될 때 글꼴을 적용한다. 에디터 도구도 이곳의 폰트 경로를 사용한다.
+// 씬 열릴 때마다 글자 폰트 바꿈 (폰트 경로는 에디터 툴도 씀)
 
 using TMPro;
 using UnityEngine;
@@ -40,14 +40,22 @@ public static class GameFont
                     Font source = Resources.Load<Font>(SourcePath);
 
                     if (source != null)
+                    {
                         font = TMP_FontAsset.CreateFontAsset(source);
+                    }
                 }
 
                 if (font == null)
+                {
                     Debug.LogWarning("[폰트] 게임 폰트를 불러오지 못해서 기본 폰트 사용");
+                }
             }
 
-            return font != null ? font : TMP_Settings.defaultFontAsset;
+            if (font != null)
+            {
+                return font;
+            }
+            return TMP_Settings.defaultFontAsset; // 없으면 기본 폰트
         }
     }
 
@@ -67,7 +75,9 @@ public static class GameFont
             foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
             {
                 if (text.font != gameFont)
+                {
                     text.font = gameFont;
+                }
             }
         }
     }

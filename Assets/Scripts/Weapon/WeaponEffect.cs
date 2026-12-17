@@ -1,4 +1,4 @@
-// 무기 효과 종류와 수치를 묶는다. 시트 문자열을 변환하고 PlayerSkills가 효과 값을 읽는다.
+// 무기 효과 하나: 종류 + 숫자 (PlayerSkills가 읽음)
 
 using System;
 using System.Reflection;
@@ -50,6 +50,10 @@ public struct WeaponEffect : ISheetCell
     private static string Label(WeaponEffectType option)
     {
         InspectorNameAttribute attribute = typeof(WeaponEffectType).GetField(option.ToString()).GetCustomAttribute<InspectorNameAttribute>();
-        return attribute != null ? attribute.displayName : option.ToString();
+        if (attribute != null)
+        {
+            return attribute.displayName;
+        }
+        return option.ToString();
     }
 }

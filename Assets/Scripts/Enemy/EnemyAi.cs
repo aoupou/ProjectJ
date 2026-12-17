@@ -1,4 +1,4 @@
-// Battle이 넘긴 목표 칸으로 공격과 이동 중 하나를 정한다. 실제 위치 변경과 공격 실행은 다시 Battle에 요청한다.
+// 적 행동 정하기: 목표 칸 보고 공격할지 이동할지 고름. 실제로 움직이고 때리는 건 Battle이 함
 
 using UnityEngine;
 using System.Collections.Generic;
@@ -11,8 +11,17 @@ public class EnemyAi : MonoBehaviour
     public static EnemySkillData TestOnlySkill; // 이 스킬만 씀 (null이면 원래대로)
 
     [SerializeField] CharacterData characterData;
-    public CharacterData StatsData => map != null && map.EnemyData != null
-        ? map.EnemyData : characterData;
+    public CharacterData StatsData // 맵에 적 데이터 있으면 그거, 없으면 인스펙터 거
+    {
+        get
+        {
+            if (map != null && map.EnemyData != null)
+            {
+                return map.EnemyData;
+            }
+            return characterData;
+        }
+    }
     [SerializeField] Map map;
     [SerializeField] Battle battle;
 
@@ -29,8 +38,18 @@ public class EnemyAi : MonoBehaviour
 
     List <EnemySkillData> enemySkills;
     List<EnemySkillData> ableEnemySkills = new List<EnemySkillData>();
-    internal List<EnemySkillData> Skills => enemySkills ??= LoadSkills();
-    private readonly Dictionary<EnemySkillData, int> skillDirections
+    internal List<EnemySkillData> Skills
+    {
+        get
+        {
+            if (enemySkills == null)
+            {
+                enemySkills = LoadSkills(); // 처음 부를 때 불러옴
+            }
+            return enemySkills;
+        }
+    }
+    private Dictionary<EnemySkillData, int> skillDirections
         = new Dictionary<EnemySkillData, int>();
     private void Start()
     {
@@ -40,8 +59,11 @@ public class EnemyAi : MonoBehaviour
     public void RefreshEnemyData()
     {
         CharacterData selectedData = StatsData;
-        moveRangePower = battle != null && battle.EnemyStats != null
-            ? battle.EnemyStats.MoveRange : selectedData.moveRange;
+        moveRangePower = selectedData.moveRange;
+        if (battle != null && battle.EnemyStats != null)
+        {
+            moveRangePower = battle.EnemyStats.MoveRange; // 전투 스탯 있으면 그거 씀
+        }
         aggression = selectedData.aggression;
         distance = selectedData.distance;
         enemySkills = LoadSkills();
@@ -52,11 +74,13 @@ public class EnemyAi : MonoBehaviour
         CharacterData selectedData = StatsData;
         List<EnemySkillData> skills = EnemySkillDatabase.OfOwner(selectedData);
         if (skills.Count == 0 && characterData != null && selectedData != characterData)
+        {
             return EnemySkillDatabase.OfOwner(characterData);
+        }
 
         return skills;
     }
-    // 플레이어가 행동을 확정할 때 호출된다. 목표 칸은 이동 예측 결과에 따라 실제 칸과 다를 수 있다.
+    // 플레이어가 행동 정하면 불림. 목표 칸은 이동 예측에 따라 실제 플레이어 칸이랑 다를 수 있음
     public void Active(Vector2Int targetTile)
     {
         aggression = StatsData.aggression; // 테스트 창에서 바꾼 값이 바로 들어가게 매번 읽음
@@ -70,35 +94,55 @@ public class EnemyAi : MonoBehaviour
 
         FindAbleSkill();
         if (TestOnlySkill != null)
-            ableEnemySkills.RemoveAll(skill => skill != TestOnlySkill);
+        {
+            // 테스트로 고른 스킬만 남김
+            for (int i = ableEnemySkills.Count - 1; i >= 0; i--)
+            {
+                if (ableEnemySkills[i] != TestOnlySkill)
+                {
+                    ableEnemySkills.RemoveAt(i);
+                }
+            }
+        }
         if (TestNoAttack)
+        {
             ableEnemySkills.Clear();
+        }
 
-        // 목표에 닿는 기술이 없으면 먼저 이동한다. 막히면 전체 기술 중 하나를 목표 방향으로 쓴다.
+        // 닿는 스킬 없으면 먼저 이동. 못 움직이면 가진 스킬 중 하나를 목표 쪽으로 씀
         if (ableEnemySkills.Count == 0)
         {
             bool moved = TryMoveEnemy(DistanceMove());
             if (!moved && enemySkills.Count > 0 && !TestNoAttack)
             {
                 EnemySkillData fallbackSkill = ChooseSkillByWeight(enemySkills);
-                battle.PlayEnemyAttack(fallbackSkill, PlayerDirection(), applyDamage: true);
+                battle.PlayEnemyAttack(fallbackSkill, PlayerDirection(), true);
             }
             return;
         }
 
         bool wantsToAttack = AggressionTest();
         if (!wantsToAttack && TryMoveEnemy(DistanceMove()))
+        {
             return;
+        }
 
-        // 이동에 실패하면 후보가 하나여도 추첨한다. 기존 난수 호출 순서를 유지하기 위해서다.
+        // 이동 못 했으면 스킬 하나여도 뽑기함 (랜덤 순서 그대로 두려고)
         EnemySkillData chosenSkill;
         if (wantsToAttack && ableEnemySkills.Count == 1)
+        {
             chosenSkill = ableEnemySkills[0];
+        }
         else
+        {
             chosenSkill = ChooseSkillByWeight(ableEnemySkills);
+        }
 
-        if (chosenSkill != null && skillDirections.TryGetValue(chosenSkill, out int direction))
-            battle.PlayEnemyAttack(chosenSkill, direction, applyDamage: true);
+        int direction;
+        if (chosenSkill != null && skillDirections.TryGetValue(chosenSkill, out direction))
+        {
+            battle.PlayEnemyAttack(chosenSkill, direction, true); // 찾을 때 기억한 방향으로 공격
+        }
     }
 
     int PlayerDirection() // 플레이어가 있는 쪽 (0 위, 1 아래, 2 오른쪽, 3 왼쪽)
@@ -109,18 +153,22 @@ public class EnemyAi : MonoBehaviour
         if (Mathf.Abs(distanceX) <= Mathf.Abs(distanceY))
         {
             if (distanceY > 0)
+            {
                 return 0;
+            }
 
             return 1;
         }
 
         if (distanceX > 0)
+        {
             return 2;
+        }
 
         return 3;
     }
 
-    // 현재 위치에서 목표에 닿는 스킬과 방향을 함께 기록해 나중에 같은 방향으로 공격한다.
+    // 지금 자리에서 목표에 닿는 스킬 찾기 (방향도 같이 기억해서 그 방향으로 공격)
     void FindAbleSkill()
     {
         ableEnemySkills.Clear();
@@ -139,7 +187,9 @@ public class EnemyAi : MonoBehaviour
                     Vector2Int rotatedCell = attackCell.RotatedOffset(facing);
 
                     if (rotatedCell.x != targetX || rotatedCell.y != targetY)
+                    {
                         continue;
+                    }
 
                     ableEnemySkills.Add(skill);
                     skillDirections[skill] = direction;
@@ -147,7 +197,9 @@ public class EnemyAi : MonoBehaviour
                 }
 
                 if (skillDirections.ContainsKey(skill))
+                {
                     break;
+                }
             }
         }
     }
@@ -158,18 +210,18 @@ public class EnemyAi : MonoBehaviour
         return roll < aggression;
     }
 
-    private static readonly Vector2Int[] MoveDirections =
+    private static Vector2Int[] MoveDirections =
     {
         Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
     };
 
-    // 같은 크기의 판에서는 탐색 공간을 재사용한다. 방문 여부를 지우면 이전 거리 값은 읽지 않는다.
-    private readonly List<Vector2Int> reachableTiles = new List<Vector2Int>();
-    private readonly List<Vector2Int> bestTiles = new List<Vector2Int>();
+    // BFS용 목록, 배열 (판 크기 같으면 다시 안 만들고 씀)
+    private List<Vector2Int> reachableTiles = new List<Vector2Int>();
+    private List<Vector2Int> bestTiles = new List<Vector2Int>();
     private int[,] stepsFromStart;
     private bool[,] isVisited;
 
-    // 가까운 칸부터 이동력만큼 탐색한다. 선호 거리와 차이가 가장 작은 후보 중 하나를 무작위로 고른다.
+    // BFS로 이동력만큼 갈 수 있는 칸 찾고, distance(선호 거리)랑 제일 가까운 칸 중 하나 랜덤으로 고름
     Vector2Int DistanceMove()
     {
         reachableTiles.Clear();
@@ -188,23 +240,29 @@ public class EnemyAi : MonoBehaviour
         isVisited[enemyX, enemyY] = true;
         stepsFromStart[enemyX, enemyY] = 0;
 
-        // 발견한 칸을 목록 끝에 붙이고 앞에서부터 읽으면 별도의 대기열 없이 가까운 순서가 유지된다.
+        // 찾은 칸을 목록 뒤에 붙이고 앞에서부터 읽음 (큐 대신, 가까운 칸부터 봄)
         for (int index = 0; index < reachableTiles.Count; index++)
         {
             Vector2Int startTile = reachableTiles[index];
             int currentDistance = stepsFromStart[startTile.x, startTile.y];
             if (currentDistance >= moveRangePower)
+            {
                 continue;
+            }
 
             for (int directionsCount = 0; directionsCount < MoveDirections.Length; directionsCount++)
             {
                 Vector2Int neighborTile = startTile + MoveDirections[directionsCount];
                 
                 if (!map.TryGetTile(neighborTile.x, neighborTile.y, out TileData tile))
+                {
                     continue;
+                }
 
                 if (!tile.Visitable || !tile.CanEnemyGo || tile.OnPlayer)
+                {
                     continue;
+                }
 
                 if (!isVisited[neighborTile.x, neighborTile.y])
                 {
@@ -224,7 +282,9 @@ public class EnemyAi : MonoBehaviour
             int difference = Mathf.Abs(distanceToPlayer - distance);
 
             if (difference > bestDifference)
+            {
                 continue;
+            }
 
             if (difference < bestDifference)
             {
@@ -238,7 +298,7 @@ public class EnemyAi : MonoBehaviour
         return bestTiles[Random.Range(0, bestTiles.Count)];
     }
 
-    // ATP가 큰 기술일수록 추첨 구간이 넓다. 합계가 0이면 첫 기술을 사용한다.
+    // ATP 큰 스킬일수록 잘 뽑힘. ATP 합이 0이면 첫 번째 스킬
     private EnemySkillData ChooseSkillByWeight(List<EnemySkillData> list)
     {
         int totalWeight = 0;
@@ -265,13 +325,17 @@ public class EnemyAi : MonoBehaviour
     private bool TryMoveEnemy(Vector2Int destination)
     {
         if (TestStayStill) // 테스트: 제자리
+        {
             return false;
+        }
 
         int startX = map.EnemyTileX;
         int startY = map.EnemyTileY;
 
         if (destination.x == enemyX && destination.y == enemyY)
+        {
             return false;
+        }
        
         battle.MoveEnemy(destination.x, destination.y);
 

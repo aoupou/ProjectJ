@@ -1,4 +1,4 @@
-// GoogleSheetImporter가 참조하는 시트 연결 설정이다. GetOrCreate로 기존 설정을 찾거나 새로 만든다.
+// 시트 주소 설정 (GoogleSheetImporter가 씀). 없으면 GetOrCreate가 새로 만듦
 
 using System;
 using System.Collections.Generic;
@@ -49,7 +49,9 @@ public class GoogleSheetSettings : ScriptableObject
     public void AddOtherSheet(string dataType)
     {
         if (otherSheets.Exists(s => s.dataType == dataType))
+        {
             return;
+        }
 
         otherSheets.Add(new SheetLink { dataType = dataType });
         EditorUtility.SetDirty(this);

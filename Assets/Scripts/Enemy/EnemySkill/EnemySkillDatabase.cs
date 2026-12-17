@@ -1,4 +1,4 @@
-// EnemyAi가 현재 적의 스킬을 요청하면 Resources에서 읽어 둔 목록을 소유자별로 걸러 준다.
+// 적 스킬 목록. OfOwner(적)로 그 적 스킬만 가져옴
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,12 +21,16 @@ public static class EnemySkillDatabase
     private static void Load()
     {
         if (all != null)
+        {
             return;
+        }
 
         all = new Dictionary<string, EnemySkillData>();
 
         foreach (EnemySkillData data in Resources.LoadAll<EnemySkillData>("EnemySkills"))
+        {
             all[data.name] = data;
+        }
     }
 
     public static EnemySkillData Get(string key)
@@ -34,7 +38,9 @@ public static class EnemySkillDatabase
         Load();
 
         if (string.IsNullOrEmpty(key))
+        {
             return null;
+        }
 
         all.TryGetValue(key, out EnemySkillData data);
         return data;
@@ -59,7 +65,9 @@ public static class EnemySkillDatabase
         foreach (EnemySkillData data in all.Values)
         {
             if (data.owner == owner)
+            {
                 result.Add(data);
+            }
         }
 
         return result;

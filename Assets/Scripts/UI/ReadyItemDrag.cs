@@ -1,4 +1,4 @@
-// 준비 화면에서 아이템을 끌 때 장착 위치를 보여 준다. 놓은 칸의 EquipSlotDrop이 장착을 처리한다.
+// 준비 화면 아이템 끌기 (놓는 건 EquipSlotDrop이 함)
 
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,7 +15,7 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private Transform originalParent;
     private Vector2 originalPosition;
 
-    private ItemHover hover; // 마우스 올리면 회색 + 툴팁
+    private ItemHoverTint hover; // 마우스 올리면 회색 + 툴팁
     private Vector3 baseScale = Vector3.one; // 집기 전 크기
 
     private void Awake()
@@ -23,7 +23,7 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         imageRect = GetComponent<RectTransform>();
         uiImage = GetComponent<Image>();
 
-        hover = gameObject.AddComponent<ItemHover>();
+        hover = gameObject.AddComponent<ItemHoverTint>();
         hover.itemKey = itemKey;
         hover.CaptureInitialColor(uiImage);
     }
@@ -31,7 +31,7 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public void OnBeginDrag(PointerEventData eventData) // 드래그 시작
     {
         hover.Leave(); // 끄는 동안은 툴팁·회색 끔
-        GameSound.Play("Paper"); // 종이 집는 소리
+        SfxPlayer.Play("Paper"); // 종이 집는 소리
 
         // 끝나고 돌아갈 자리 기억
         originalParent = transform.parent;
@@ -64,7 +64,9 @@ public class ReadyItemDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         float now = transform.localEulerAngles.z;
 
         if (now > 180f)
+        {
             now -= 360f;
+        }
 
         transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(now, tilt, 0.3f));
     }

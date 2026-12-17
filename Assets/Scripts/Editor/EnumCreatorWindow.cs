@@ -1,4 +1,4 @@
-// 에디터 메뉴에서 열거형을 만들거나 기존 소스 끝에 값을 추가한다. 기존 순서는 에셋에 저장된 숫자와 연결된다.
+// 에디터 창: enum 새로 만들거나 끝에 값 추가 (중간에 끼우면 저장된 값 바뀌어서 끝에만 넣음)
 
 using System;
 using System.Collections.Generic;
@@ -26,8 +26,8 @@ public class EnumCreatorWindow : EditorWindow
     }
 
     private const string NewEnumFolder = "Assets/Scripts/Common/Enums";
-    private static readonly string[] Modes = { "새 enum 만들기", "기존 enum에 값 추가" };
-    private static readonly Regex Identifier = new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+    private static string[] Modes = { "새 enum 만들기", "기존 enum에 값 추가" };
+    private static Regex Identifier = new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
 
     [SerializeField] private int mode;
     [SerializeField] private string enumName = "";
@@ -50,7 +50,9 @@ public class EnumCreatorWindow : EditorWindow
     private void OnEnable()
     {
         if (entries.Count == 0)
+        {
             entries.Add(new Entry());
+        }
 
         list = new ReorderableList(entries, typeof(Entry), true, true, true, true);
         list.drawHeaderCallback = DrawHeader;
@@ -71,7 +73,9 @@ public class EnumCreatorWindow : EditorWindow
         enums = DatabaseCreatorWindow.ProjectEnums().ToArray();
 
         if (enums.Length > 0 && Array.FindIndex(enums, t => t.FullName == targetEnum) < 0)
+        {
             targetEnum = enums[0].FullName;
+        }
 
         sourcePath = FindSource(TargetType);
     }
@@ -97,9 +101,13 @@ public class EnumCreatorWindow : EditorWindow
         EditorGUILayout.Space();
 
         if (mode == 0)
+        {
             DrawCreate();
+        }
         else
+        {
             DrawAppend();
+        }
 
         EditorGUILayout.EndScrollView();
     }
@@ -116,19 +124,29 @@ public class EnumCreatorWindow : EditorWindow
         list.DoLayoutList();
 
         if (enumName.Length > 0)
+        {
             EditorGUILayout.LabelField($"만들어지는 파일: {NewEnumPath}");
+        }
 
         List<string> errors = ValidateEntries(new HashSet<string>());
 
         if (enumName.Length == 0)
+        {
             errors.Insert(0, "enum 이름을 적어주세요 (예: WeaponType)");
+        }
         else if (!Identifier.IsMatch(enumName) || !char.IsUpper(enumName[0]))
+        {
             errors.Insert(0, "enum 이름은 대문자로 시작하고 영문 / 숫자만 쓸 수 있어요 (예: WeaponType)");
+        }
         else if (DatabaseCreatorWindow.TypeExists(enumName) || File.Exists(NewEnumPath))
+        {
             errors.Insert(0, $"'{enumName}'은(는) 이미 있는 이름이에요");
+        }
 
         if (ShowErrorsAndButton(errors, "만들기"))
+        {
             CreateEnum();
+        }
     }
 
     private void DrawAppend()
@@ -149,7 +167,12 @@ public class EnumCreatorWindow : EditorWindow
         }
 
         Type type = TargetType;
-        EditorGUILayout.LabelField("파일", sourcePath ?? "못 찾음");
+        string fileText = "못 찾음";
+        if (sourcePath != null)
+        {
+            fileText = sourcePath;
+        }
+        EditorGUILayout.LabelField("파일", fileText);
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("지금 있는 값", EditorStyles.boldLabel);
@@ -167,16 +190,22 @@ public class EnumCreatorWindow : EditorWindow
         List<string> errors = ValidateEntries(new HashSet<string>(Enum.GetNames(type)));
 
         if (sourcePath == null)
+        {
             errors.Insert(0, "이 enum이 적힌 파일을 Assets 안에서 못 찾았어요");
+        }
 
         if (ShowErrorsAndButton(errors, "추가"))
+        {
             AppendEntries(type);
+        }
     }
 
     private static bool ShowErrorsAndButton(List<string> errors, string button)
     {
         foreach (string error in errors)
+        {
             EditorGUILayout.HelpBox(error, MessageType.Warning);
+        }
 
         using (new EditorGUI.DisabledScope(errors.Count > 0))
             return GUILayout.Button(button, GUILayout.Height(30));
@@ -223,7 +252,9 @@ public class EnumCreatorWindow : EditorWindow
         List<string> errors = new List<string>();
 
         if (entries.Count == 0)
+        {
             errors.Add("값을 하나 이상 추가해주세요");
+        }
 
         HashSet<string> names = new HashSet<string>(existing);
 
@@ -236,11 +267,17 @@ public class EnumCreatorWindow : EditorWindow
             }
 
             if (!Identifier.IsMatch(entry.name))
+            {
                 errors.Add($"'{entry.name}': 영문 / 숫자 / _만 쓸 수 있고 숫자로 시작하면 안 돼요");
+            }
             else if (DatabaseCreatorWindow.IsKeyword(entry.name))
+            {
                 errors.Add($"'{entry.name}'은(는) C# 예약어라 쓸 수 없어요");
+            }
             else if (!names.Add(entry.name))
+            {
                 errors.Add($"'{entry.name}'이(가) 이미 있어요");
+            }
         }
 
         return errors;
@@ -252,7 +289,11 @@ public class EnumCreatorWindow : EditorWindow
         InspectorNameAttribute attribute = type.GetField(name)?
             .GetCustomAttributes(typeof(InspectorNameAttribute), false)
             .FirstOrDefault() as InspectorNameAttribute;
-        return attribute?.displayName;
+        if (attribute == null)
+        {
+            return null;
+        }
+        return attribute.displayName;
     }
 
     // ───────── 만들기 / 추가 ─────────
@@ -280,7 +321,9 @@ public class EnumCreatorWindow : EditorWindow
         code.Append($"public enum {enumName}\n{{\n");
 
         foreach (Entry entry in entries)
+        {
             code.Append(EntryLine(entry, "    ") + "\n");
+        }
 
         code.Append("}\n");
         File.WriteAllText(NewEnumPath, code.ToString());
@@ -316,7 +359,9 @@ public class EnumCreatorWindow : EditorWindow
         int[] starts = new int[lines.Length];
 
         for (int i = 1; i < lines.Length; i++)
+        {
             starts[i] = starts[i - 1] + lines[i - 1].Length + 1;
+        }
 
         int commaAt = -1;
         string indent = null;
@@ -327,12 +372,16 @@ public class EnumCreatorWindow : EditorWindow
             string code = line.Substring(0, CodeLength(line)).TrimEnd();
 
             if (code.Trim().Length == 0)
+            {
                 continue;
+            }
 
             indent = line.Substring(0, line.Length - line.TrimStart().Length);
 
             if (!code.EndsWith(",") && !code.EndsWith("{"))
+            {
                 commaAt = bodyStart + starts[i] + code.Length;
+            }
 
             break;
         }
@@ -352,12 +401,18 @@ public class EnumCreatorWindow : EditorWindow
         bool braceOnOwnLine = text.Substring(closeLineStart, close - closeLineStart).Trim().Length == 0;
 
         if (braceOnOwnLine)
+        {
             text = text.Insert(closeLineStart, added);
+        }
         else
+        {
             text = text.Insert(close, newline + added);
+        }
 
         if (commaAt >= 0)
+        {
             text = text.Insert(commaAt, ",");
+        }
 
         File.WriteAllText(sourcePath, text, new UTF8Encoding(bom));
 
@@ -383,14 +438,18 @@ public class EnumCreatorWindow : EditorWindow
     private static string FindSource(Type type)
     {
         if (type == null)
+        {
             return null;
+        }
 
         Regex pattern = new Regex($@"\benum\s+{Regex.Escape(type.Name)}\b");
 
         foreach (string path in Directory.GetFiles("Assets", "*.cs", SearchOption.AllDirectories))
         {
             if (pattern.IsMatch(File.ReadAllText(path)))
+            {
                 return path.Replace('\\', '/');
+            }
         }
 
         return null;
@@ -407,8 +466,14 @@ public class EnumCreatorWindow : EditorWindow
 
             if (inString)
             {
-                if (c == '\\') i++;
-                else if (c == '"') inString = false;
+                if (c == '\\')
+                {
+                    i++;
+                }
+                else if (c == '"')
+                {
+                    inString = false;
+                }
             }
             else if (c == '"')
             {
@@ -442,8 +507,14 @@ public class EnumCreatorWindow : EditorWindow
             if (c == '/' && next == '*') { inBlockComment = true; i++; continue; }
             if (c == '"') { inString = true; continue; }
 
-            if (c == '{') depth++;
-            else if (c == '}' && --depth == 0) return i;
+            if (c == '{')
+            {
+                depth++;
+            }
+            else if (c == '}' && --depth == 0)
+            {
+                return i;
+            }
         }
 
         return -1;

@@ -1,4 +1,4 @@
-// ComicPlayer가 읽는 페이지와 컷 정보다. ComicDataEditor에서 화면에 보여 줄 영역을 편집한다.
+// 만화 데이터: 페이지 + 컷 (컷 영역은 ComicDataEditor에서 정함)
 
 using System.Collections.Generic;
 using UnityEngine;

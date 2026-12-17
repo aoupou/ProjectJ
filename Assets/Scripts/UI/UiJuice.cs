@@ -1,4 +1,4 @@
-// 씬 로드 이벤트에서 화면별 연출을 준비한다. 다른 UI도 이곳에 강조 효과나 짧은 안내 문구를 요청한다.
+// 화면마다 UI 손맛 연출 붙임. 안내 문구(Toast)도 여기서 띄움
 
 using System.Collections;
 using System.Collections.Generic;
@@ -37,7 +37,7 @@ public class UiJuice : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
-    // 새 씬마다 필요한 화면 효과를 다시 연결한다.
+    // 씬 열릴 때마다 다시 붙임
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         StartScene(scene.name);

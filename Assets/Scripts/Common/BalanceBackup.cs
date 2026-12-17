@@ -1,4 +1,4 @@
-// 테스트 중 수정할 에셋의 원래 값을 Keep으로 기억한다. RestoreAll은 기억한 에셋을 복원한다.
+// 테스트 창에서 밸런스 바꾸기 전 원래 값 저장(Keep), RestoreAll로 되돌림
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,7 +21,9 @@ public static class BalanceBackup
     public static void Keep(ScriptableObject data) // 바꾸기 직전에 부름 (처음 한 번만 적어 둠)
     {
         if (data != null && !originals.ContainsKey(data))
+        {
             originals[data] = JsonUtility.ToJson(data);
+        }
     }
 
     public static void RestoreAll() // 전부 원래대로
@@ -29,7 +31,9 @@ public static class BalanceBackup
         foreach (KeyValuePair<ScriptableObject, string> pair in originals)
         {
             if (pair.Key != null)
+            {
                 JsonUtility.FromJsonOverwrite(pair.Value, pair.Key);
+            }
         }
 
         originals.Clear();

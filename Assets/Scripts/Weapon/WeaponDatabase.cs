@@ -1,4 +1,4 @@
-// Battle이 종류와 강화 단계에 맞는 무기를 고를 수 있도록 Resources의 무기 목록을 제공한다.
+// 무기 목록. 종류랑 강화 단계로 무기 찾음
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -20,12 +20,16 @@ public static class WeaponDatabase
     private static void Load()
     {
         if (all != null)
+        {
             return;
+        }
 
         all = new Dictionary<string, WeaponData>();
 
         foreach (WeaponData data in Resources.LoadAll<WeaponData>("Weapons"))
+        {
             all[data.name] = data;
+        }
     }
 
     public static WeaponData Get(string key)
@@ -33,7 +37,9 @@ public static class WeaponDatabase
         Load();
 
         if (string.IsNullOrEmpty(key))
+        {
             return null;
+        }
 
         all.TryGetValue(key, out WeaponData data);
         return data;

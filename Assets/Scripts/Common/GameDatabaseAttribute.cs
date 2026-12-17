@@ -1,4 +1,4 @@
-// 데이터 클래스에 표시 이름과 폴더를 지정한다. 생성 창과 시트 도구가 이 표시를 읽어 데이터 종류를 찾는다.
+// 데이터 클래스 위에 붙이는 표시 (이름, 폴더). 데이터 만들기 창이랑 시트 가져오기가 이걸 보고 찾음
 
 using System;
 
@@ -9,8 +9,8 @@ using System;
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public class GameDatabaseAttribute : Attribute
 {
-    public readonly string DisplayName; // 메뉴와 구글 시트 탭에 보이는 이름 (예: 무기)
-    public readonly string Folder;      // Resources 안의 폴더 이름 (예: Weapons)
+    public string DisplayName; // 메뉴와 구글 시트 탭에 보이는 이름 (예: 무기)
+    public string Folder;      // Resources 안의 폴더 이름 (예: Weapons)
 
     public GameDatabaseAttribute(string displayName, string folder)
     {

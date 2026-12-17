@@ -1,4 +1,4 @@
-// 전투와 UI가 이름으로 요청한 효과음을 재생한다. 씬이 바뀌면 버튼 클릭 소리도 연결한다.
+// 효과음: SfxPlayer.Play("이름")로 틂. 씬 바뀌면 버튼 클릭 소리도 붙임
 
 using System.Collections;
 using System.Collections.Generic;
@@ -8,16 +8,16 @@ using UnityEngine.UI;
 
 // 효과음 재생기 (씬에 안 붙여도 됨, 처음 부를 때 저절로 만들어짐)
 // 소리 파일: Resources/Sounds/이름_번호.mp3  →  "이름"으로 부르면 번호 중 하나를 랜덤으로 재생
-//   예) GameSound.Play("Sword")  →  Sword_1, Sword_2 중 하나
+//   예) SfxPlayer.Play("Sword")  →  Sword_1, Sword_2 중 하나
 // 씬이 열릴 때마다 모든 버튼에 클릭음(Click)을 붙임
-public class GameSound : MonoBehaviour
+public class SfxPlayer : MonoBehaviour
 {
-    public static float volume = 1f; // 전체 효과음 크기 (테스트 창 '연출' 탭에서 조절)
+    public static float sfxVolume = 1f; // 전체 효과음 크기 (테스트 창 '연출' 탭에서 조절)
 
     // 파일마다 녹음 크기가 달라서, 시작할 때 소리마다 크기를 재서 맞춤 (큰 소리는 줄여서 작은 쪽에 맞춤)
     Dictionary<AudioClip, float> clipGains = new Dictionary<AudioClip, float>();
 
-    static GameSound instance;
+    static SfxPlayer instance;
 
     // 소리 종류별 크기 (테스트 창 '연출' 탭에서 조절, 없으면 1)
     public static Dictionary<string, float> groupVolumes = new Dictionary<string, float>();
@@ -27,7 +27,9 @@ public class GameSound : MonoBehaviour
         float value;
 
         if (groupVolumes.TryGetValue(group, out value))
+        {
             return value;
+        }
 
         return 1f;
     }
@@ -35,7 +37,9 @@ public class GameSound : MonoBehaviour
     public static List<string> GroupNames() // 있는 소리 종류 이름들 (Click, Gun ...)
     {
         if (instance == null)
+        {
             Make();
+        }
 
         List<string> names = new List<string>(instance.groups.Keys);
         names.Sort();
@@ -64,8 +68,10 @@ public class GameSound : MonoBehaviour
         float gain;
 
         if (!instance.clipGains.TryGetValue(clip, out gain)) // 못 잰 소리는 그대로
+        {
             gain = 1f;
-        source.volume = volume * groupVolume * gain * GroupVolume(group);
+        }
+        source.volume = sfxVolume * groupVolume * gain * GroupVolume(group);
         source.Play();
 
         if (maxTime > 0f && clip.length > maxTime)
@@ -87,9 +93,9 @@ public class GameSound : MonoBehaviour
     static void Make()
     {
 
-        GameObject root = new GameObject("GameSound");
+        GameObject root = new GameObject("SfxPlayer");
         DontDestroyOnLoad(root);
-        instance = root.AddComponent<GameSound>();
+        instance = root.AddComponent<SfxPlayer>();
         instance.LoadClips();
     }
 
@@ -137,7 +143,9 @@ public class GameSound : MonoBehaviour
         }
 
         if (values.Count == 0)
+        {
             return;
+        }
 
         values.Sort();
         float target = values[values.Count / 4]; // 작은 편 소리 크기
@@ -147,7 +155,9 @@ public class GameSound : MonoBehaviour
             float gain = 1f;
 
             if (loudness.ContainsKey(clip))
+            {
                 gain = Mathf.Clamp(target / loudness[clip], 0.05f, 1f); // 키우는 건 못 해서 1이 최대
+            }
 
             clipGains[clip] = gain;
         }
@@ -157,15 +167,21 @@ public class GameSound : MonoBehaviour
     float Loudness(AudioClip clip)
     {
         if (clip.loadState != AudioDataLoadState.Loaded)
+        {
             clip.LoadAudioData();
+        }
 
         if (clip.loadState != AudioDataLoadState.Loaded)
+        {
             return 0f;
+        }
 
         float[] samples = new float[clip.samples * clip.channels];
 
         if (!clip.GetData(samples, 0))
+        {
             return 0f;
+        }
 
         int window = Mathf.Max(1, (int)(clip.frequency * 0.05f) * clip.channels);
         float best = 0f;
@@ -176,12 +192,16 @@ public class GameSound : MonoBehaviour
             float sum = 0f;
 
             for (int i = start; i < end; i++)
+            {
                 sum += samples[i] * samples[i];
+            }
 
             float rms = Mathf.Sqrt(sum / (end - start));
 
             if (rms > best)
+            {
                 best = rms;
+            }
         }
 
         return best;

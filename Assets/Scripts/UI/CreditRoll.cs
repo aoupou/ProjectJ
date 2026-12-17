@@ -1,4 +1,4 @@
-// 엔딩이나 타이틀에서 요청한 크레딧을 스크롤하고 끝나면 지정한 씬으로 돌아간다.
+// 크레딧 올라가는 화면. 끝나면 정해둔 씬으로 돌아감
 
 using System.Collections;
 using System.Collections.Generic;
@@ -111,7 +111,7 @@ public class CreditRoll : MonoBehaviour
         }
 
         Button button = buttonObject.AddComponent<Button>();
-        button.onClick.AddListener(() => Play("Title"));
+        button.onClick.AddListener(GoTitle);
 
         GameObject textObject = new GameObject("Text", typeof(RectTransform));
         textObject.transform.SetParent(buttonObject.transform, false);
@@ -372,5 +372,10 @@ public class CreditRoll : MonoBehaviour
         text.raycastTarget = false;
 
         return text;
+    }
+
+    static void GoTitle() // 건너뛰기 버튼
+    {
+        Play("Title");
     }
 }

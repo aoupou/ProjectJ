@@ -1,4 +1,4 @@
-// 에디터 창에서 시트의 그림을 분리하고 애니메이션 에셋을 만든다.
+// 에디터 창: 스프라이트 시트 그림 잘라서 애니메이션 데이터 만들어줌
 
 using System.Collections.Generic;
 using System.IO;
@@ -22,13 +22,13 @@ public class SpriteAnimationExtractor : EditorWindow
     // 새로 드롭된 시트에 들어갈 기본값
     private float framesPerSecond = 12f;
     private bool loop = true;
-    private readonly Dictionary<string, SheetSettings> settings = new Dictionary<string, SheetSettings>();
+    private Dictionary<string, SheetSettings> settings = new Dictionary<string, SheetSettings>();
     private bool overwrite = true;
     private Vector2 scroll;
-    private readonly List<string> sheetPaths = new List<string>();
+    private List<string> sheetPaths = new List<string>();
     private int selected = -1;
     // 저장하지 않는 미리보기 전용 인스턴스
-    private readonly Dictionary<string, SpriteAnimationData> previews = new Dictionary<string, SpriteAnimationData>();
+    private Dictionary<string, SpriteAnimationData> previews = new Dictionary<string, SpriteAnimationData>();
     private int cellWidth = 32;
     private int cellHeight = 32;
     private bool skipEmptyCells = true;
@@ -45,7 +45,10 @@ public class SpriteAnimationExtractor : EditorWindow
         matchReference = EditorPrefs.GetBool(ReferencePrefKey + ".On", false);
         alignFeet = EditorPrefs.GetBool(ReferencePrefKey + ".Feet", true);
         string refPath = EditorPrefs.GetString(ReferencePrefKey, "");
-        if (!string.IsNullOrEmpty(refPath)) referenceSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(refPath);
+        if (!string.IsNullOrEmpty(refPath))
+        {
+            referenceSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(refPath);
+        }
     }
 
     private void OnDisable()
@@ -78,15 +81,21 @@ public class SpriteAnimationExtractor : EditorWindow
             {
                 DragAndDrop.AcceptDrag();
                 // 같은 시트가 여러 번 들어와도(시트 + 하위 스프라이트) 한 번만 처리
-                var paths = DragAndDrop.objectReferences
-                    .Select(AssetDatabase.GetAssetPath)
-                    .Where(p => !string.IsNullOrEmpty(p))
-                    .Distinct()
-                    .OrderBy(p => p, System.StringComparer.OrdinalIgnoreCase);
                 sheetPaths.Clear();
-                sheetPaths.AddRange(paths);
+                foreach (Object dropped in DragAndDrop.objectReferences)
+                {
+                    string p = AssetDatabase.GetAssetPath(dropped);
+                    if (!string.IsNullOrEmpty(p) && !sheetPaths.Contains(p))
+                    {
+                        sheetPaths.Add(p);
+                    }
+                }
+                sheetPaths.Sort(System.StringComparer.OrdinalIgnoreCase); // 이름 순
                 settings.Clear();
-                foreach (string sp in sheetPaths) GetSettings(sp);
+                foreach (string sp in sheetPaths)
+                {
+                    GetSettings(sp);
+                }
                 ClearPreviews();
                 selected = sheetPaths.Count > 0 ? 0 : -1;
             }
@@ -99,23 +108,28 @@ public class SpriteAnimationExtractor : EditorWindow
 
     private SheetSettings GetSettings(string path)
     {
-        if (!settings.TryGetValue(path, out var st))
+        if (!settings.TryGetValue(path, out SheetSettings st))
+        {
             settings[path] = st = new SheetSettings { fps = framesPerSecond, loop = loop };
+        }
         return st;
     }
 
     private void ClearPreviews()
     {
-        foreach (var d in previews.Values) if (d != null) DestroyImmediate(d);
+        foreach (SpriteAnimationData d in previews.Values) if (d != null) DestroyImmediate(d);
         previews.Clear();
     }
 
-    // 창에서 선택한 시트와 설정을 사용해 애니메이션 데이터를 생성한다.
+    // 고른 시트랑 설정으로 애니메이션 데이터 만들기
     private void CreateAllAssets()
     {
         int count = 0;
         foreach (string p in sheetPaths)
-            if (Extract(p) != null) count++;
+            if (Extract(p) != null)
+            {
+                count++;
+            }
         AssetDatabase.SaveAssets();
         Debug.Log($"[SpriteAnimationExtractor] 애니메이션 에셋 {count}개 처리 완료");
     }
@@ -136,7 +150,9 @@ public class SpriteAnimationExtractor : EditorWindow
             alignFeet = EditorGUILayout.Toggle("발 위치 맞추기", alignFeet);
             EditorGUI.indentLevel--;
             if (referenceSheet == null)
+            {
                 EditorGUILayout.HelpBox("크기를 맞출 기준 시트(이미 슬라이스된 것, 예: 걷기)를 넣으세요.", MessageType.Info);
+            }
         }
         if (EditorGUI.EndChangeCheck())
         {
@@ -148,32 +164,44 @@ public class SpriteAnimationExtractor : EditorWindow
         using (new EditorGUI.DisabledScope(sheetPaths.Count == 0))
         {
             if (GUILayout.Button($"Grid 일괄 적용 ({sheetPaths.Count}개 시트)"))
+            {
                 ApplyGridSlice();
+            }
             using (new EditorGUI.DisabledScope(!matchReference || referenceSheet == null))
             {
                 // 이미 잘라둔 시트는 다시 자르지 않고(스프라이트 참조 유지) 크기만 맞춘다
                 if (GUILayout.Button($"크기만 맞추기 ({sheetPaths.Count}개 시트)"))
+                {
                     ApplyFitOnly();
+                }
             }
             if (GUILayout.Button($"애니메이션 에셋 제작 ({sheetPaths.Count}개 시트)"))
+            {
                 CreateAllAssets();
+            }
         }
     }
 
     private void ApplyGridSlice()
     {
-        foreach (string path in sheetPaths) SliceSheet(path);
+        foreach (string path in sheetPaths)
+        {
+            SliceSheet(path);
+        }
         AssetDatabase.Refresh();
         ClearPreviews();
     }
 
     private void SliceSheet(string path)
     {
-        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (importer == null) return;
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+        {
+            return;
+        }
 
         // 임포트 설정(maxSize 등)과 무관하게 원본 크기/픽셀을 읽는다
-        var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         try
         {
             if (!ImageConversion.LoadImage(tex, File.ReadAllBytes(path)))
@@ -193,7 +221,7 @@ public class SpriteAnimationExtractor : EditorWindow
             bool fit = matchReference && referenceSheet != null;
             Color32[] px = skipEmptyCells || fit ? tex.GetPixels32() : null;
             string baseName = Path.GetFileNameWithoutExtension(path);
-            var rects = new List<SpriteRect>();
+            List<SpriteRect> rects = new List<SpriteRect>();
             int index = 0;
             for (int row = 0; row < rows; row++)
             {
@@ -201,7 +229,10 @@ public class SpriteAnimationExtractor : EditorWindow
                 {
                     int x = col * cellWidth;
                     int y = tex.height - (row + 1) * cellHeight; // 좌상단부터, Unity는 좌하단 원점
-                    if (skipEmptyCells && IsEmpty(px, tex.width, x, y)) continue;
+                    if (skipEmptyCells && IsEmpty(px, tex.width, x, y))
+                    {
+                        continue;
+                    }
                     rects.Add(new SpriteRect
                     {
                         name = $"{baseName}_{index++}",
@@ -213,21 +244,26 @@ public class SpriteAnimationExtractor : EditorWindow
                 }
             }
 
-            if (fit) FitToReference(path, importer, px, tex.width, rects);
+            if (fit)
+            {
+                FitToReference(path, importer, px, tex.width, rects);
+            }
 
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.SaveAndReimport(); // Multiple 모드를 먼저 확정
 
-            var factory = new SpriteDataProviderFactories();
+            SpriteDataProviderFactories factory = new SpriteDataProviderFactories();
             factory.Init();
-            var provider = factory.GetSpriteEditorDataProviderFromObject(importer);
+            ISpriteEditorDataProvider provider = factory.GetSpriteEditorDataProviderFromObject(importer);
             provider.InitSpriteEditorDataProvider();
             provider.SetSpriteRects(rects.ToArray());
             // 이름 <-> ID 매핑 갱신 (재슬라이스 시 참조 유지/새 이름 등록)
-            var nameIds = provider.GetDataProvider<ISpriteNameFileIdDataProvider>();
+            ISpriteNameFileIdDataProvider nameIds = provider.GetDataProvider<ISpriteNameFileIdDataProvider>();
             if (nameIds != null)
+            {
                 nameIds.SetNameFileIdPairs(rects.Select(r => new SpriteNameFileIdPair(r.name, r.spriteID)));
+            }
             provider.Apply();
             importer.SaveAndReimport();
             Debug.Log($"[SpriteAnimationExtractor] {path}: {rects.Count} 프레임 ({cols}x{rows} grid, {cellWidth}x{cellHeight})");
@@ -242,19 +278,28 @@ public class SpriteAnimationExtractor : EditorWindow
     {
         foreach (string path in sheetPaths)
         {
-            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null) continue;
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null)
+            {
+                continue;
+            }
             Color32[] px = LoadPixels(path, out int texWidth, out _);
-            if (px == null) continue;
+            if (px == null)
+            {
+                continue;
+            }
 
-            var provider = GetDataProvider(importer);
-            var rects = provider.GetSpriteRects().ToList();
+            ISpriteEditorDataProvider provider = GetDataProvider(importer);
+            List<SpriteRect> rects = new List<SpriteRect>(provider.GetSpriteRects());
             if (rects.Count == 0)
             {
                 Debug.LogWarning($"[SpriteAnimationExtractor] '{path}' 에 슬라이스된 스프라이트가 없습니다.");
                 continue;
             }
-            if (!FitToReference(path, importer, px, texWidth, rects)) continue;
+            if (!FitToReference(path, importer, px, texWidth, rects))
+            {
+                continue;
+            }
             provider.SetSpriteRects(rects.ToArray());
             provider.Apply();
             importer.SaveAndReimport();
@@ -273,12 +318,17 @@ public class SpriteAnimationExtractor : EditorWindow
             return false;
         }
         if (!TryMeasureReference(refPath, out float refBottom, out float refTop))
+        {
             return false;
+        }
 
         int minY = int.MaxValue, maxY = int.MinValue;
         foreach (SpriteRect r in rects)
         {
-            if (!TryMeasure(px, texWidth, r.rect, out int lo, out int hi)) continue;
+            if (!TryMeasure(px, texWidth, r.rect, out int lo, out int hi))
+            {
+                continue;
+            }
             minY = Mathf.Min(minY, lo);
             maxY = Mathf.Max(maxY, hi);
         }
@@ -308,7 +358,7 @@ public class SpriteAnimationExtractor : EditorWindow
     {
         bottom = float.MaxValue;
         top = float.MinValue;
-        var importer = AssetImporter.GetAtPath(refPath) as TextureImporter;
+        TextureImporter importer = AssetImporter.GetAtPath(refPath) as TextureImporter;
         int texWidth = 0;
         Color32[] px = importer != null ? LoadPixels(refPath, out texWidth, out _) : null;
         if (px == null)
@@ -320,7 +370,10 @@ public class SpriteAnimationExtractor : EditorWindow
         float ppu = importer.spritePixelsPerUnit;
         foreach (SpriteRect r in GetDataProvider(importer).GetSpriteRects())
         {
-            if (!TryMeasure(px, texWidth, r.rect, out int lo, out int hi)) continue;
+            if (!TryMeasure(px, texWidth, r.rect, out int lo, out int hi))
+            {
+                continue;
+            }
             float pivotY = PivotY(r.alignment, r.pivot) * r.rect.height;
             bottom = Mathf.Min(bottom, (lo - pivotY) / ppu);
             top = Mathf.Max(top, (hi + 1 - pivotY) / ppu);
@@ -345,7 +398,10 @@ public class SpriteAnimationExtractor : EditorWindow
             int row = (y0 + y) * texWidth;
             for (int x = x0; x < x0 + w; x++)
             {
-                if (px[row + x].a <= AlphaThreshold) continue;
+                if (px[row + x].a <= AlphaThreshold)
+                {
+                    continue;
+                }
                 lo = Mathf.Min(lo, y);
                 hi = y;
                 break;
@@ -372,11 +428,14 @@ public class SpriteAnimationExtractor : EditorWindow
     // 임포트 설정(maxSize 등)과 무관하게 원본 픽셀을 읽는다
     private static Color32[] LoadPixels(string path, out int width, out int height)
     {
-        var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         try
         {
             width = height = 0;
-            if (!ImageConversion.LoadImage(tex, File.ReadAllBytes(path))) return null;
+            if (!ImageConversion.LoadImage(tex, File.ReadAllBytes(path)))
+            {
+                return null;
+            }
             width = tex.width;
             height = tex.height;
             return tex.GetPixels32();
@@ -389,9 +448,9 @@ public class SpriteAnimationExtractor : EditorWindow
 
     private static ISpriteEditorDataProvider GetDataProvider(TextureImporter importer)
     {
-        var factory = new SpriteDataProviderFactories();
+        SpriteDataProviderFactories factory = new SpriteDataProviderFactories();
         factory.Init();
-        var provider = factory.GetSpriteEditorDataProviderFromObject(importer);
+        ISpriteEditorDataProvider provider = factory.GetSpriteEditorDataProviderFromObject(importer);
         provider.InitSpriteEditorDataProvider();
         return provider;
     }
@@ -400,30 +459,42 @@ public class SpriteAnimationExtractor : EditorWindow
     {
         for (int y = y0; y < y0 + cellHeight; y++)
             for (int x = x0; x < x0 + cellWidth; x++)
-                if (px[y * texWidth + x].a > 0) return false;
+                if (px[y * texWidth + x].a > 0)
+                {
+                    return false;
+                }
         return true;
     }
 
     private void DrawSheetList()
     {
-        if (sheetPaths.Count == 0) return;
+        if (sheetPaths.Count == 0)
+        {
+            return;
+        }
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("시트 목록 (클릭해서 미리보기)", EditorStyles.boldLabel);
         scroll = EditorGUILayout.BeginScrollView(scroll, GUILayout.MaxHeight(140));
         for (int i = 0; i < sheetPaths.Count; i++)
         {
             bool on = GUILayout.Toggle(selected == i, Path.GetFileName(sheetPaths[i]), EditorStyles.miniButton);
-            if (on && selected != i) selected = i;
+            if (on && selected != i)
+            {
+                selected = i;
+            }
         }
         EditorGUILayout.EndScrollView();
     }
 
     private void DrawPreview()
     {
-        if (selected < 0 || selected >= sheetPaths.Count) return;
+        if (selected < 0 || selected >= sheetPaths.Count)
+        {
+            return;
+        }
         string path = sheetPaths[selected];
 
-        if (!previews.TryGetValue(path, out var data))
+        if (!previews.TryGetValue(path, out SpriteAnimationData data))
         {
             Sprite[] sprites = LoadSprites(path);
             if (sprites.Length > 0)
@@ -444,7 +515,7 @@ public class SpriteAnimationExtractor : EditorWindow
         st.fps = Mathf.Max(0.01f, EditorGUILayout.FloatField("Frames Per Second", st.fps));
         st.loop = EditorGUILayout.Toggle("Loop", st.loop);
         if (GUILayout.Button("이 값을 모든 시트에 적용"))
-            foreach (string sp in sheetPaths) { var o = GetSettings(sp); o.fps = st.fps; o.loop = st.loop; }
+            foreach (string sp in sheetPaths) { SheetSettings o = GetSettings(sp); o.fps = st.fps; o.loop = st.loop; }
         data.framesPerSecond = st.fps;
         data.loop = st.loop;
 
@@ -455,7 +526,10 @@ public class SpriteAnimationExtractor : EditorWindow
 
     private static Sprite[] LoadSprites(string path)
     {
-        if (!(AssetDatabase.LoadMainAssetAtPath(path) is Texture2D)) return new Sprite[0];
+        if (!(AssetDatabase.LoadMainAssetAtPath(path) is Texture2D))
+        {
+            return new Sprite[0];
+        }
         return NaturalSort(AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>());
     }
 
@@ -471,9 +545,11 @@ public class SpriteAnimationExtractor : EditorWindow
 
         // 시트 옆이 아니라 애니메이션 데이터 폴더에 모아서 만든다
         if (!AssetDatabase.IsValidFolder(AnimDataFolder))
+        {
             AssetDatabase.CreateFolder(Path.GetDirectoryName(AnimDataFolder).Replace('\\', '/'), Path.GetFileName(AnimDataFolder));
+        }
         string assetPath = $"{AnimDataFolder}/{Path.GetFileNameWithoutExtension(path)}_Anim.asset";
-        var existing = AssetDatabase.LoadAssetAtPath<SpriteAnimationData>(assetPath);
+        SpriteAnimationData existing = AssetDatabase.LoadAssetAtPath<SpriteAnimationData>(assetPath);
         if (existing != null && !overwrite)
         {
             Debug.LogWarning($"[SpriteAnimationExtractor] 이미 존재: {assetPath}");

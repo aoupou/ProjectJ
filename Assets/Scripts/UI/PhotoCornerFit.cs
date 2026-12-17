@@ -1,4 +1,4 @@
-// 씬이 열릴 때 아이템 그림을 찾아 사진 모서리 장식을 그림 크기에 맞춘다.
+// 씬 열릴 때 사진 모서리 장식을 아이템 그림 크기에 맞춤
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -48,19 +48,27 @@ public class PhotoCornerFit : MonoBehaviour
         foreach (Image image in images)
         {
             if (image.sprite == null)
+            {
                 continue;
+            }
 
             if (image.sprite.name.Contains("PhotoConer"))
+            {
                 corners.Add(image);
+            }
             else if (ItemDatabase.FindByIcon(image.sprite) != null)
+            {
                 icons.Add(image);
+            }
         }
 
-        var layout = new ItemIconLayout();
+        ItemIconLayout layout = new ItemIconLayout();
         foreach (Image icon in icons)
         {
             if (icon.GetComponent<PhotoCornerFit>() != null)
+            {
                 continue;
+            }
 
             // 이 아이템 그림 가운데를 덮는 코너들 (그림 넓이 4배 이하만)
             List<Image> covering = new List<Image>();
@@ -68,19 +76,26 @@ public class PhotoCornerFit : MonoBehaviour
             layout.MeasureIcon(icon.rectTransform);
             foreach (Image corner in corners)
             {
-                if (layout.CoversIcon(corner.rectTransform, out _))
+                float coverArea;
+                if (layout.CoversIcon(corner.rectTransform, out coverArea))
+                {
                     covering.Add(corner);
+                }
             }
 
             if (covering.Count == 0) // 코너 없던 아이템 그림은 그대로
+            {
                 continue;
+            }
 
             PhotoCornerFit fit = icon.gameObject.AddComponent<PhotoCornerFit>();
             fit.oldCorners = covering;
             fit.MakeCorner(covering[0].sprite);
 
             if (icon.gameObject.activeInHierarchy)
+            {
                 fit.HideOld(true);
+            }
         }
     }
 
@@ -119,10 +134,19 @@ public class PhotoCornerFit : MonoBehaviour
         foreach (Image corner in oldCorners)
         {
             if (corner == null)
+            {
                 continue;
+            }
 
             Color color = corner.color;
-            color.a = hide ? 0f : 1f;
+            if (hide)
+            {
+                color.a = 0f;
+            }
+            else
+            {
+                color.a = 1f;
+            }
             corner.color = color;
         }
     }

@@ -1,4 +1,4 @@
-// 에디터 시작 또는 메뉴 실행 때 폰트 에셋을 준비하고 TextMesh Pro 기본 글꼴을 설정한다.
+// 에디터 켤 때 폰트 에셋 준비하고 TextMesh Pro 기본 폰트로 정함
 
 using TMPro;
 using UnityEditor;
@@ -21,7 +21,9 @@ public static class GameFontSetup
             TMP_FontAsset fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
 
             if (fontAsset == null || TMP_Settings.defaultFontAsset != fontAsset)
+            {
                 Setup();
+            }
         };
     }
 
@@ -56,7 +58,9 @@ public static class GameFontSetup
         }
 
         if (TMP_Settings.instance == null)
+        {
             return;
+        }
 
         TMP_Settings.defaultFontAsset = fontAsset;
         EditorUtility.SetDirty(TMP_Settings.instance);

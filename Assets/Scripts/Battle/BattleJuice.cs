@@ -1,4 +1,4 @@
-// Battle이 타격과 착지를 알리면 흔들림과 섬광, 먼지 등을 재생한다. 실제 HP 계산은 Battle이 맡는다.
+// 손맛 연출: 맞을 때 화면 흔들림, 번쩍임, 먼지 같은 거 (HP 깎는 건 Battle)
 
 using System.Collections;
 using TMPro;
@@ -196,7 +196,7 @@ public class BattleJuice : MonoBehaviour
         }
     }
 
-    // 타격 순간에만 시간을 잠시 늦추고 연출이 끝나면 복구한다.
+    // 맞는 순간만 시간 잠깐 멈췄다가 다시 돌려놓음 (히트스톱)
     IEnumerator HitStopAni(float time)
     {
         stopping = true;
@@ -449,7 +449,7 @@ public class BattleJuice : MonoBehaviour
         Confetti(target, 26);
         Sparks(target, 18);
         Shake(bigShakeStrength * 2f);
-        GameSound.Play("Paper");
+        SfxPlayer.Play("Paper");
 
         // 3. 슬로우모션으로 빙글빙글 돌면서 위로 날아가며 작아짐
         slowScale = defeatSlowScale;
@@ -638,7 +638,7 @@ public class BattleJuice : MonoBehaviour
 
         rect.localScale = Vector3.one;
         Shake(bigShakeStrength);
-        GameSound.Play("Upgrade");
+        SfxPlayer.Play("Upgrade");
 
         // 쾅 한 뒤 살짝 튐
         time = 0f;

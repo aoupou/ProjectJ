@@ -1,4 +1,4 @@
-// Battle이 확정한 공격 범위에 효과를 그린다. 플레이어 연출을 마치면 Battle.FinishAnim으로 진행을 돌려준다.
+// 공격 범위에 무기 이펙트 띄움. 플레이어 연출 끝나면 Battle.FinishAnim 부름
 
 using UnityEngine;
 using System.Collections;
@@ -43,7 +43,9 @@ public class BattleShow : MonoBehaviour
         // 공격 이펙트는 플레이어(7)·적(6)보다 위에 그림
         SpriteRenderer effectRenderer = WeaponEffect.GetComponent<SpriteRenderer>();
         if (effectRenderer != null)
+        {
             effectRenderer.sortingOrder = 10;
+        }
     }
 
     public void effectOn(WeaponData weapon, List<Vector2Int> attackTiles, Vector2Int direction, Vector2Int mouseTile)
@@ -188,7 +190,7 @@ public class BattleShow : MonoBehaviour
         return top - bottom + 1;
     }
 
-    // 코루틴에서 무기 동작을 기다린다. 추가타 장면에서는 FollowUpHit으로 앞서 계산한 피해를 보여 준다.
+    // 무기 애니메이션 끝날 때까지 기다림. 추가타면 FollowUpHit으로 미리 계산한 데미지 보여줌
     private IEnumerator WeaponeffectOn(WeaponData weapon)
     {
         WeaponEffect.gameObject.SetActive(true);
@@ -206,11 +208,11 @@ public class BattleShow : MonoBehaviour
         // 무기 소리 (Resources/Sounds/Sword_1, Gun_1 … 중 랜덤, 길면 자름)
         if (weapon.weaponType == WeaponType.Magic)
         {
-            GameSound.Play("Magic", 2.5f);
+            SfxPlayer.Play("Magic", 2.5f);
         }
         else
         {
-            GameSound.Play(weapon.weaponType.ToString(), 1.5f);
+            SfxPlayer.Play(weapon.weaponType.ToString(), 1.5f);
         }
 
         if (weapon.weaponType == WeaponType.Sword) // 검은 범위 가로에 맞춰 크기 (swordSize 대신 sashimiSize)
@@ -432,7 +434,7 @@ public class BattleShow : MonoBehaviour
         enemyEffect.SetActive(false);
     }
 
-    private Vector2 RotateMiddle(Vector2 middle, int direction) // 효과 중심은 반 칸 단위일 수 있어 실수 좌표로 회전 (0 위, 1 아래, 2 오른쪽, 3 왼쪽)
+    private Vector2 RotateMiddle(Vector2 middle, int direction) // 이펙트 중심이 반 칸일 수도 있어서 float로 회전 (0 위, 1 아래, 2 오른쪽, 3 왼쪽)
     {
         if (direction == 1)
         {

@@ -1,4 +1,4 @@
-// 아이템 에셋을 이름으로 찾는다. ItemManager가 장착 칸의 이름을 실제 데이터로 바꿀 때 호출한다.
+// 아이템 데이터 이름으로 찾기 (ItemManager가 장착 칸 아이템 찾을 때 씀)
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,7 +21,9 @@ public static class ItemDatabase
     private static void Load()
     {
         if (items != null)
+        {
             return;
+        }
 
         items = new Dictionary<string, ItemData>();
         itemList = new List<ItemData>();
@@ -39,19 +41,23 @@ public static class ItemDatabase
         Load();
 
         if (string.IsNullOrEmpty(key))
+        {
             return null;
+        }
 
         items.TryGetValue(key, out ItemData data);
         return data;
     }
 
-    // 같은 아이콘을 공유하는 경우 기존 목록에서 먼저 나온 아이템을 사용한다.
+    // 그림으로 아이템 찾기 (같은 그림이면 먼저 나온 거)
     public static ItemData FindByIcon(Sprite icon)
     {
         foreach (ItemData item in All)
         {
             if (item.icon == icon)
+            {
                 return item;
+            }
         }
         return null;
     }
@@ -76,7 +82,9 @@ public static class ItemDatabase
         foreach (ItemData data in itemList)
         {
             if (data.unlockStage <= clearedStage)
+            {
                 result.Add(data);
+            }
         }
 
         return result;

@@ -1,4 +1,4 @@
-// 에디터 메뉴에서 시트 내용을 읽어 데이터 에셋에 반영하고 입력용 표도 내보낸다.
+// 구글 시트 내용 가져와서 데이터에 넣음. 시트에 쓸 표도 만들어줌
 
 using System;
 using System.Collections.Generic;
@@ -34,22 +34,28 @@ public static class GoogleSheetImporter
     // ───────── 메뉴 ─────────
 
     [MenuItem("ProjectJ/구글 시트/전부 가져오기", priority = 0)]
-    // 설정에 등록한 시트를 가져온다. 개별 데이터 변환은 종류별 가져오기 함수에서 확인한다.
+    // 설정에 넣은 시트들 가져오기 (종류별로 따로 함수 있음)
     private static void ImportAll()
     {
         GoogleSheetSettings settings = GoogleSheetSettings.GetOrCreate();
         List<string> report = new List<string>();
 
         if (!string.IsNullOrWhiteSpace(settings.itemsUrl))
+        {
             report.Add(ImportItems(settings.itemsUrl));
+        }
 
         if (!string.IsNullOrWhiteSpace(settings.charactersUrl))
+        {
             report.Add(ImportCharacters(settings.charactersUrl));
+        }
 
         foreach (GoogleSheetSettings.SheetLink link in settings.otherSheets)
         {
             if (!string.IsNullOrWhiteSpace(link.url))
+            {
                 report.Add(ImportOther(link));
+            }
         }
 
         if (report.Count == 0)
@@ -101,7 +107,9 @@ public static class GoogleSheetImporter
         string folder = EditorUtility.SaveFolderPanel("CSV 저장할 폴더", "", "");
 
         if (string.IsNullOrEmpty(folder))
+        {
             return;
+        }
 
         File.WriteAllText(Path.Combine(folder, ItemsSheet + ".csv"), BuildItemsCsv(), new UTF8Encoding(true));
         File.WriteAllText(Path.Combine(folder, CharactersSheet + ".csv"), BuildCharactersCsv(), new UTF8Encoding(true));
@@ -135,10 +143,14 @@ public static class GoogleSheetImporter
     private static string ImportItems(string url)
     {
         if (!TryDownloadTable(url, ItemsSheet, out Table table, out string error))
+        {
             return error;
+        }
 
         if (!table.Require(out error, "key", "itemName"))
+        {
             return error;
+        }
 
         SpriteFinder sprites = new SpriteFinder();
         AssetFinder assets = new AssetFinder();
@@ -158,9 +170,13 @@ public static class GoogleSheetImporter
                 Sprite sprite = sprites.Find(v, out string spriteError);
 
                 if (sprite == null)
+                {
                     row.Error("icon", spriteError);
+                }
                 else
+                {
                     item.icon = sprite;
+                }
             });
 
             // 위에서 따로 처리하지 않은 칸 (칸 추가 툴로 넣은 것)은 자동으로
@@ -169,7 +185,7 @@ public static class GoogleSheetImporter
     }
 
     // 아이템 시트에서 위에서 직접 처리하는 칸 (나머지는 자동)
-    private static readonly HashSet<string> ItemCustomFields = new HashSet<string>
+    private static HashSet<string> ItemCustomFields = new HashSet<string>
     {
         "itemName", "icon", "concept", "effectText", "price", "unlockStage", "effectType", "value",
     };
@@ -212,10 +228,14 @@ public static class GoogleSheetImporter
     private static string ImportCharacters(string url)
     {
         if (!TryDownloadTable(url, CharactersSheet, out Table table, out string error))
+        {
             return error;
+        }
 
         if (!table.Require(out error, "key"))
+        {
             return error;
+        }
 
         return ImportByFields(table, CharactersSheet, CharactersFolder, typeof(CharacterData));
     }
@@ -239,7 +259,9 @@ public static class GoogleSheetImporter
         string csv = BuildFieldsCsv(typeof(CharacterData), CharactersFolder, "#설명: player = 플레이어 / enemy = 적", defaults);
 
         foreach (CharacterData data in defaults)
+        {
             UnityEngine.Object.DestroyImmediate(data);
+        }
 
         return csv;
     }
@@ -255,7 +277,9 @@ public static class GoogleSheetImporter
     private static string ImportRows(Table table, string sheetName, string folder, Type type, Action<Row, ScriptableObject> apply)
     {
         if (!AssetDatabase.IsValidFolder(folder))
+        {
             AssetDatabase.CreateFolder(Path.GetDirectoryName(folder).Replace('\\', '/'), Path.GetFileName(folder));
+        }
 
         int created = 0, changed = 0, same = 0;
         List<string> errors = new List<string>();
@@ -270,7 +294,9 @@ public static class GoogleSheetImporter
                 string key = row.Get("key");
 
                 if (string.IsNullOrEmpty(key) || key.StartsWith("#"))
+                {
                     continue;
+                }
 
                 if (key.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                 {
@@ -336,7 +362,9 @@ public static class GoogleSheetImporter
             string name = Path.GetFileNameWithoutExtension(path);
 
             if (!keys.Contains(name))
+            {
                 missing.Add(name);
+            }
         }
 
         StringBuilder report = new StringBuilder();
@@ -353,7 +381,9 @@ public static class GoogleSheetImporter
             report.Append($"\n오류 {errors.Count}개 — 해당 행은 적용 안 됨 (콘솔 확인)");
 
             foreach (string error in errors)
+            {
                 Debug.LogError($"[구글 시트] {sheetName} {error}");
+            }
         }
 
         Debug.Log($"[구글 시트] {report}");
@@ -370,10 +400,14 @@ public static class GoogleSheetImporter
         List<string> paths = new List<string>();
 
         if (!AssetDatabase.IsValidFolder(folder))
+        {
             return paths;
+        }
 
         foreach (string guid in AssetDatabase.FindAssets("t:" + type.Name, new[] { folder }))
+        {
             paths.Add(AssetDatabase.GUIDToAssetPath(guid));
+        }
 
         paths.Sort(StringComparer.Ordinal);
         return paths;
@@ -401,7 +435,7 @@ public static class GoogleSheetImporter
             .OrderBy(t => t.Name);
     }
 
-    private static readonly Regex Number = new Regex(@"-?\d+(\.\d+)?([eE][-+]?\d+)?");
+    private static Regex Number = new Regex(@"-?\d+(\.\d+)?([eE][-+]?\d+)?");
 
     // 칸 하나에 들어가는 형식
     private static bool IsCellType(Type type)
@@ -417,10 +451,14 @@ public static class GoogleSheetImporter
     private static Type ElementType(Type type)
     {
         if (type.IsArray)
+        {
             return type.GetElementType();
+        }
 
         if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>))
+        {
             return type.GetGenericArguments()[0];
+        }
 
         return null;
     }
@@ -437,12 +475,16 @@ public static class GoogleSheetImporter
                 : field.IsDefined(typeof(SerializeField), true);
 
             if (!serialized || field.IsDefined(typeof(HideInInspector), true))
+            {
                 continue;
+            }
 
             Type element = ElementType(field.FieldType);
 
             if (IsCellType(field.FieldType) || (element != null && IsCellType(element)))
+            {
                 fields.Add(field);
+            }
         }
 
         return fields;
@@ -453,15 +495,21 @@ public static class GoogleSheetImporter
         Type type = OtherDataTypes().FirstOrDefault(t => t.Name == link.dataType);
 
         if (type == null)
+        {
             return $"[{link.dataType}] 이런 데이터 종류가 없음. 링크 설정의 Other Sheets 이름을 확인해 주세요.";
+        }
 
         string sheetName = Info(type).DisplayName;
 
         if (!TryDownloadTable(link.url, sheetName, out Table table, out string error))
+        {
             return error;
+        }
 
         if (!table.Require(out error, "key"))
+        {
             return error;
+        }
 
         return ImportByFields(table, sheetName, "Assets/Resources/" + Info(type).Folder, type);
     }
@@ -479,7 +527,9 @@ public static class GoogleSheetImporter
             .ToArray();
 
         if (clashes.Length > 0)
+        {
             return $"[{sheetName}] 대소문자만 다른 칸이 있어서 시트 열을 구분할 수 없음: {string.Join(", ", clashes)}. 칸 이름을 바꿔주세요.";
+        }
 
         return ImportRows(table, sheetName, folder, type, (row, asset) => ApplyFields(row, asset, fields, assets));
     }
@@ -492,16 +542,22 @@ public static class GoogleSheetImporter
             string cell = row.Get(field.Name);
 
             if (cell.Length == 0)
+            {
                 continue; // 빈 칸은 그대로
+            }
 
             Type element = ElementType(field.FieldType);
 
             if (element == null)
             {
                 if (TryParseCell(field.FieldType, cell, assets, out object value, out string cellError))
+                {
                     field.SetValue(asset, value);
+                }
                 else
+                {
                     row.Error(field.Name, cellError);
+                }
 
                 continue;
             }
@@ -512,7 +568,9 @@ public static class GoogleSheetImporter
             foreach (string part in cell.Split('|'))
             {
                 if (part.Trim().Length == 0)
+                {
                     continue;
+                }
 
                 if (!TryParseCell(element, part, assets, out object value, out string cellError))
                 {
@@ -525,14 +583,18 @@ public static class GoogleSheetImporter
             }
 
             if (!ok)
+            {
                 continue;
+            }
 
             if (field.FieldType.IsArray)
             {
                 Array array = Array.CreateInstance(element, values.Count);
 
                 for (int i = 0; i < values.Count; i++)
+                {
                     array.SetValue(values[i], i);
+                }
 
                 field.SetValue(asset, array);
             }
@@ -542,7 +604,9 @@ public static class GoogleSheetImporter
                     (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(element));
 
                 foreach (object value in values)
+                {
                     list.Add(value);
+                }
 
                 field.SetValue(asset, list);
             }
@@ -606,9 +670,18 @@ public static class GoogleSheetImporter
 
             if (n.Length == (three ? 3 : 2))
             {
-                if (type == typeof(Vector2)) value = new Vector2(n[0], n[1]);
-                else if (type == typeof(Vector3)) value = new Vector3(n[0], n[1], n[2]);
-                else if (type == typeof(Vector2Int)) value = new Vector2Int(Mathf.RoundToInt(n[0]), Mathf.RoundToInt(n[1]));
+                if (type == typeof(Vector2))
+                {
+                    value = new Vector2(n[0], n[1]);
+                }
+                else if (type == typeof(Vector3))
+                {
+                    value = new Vector3(n[0], n[1], n[2]);
+                }
+                else if (type == typeof(Vector2Int))
+                {
+                    value = new Vector2Int(Mathf.RoundToInt(n[0]), Mathf.RoundToInt(n[1]));
+                }
                 else value = new Vector3Int(Mathf.RoundToInt(n[0]), Mathf.RoundToInt(n[1]), Mathf.RoundToInt(n[2]));
                 return true;
             }
@@ -661,14 +734,18 @@ public static class GoogleSheetImporter
             ISheetCell cell = (ISheetCell)Activator.CreateInstance(type);
 
             if (!cell.TryParse(s, out error))
+            {
                 return false;
+            }
 
             value = cell;
             return true;
         }
 
         if (error == null)
+        {
             error = $"'{s}'는 {type.Name}(으)로 못 읽음";
+        }
 
         return false;
     }
@@ -691,7 +768,9 @@ public static class GoogleSheetImporter
         IEnumerable<UnityEngine.Object> rows = AssetsInFolder(folder, type).Select(path => AssetDatabase.LoadAssetAtPath(path, type));
 
         foreach (UnityEngine.Object asset in extraRows != null ? extraRows.Concat(rows) : rows)
+        {
             AppendCsvLine(csv, new[] { asset.name }.Concat(fields.Select(f => CellText(f.GetValue(asset)))).ToArray());
+        }
 
         return csv.ToString();
     }
@@ -704,40 +783,89 @@ public static class GoogleSheetImporter
         Type element = ElementType(type);
 
         if (element != null)
+        {
             return $"List<{TypeName(element)}>";
+        }
 
-        if (type == typeof(int)) return "int";
-        if (type == typeof(float)) return "float";
-        if (type == typeof(double)) return "double";
-        if (type == typeof(bool)) return "bool";
-        if (type == typeof(string)) return "string";
+        if (type == typeof(int))
+        {
+            return "int";
+        }
+        if (type == typeof(float))
+        {
+            return "float";
+        }
+        if (type == typeof(double))
+        {
+            return "double";
+        }
+        if (type == typeof(bool))
+        {
+            return "bool";
+        }
+        if (type == typeof(string))
+        {
+            return "string";
+        }
         return type.Name;
     }
 
     // 설명 행: 툴팁 + 적는 법
     private static string Description(FieldInfo field)
     {
-        string tooltip = field.GetCustomAttribute<TooltipAttribute>()?.tooltip ?? "";
+        string tooltip = "";
+        TooltipAttribute tooltipAttribute = field.GetCustomAttribute<TooltipAttribute>();
+        if (tooltipAttribute != null)
+        {
+            tooltip = tooltipAttribute.tooltip;
+        }
         Type element = ElementType(field.FieldType);
-        string hint = FormatHint(element ?? field.FieldType);
+        System.Type hintType = element;
+        if (hintType == null)
+        {
+            hintType = field.FieldType;
+        }
+        string hint = FormatHint(hintType);
 
         if (element != null)
+        {
             hint = (hint.Length > 0 ? hint : "값") + " | 로 여러 개";
+        }
 
         if (hint.Length == 0)
+        {
             return tooltip;
+        }
 
         return tooltip.Length > 0 ? $"{tooltip} ({hint})" : hint;
     }
 
     private static string FormatHint(Type type)
     {
-        if (type == typeof(Vector2) || type == typeof(Vector2Int)) return "x, y";
-        if (type == typeof(Vector3) || type == typeof(Vector3Int)) return "x, y, z";
-        if (type == typeof(Color)) return "#RRGGBB";
-        if (type == typeof(bool)) return "TRUE / FALSE";
-        if (type.IsEnum) return string.Join(" / ", System.Enum.GetValues(type).Cast<System.Enum>().Select(EnumLabel));
-        if (typeof(UnityEngine.Object).IsAssignableFrom(type)) return type.Name + " 이름";
+        if (type == typeof(Vector2) || type == typeof(Vector2Int))
+        {
+            return "x, y";
+        }
+        if (type == typeof(Vector3) || type == typeof(Vector3Int))
+        {
+            return "x, y, z";
+        }
+        if (type == typeof(Color))
+        {
+            return "#RRGGBB";
+        }
+        if (type == typeof(bool))
+        {
+            return "TRUE / FALSE";
+        }
+        if (type.IsEnum)
+        {
+            return string.Join(" / ", System.Enum.GetValues(type).Cast<System.Enum>().Select(EnumLabel));
+        }
+        if (typeof(UnityEngine.Object).IsAssignableFrom(type))
+        {
+            return type.Name + " 이름";
+        }
         return "";
     }
 
@@ -778,7 +906,11 @@ public static class GoogleSheetImporter
     private static string EnumLabel(System.Enum value)
     {
         FieldInfo field = value.GetType().GetField(value.ToString());
-        InspectorNameAttribute attribute = field?.GetCustomAttribute<InspectorNameAttribute>();
+        InspectorNameAttribute attribute = null;
+        if (field != null)
+        {
+            attribute = field.GetCustomAttribute<InspectorNameAttribute>();
+        }
         return attribute != null ? attribute.displayName : value.ToString();
     }
 
@@ -841,7 +973,9 @@ public static class GoogleSheetImporter
             url = url.Replace("/pubhtml", "/pub");
 
             if (!url.Contains("output=csv"))
+            {
                 url += (url.Contains("?") ? "&" : "?") + "output=csv";
+            }
 
             return url;
         }
@@ -849,7 +983,9 @@ public static class GoogleSheetImporter
         Match id = Regex.Match(url, @"/spreadsheets/d/([a-zA-Z0-9_-]+)");
 
         if (!id.Success)
+        {
             return url; // 그 외 CSV 주소는 그대로 사용
+        }
 
         Match gid = Regex.Match(url, @"[#&?]gid=(\d+)");
         return $"https://docs.google.com/spreadsheets/d/{id.Groups[1].Value}/export?format=csv&gid={(gid.Success ? gid.Groups[1].Value : "0")}";
@@ -858,7 +994,7 @@ public static class GoogleSheetImporter
     // ───────── CSV ─────────
 
     // 따옴표 안의 쉼표 / 줄바꿈 / "" 처리 (RFC 4180)
-    // 내려받은 표를 행과 칸으로 나눠 이후 단계에서 필드별로 읽을 수 있게 한다.
+    // 받은 표를 줄이랑 칸으로 나눔
     private static List<string[]> ParseCsv(string text)
     {
         List<string[]> rows = new List<string[]>();
@@ -867,7 +1003,9 @@ public static class GoogleSheetImporter
         bool quoted = false;
 
         if (text.Length > 0 && text[0] == '\uFEFF')
+        {
             text = text.Substring(1);
+        }
 
         for (int i = 0; i < text.Length; i++)
         {
@@ -925,12 +1063,20 @@ public static class GoogleSheetImporter
         for (int i = 0; i < cells.Length; i++)
         {
             if (i > 0)
+            {
                 csv.Append(',');
+            }
 
-            string cell = cells[i] ?? "";
+            string cell = cells[i];
+            if (cell == null)
+            {
+                cell = "";
+            }
 
             if (cell.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0)
+            {
                 cell = "\"" + cell.Replace("\"", "\"\"") + "\"";
+            }
 
             csv.Append(cell);
         }
@@ -940,24 +1086,30 @@ public static class GoogleSheetImporter
 
     private class Table
     {
-        private readonly Dictionary<string, int> columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        public readonly List<Row> Rows = new List<Row>();
+        private Dictionary<string, int> columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public List<Row> Rows = new List<Row>();
 
         public Table(List<string[]> lines)
         {
             if (lines.Count == 0)
+            {
                 return;
+            }
 
             for (int i = 0; i < lines[0].Length; i++)
             {
                 string name = lines[0][i].Trim();
 
                 if (name.Length > 0 && !columns.ContainsKey(name))
+                {
                     columns.Add(name, i);
+                }
             }
 
             for (int i = 1; i < lines.Count; i++)
+            {
                 Rows.Add(new Row(columns, lines[i], i + 1));
+            }
         }
 
         public bool Require(out string error, params string[] names)
@@ -967,7 +1119,9 @@ public static class GoogleSheetImporter
             foreach (string name in names)
             {
                 if (!columns.ContainsKey(name))
+                {
                     missing.Add(name);
+                }
             }
 
             error = missing.Count > 0
@@ -980,11 +1134,11 @@ public static class GoogleSheetImporter
 
     private class Row
     {
-        private readonly Dictionary<string, int> columns;
-        private readonly string[] cells;
+        private Dictionary<string, int> columns;
+        private string[] cells;
 
-        public readonly int Line; // 시트에서의 행 번호
-        public readonly List<string> Errors = new List<string>();
+        public int Line; // 시트에서의 행 번호
+        public List<string> Errors = new List<string>();
 
         public Row(Dictionary<string, int> columns, string[] cells, int line)
         {
@@ -1001,7 +1155,9 @@ public static class GoogleSheetImporter
         public string Get(string column)
         {
             if (!columns.TryGetValue(column, out int index) || index >= cells.Length)
+            {
                 return "";
+            }
 
             return cells[index].Trim();
         }
@@ -1018,7 +1174,9 @@ public static class GoogleSheetImporter
             string value = Get(column);
 
             if (value.Length > 0)
+            {
                 set(value);
+            }
         }
 
         public void Int(string column, Action<int> set)
@@ -1026,12 +1184,18 @@ public static class GoogleSheetImporter
             string value = Get(column).Replace(",", ""); // 시트에서 1,000처럼 표시될 때
 
             if (value.Length == 0)
+            {
                 return;
+            }
 
             if (int.TryParse(value, out int result))
+            {
                 set(result);
+            }
             else
+            {
                 Error(column, $"'{value}'는 정수가 아님");
+            }
         }
 
         // "처음부터" / "스테이지 N 클리어" (숫자만 써도 됨. 예전 TRUE도 처음부터로 인식)
@@ -1040,7 +1204,9 @@ public static class GoogleSheetImporter
             string value = Get(column);
 
             if (value.Length == 0)
+            {
                 return;
+            }
 
             if (value == UnlockAtStartLabel || value.Equals("TRUE", StringComparison.OrdinalIgnoreCase))
             {
@@ -1051,9 +1217,13 @@ public static class GoogleSheetImporter
             Match number = Regex.Match(value, @"\d+");
 
             if (number.Success)
+            {
                 set(int.Parse(number.Value));
+            }
             else
+            {
                 Error(column, $"'{value}'는 해금 조건이 아님. \"{UnlockAtStartLabel}\" 또는 \"스테이지 1 클리어\"처럼 적어주세요");
+            }
         }
 
         public void Enum<T>(string column, Action<T> set) where T : struct, System.Enum
@@ -1061,7 +1231,9 @@ public static class GoogleSheetImporter
             string value = Get(column);
 
             if (value.Length == 0)
+            {
                 return;
+            }
 
             List<string> labels = new List<string>();
 
@@ -1086,13 +1258,15 @@ public static class GoogleSheetImporter
     // 형식마다 처음 쓸 때 한 번만 전체 검색
     private class AssetFinder
     {
-        private readonly Dictionary<Type, Dictionary<string, List<UnityEngine.Object>>> cache =
+        private Dictionary<Type, Dictionary<string, List<UnityEngine.Object>>> cache =
             new Dictionary<Type, Dictionary<string, List<UnityEngine.Object>>>();
 
         public UnityEngine.Object Find(Type type, string name, out string error)
         {
             if (!cache.TryGetValue(type, out Dictionary<string, List<UnityEngine.Object>> byName))
+            {
                 cache.Add(type, byName = Build(type));
+            }
 
             error = null;
 
@@ -1103,7 +1277,9 @@ public static class GoogleSheetImporter
             }
 
             if (found.Count > 1)
+            {
                 Debug.LogWarning($"[구글 시트] '{name}' {type.Name}이(가) {found.Count}개 있어서 첫 번째 사용: {AssetDatabase.GetAssetPath(found[0])}");
+            }
 
             return found[0];
         }
@@ -1114,7 +1290,9 @@ public static class GoogleSheetImporter
             HashSet<string> paths = new HashSet<string>();
 
             foreach (string guid in AssetDatabase.FindAssets("t:" + type.Name, new[] { "Assets" }))
+            {
                 paths.Add(AssetDatabase.GUIDToAssetPath(guid));
+            }
 
             foreach (string path in paths)
             {
@@ -1126,10 +1304,14 @@ public static class GoogleSheetImporter
                 foreach (UnityEngine.Object asset in assets)
                 {
                     if (asset == null || !type.IsInstanceOfType(asset))
+                    {
                         continue;
+                    }
 
                     if (!byName.TryGetValue(asset.name, out List<UnityEngine.Object> list))
+                    {
                         byName.Add(asset.name, list = new List<UnityEngine.Object>());
+                    }
 
                     list.Add(asset);
                 }
@@ -1147,7 +1329,9 @@ public static class GoogleSheetImporter
         public Sprite Find(string name, out string error)
         {
             if (sprites == null)
+            {
                 Build();
+            }
 
             error = null;
 
@@ -1158,7 +1342,9 @@ public static class GoogleSheetImporter
             }
 
             if (found.Count > 1)
+            {
                 Debug.LogWarning($"[구글 시트] '{name}' 스프라이트가 {found.Count}개 있어서 첫 번째 사용: {AssetDatabase.GetAssetPath(found[0])}");
+            }
 
             return found[0];
         }
@@ -1169,17 +1355,23 @@ public static class GoogleSheetImporter
             HashSet<string> paths = new HashSet<string>();
 
             foreach (string guid in AssetDatabase.FindAssets("t:Sprite", new[] { "Assets" }))
+            {
                 paths.Add(AssetDatabase.GUIDToAssetPath(guid));
+            }
 
             foreach (string path in paths)
             {
                 foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
                 {
                     if (!(asset is Sprite sprite))
+                    {
                         continue;
+                    }
 
                     if (!sprites.TryGetValue(sprite.name, out List<Sprite> list))
+                    {
                         sprites.Add(sprite.name, list = new List<Sprite>());
+                    }
 
                     list.Add(sprite);
                 }

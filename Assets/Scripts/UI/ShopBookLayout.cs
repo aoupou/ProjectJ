@@ -1,4 +1,4 @@
-// Apply가 호출되면 상점의 상품과 버튼을 책 모양 화면에 맞게 배치한다.
+// 상점 상품이랑 버튼을 책 모양에 맞게 놓음 (Apply)
 
 using TMPro;
 using UnityEngine;

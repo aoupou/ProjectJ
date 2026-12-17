@@ -1,4 +1,4 @@
-// 타이틀과 스테이지에서 요청한 만화를 보여 준다. 관람 기록을 확인한 뒤 지정된 씬으로 이동한다.
+// 만화 틀기. 다 보면 정해둔 씬으로 감 (봤던 만화는 건너뜀)
 
 using System.Collections;
 using TMPro;
@@ -47,7 +47,7 @@ public class ComicPlayer : MonoBehaviour
         pendingScene = null;
     }
 
-    // 이미 본 만화면 바로 이동한다. 처음이면 만화 이름과 목적지를 기억해 Comic 씬에서 이어받는다.
+    // 봤던 만화면 바로 감. 처음이면 만화 이름이랑 갈 씬 저장하고 Comic 씬으로
     public static void Play(string comicName, string sceneName)
     {
         // 이미 봤으면 바로 다음 씬
@@ -102,7 +102,7 @@ public class ComicPlayer : MonoBehaviour
 
             nextScene = pendingScene;
 
-            // 재생을 시작할 때 관람 기록을 남긴다. 전투 저장 파일과 별개이며 만화가 누락된 경우에도 기록된다.
+            // 틀기 시작하면 봤다고 저장 (저장 파일이랑 따로, PlayerPrefs)
             PlayerPrefs.SetInt("Comic_" + pendingComic, 1);
             PlayerPrefs.Save();
 
@@ -297,7 +297,7 @@ public class ComicPlayer : MonoBehaviour
         }
     }
 
-    // 한 프레임에 화면이 바뀌지 않도록 코루틴에서 여러 프레임에 걸쳐 다음 컷으로 이동한다.
+    // 다음 컷으로 천천히 이동 (코루틴)
     IEnumerator MoveView(Vector2 endCenter, float endWidth)
     {
         cutMoving = true;
@@ -369,7 +369,9 @@ public class ComicPlayer : MonoBehaviour
             {
                 skipPressed = false;
                 if (overSkip)
+                {
                     Finish();
+                }
             }
 
             return;
@@ -411,7 +413,7 @@ public class ComicPlayer : MonoBehaviour
         }
     }
 
-    // 만화가 끝나면 예약한 목적지로 이동한다.
+    // 만화 끝나면 정해둔 씬으로
     void Finish()
     {
         // 테스트 중이면 처음부터 다시

@@ -1,4 +1,4 @@
-// Battle이 플레이어 그림에 붙인다. LateUpdate에서 숨쉬기와 눌림 효과를 크기에 반영한다.
+// 플레이어 그림에 붙음. 숨쉬는 것처럼 크기 살짝 바꿈 (LateUpdate)
 
 using UnityEngine;
 

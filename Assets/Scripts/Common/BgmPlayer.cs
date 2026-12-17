@@ -1,4 +1,4 @@
-// 씬 변경 이벤트나 Battle의 요청에 따라 배경음악을 선택하고 재생한다.
+// 배경음: 씬 바뀌면 그 씬 곡 틀고, 전투에선 스테이지 곡 틂
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 //   다음 씬도 같은 음악이면 끊지 않고 이어서 틂
 public class BgmPlayer : MonoBehaviour
 {
-    public static float volume = 1f; // 배경음 크기 (설정창에서 조절, 저장됨)
+    public static float bgmVolume = 1f; // 배경음 크기 (설정창에서 조절, 저장됨)
     public static float baseVolume = 0.3f; // 설정 100%일 때 실제 크기 (곡이 효과음보다 커서 줄여 둠)
 
     static BgmPlayer instance;
@@ -27,7 +27,7 @@ public class BgmPlayer : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        volume = PlayerPrefs.GetFloat("BgmVolume", 1f);
+        bgmVolume = PlayerPrefs.GetFloat("BgmVolume", 1f);
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -54,20 +54,20 @@ public class BgmPlayer : MonoBehaviour
             return;
         }
 
-        Play(clip);
+        PlayBgm(clip);
     }
 
-    public static void PlayByName(string fileName) // Resources/Bgm/fileName (예: 전투에서 Stg1). 파일 없으면 지금 곡 그대로
+    public static void PlayBgmByName(string fileName) // Resources/Bgm/fileName (예: 전투에서 Stg1). 파일 없으면 지금 곡 그대로
     {
         AudioClip clip = Resources.Load<AudioClip>("Bgm/" + fileName);
 
         if (clip != null)
         {
-            Play(clip);
+            PlayBgm(clip);
         }
     }
 
-    public static void Play(AudioClip clip)
+    public static void PlayBgm(AudioClip clip)
     {
         if (instance == null)
         {
@@ -99,6 +99,6 @@ public class BgmPlayer : MonoBehaviour
 
     void Update()
     {
-        source.volume = volume * baseVolume; // 설정창에서 바꾸면 바로
+        source.volume = bgmVolume * baseVolume; // 설정창에서 바꾸면 바로
     }
 }

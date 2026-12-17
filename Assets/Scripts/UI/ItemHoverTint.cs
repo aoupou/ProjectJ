@@ -1,4 +1,4 @@
-// 포인터가 아이템에 들어오거나 나갈 때 색상을 바꾸고 ItemTooltip에 표시와 숨김을 요청한다.
+// 아이템에 마우스 올리면 회색으로 + 툴팁(HoverTooltip) 띄움, 빼면 원래대로
 
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,13 +6,13 @@ using UnityEngine.UI;
 
 // 아이템 아이콘에 마우스 올리면: 살짝 회색 + 마우스 옆에 툴팁
 // BattleItemUi, ReadyItemDrag, EquipSlotDrop이 코드로 붙임 (씬 수정 없음)
-public class ItemHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class ItemHoverTint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public string itemKey;       // 어떤 아이템인지 (비어 있으면 툴팁 안 띄움)
     public Image targetImage;    // 회색으로 바꿀 그림 (없으면 이 오브젝트의 Image)
-    public bool changeColor = true; // 다른 컴포넌트가 색상을 직접 관리하면 끈다.
+    public bool changeColor = true; // false면 색은 다른 스크립트가 바꿈 (BattleItemUi는 못 쓰는 칸 회색이 따로 있어서)
 
-    public static readonly Color HoverTint = new Color(0.75f, 0.75f, 0.75f, 1f); // 원래 색에 곱하는 회색
+    public static Color HoverTint = new Color(0.75f, 0.75f, 0.75f, 1f); // 원래 색에 곱하는 회색
 
     public bool IsHovered { get; private set; }
 
@@ -44,13 +44,20 @@ public class ItemHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
         if (changeColor && targetImage != null)
         {
-            normalColor = initialColor ?? targetImage.color;
+            if (initialColor.HasValue)
+            {
+                normalColor = initialColor.Value; // 처음 색 기억해둔 거
+            }
+            else
+            {
+                normalColor = targetImage.color;
+            }
             targetImage.color = normalColor * HoverTint;
         }
 
         if (!string.IsNullOrEmpty(itemKey))
         {
-            ItemTooltip.Show(ItemDatabase.Get(itemKey));
+            HoverTooltip.Show(ItemDatabase.Get(itemKey));
         }
     }
 
@@ -78,6 +85,6 @@ public class ItemHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             targetImage.color = normalColor;
         }
 
-        ItemTooltip.Hide();
+        HoverTooltip.Hide();
     }
 }

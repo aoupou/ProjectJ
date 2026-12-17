@@ -1,4 +1,4 @@
-// 에디터 메뉴에서 등록된 데이터 종류와 키를 고르면 해당 폴더에 새 에셋을 만든다.
+// 에디터 창: 데이터 종류 고르고 이름 쓰면 그 폴더에 새 데이터 만들어줌
 
 using System;
 using System.Collections.Generic;
@@ -46,7 +46,9 @@ public class DataCreatorWindow : EditorWindow
         labels = types.Select(t => Info(t).DisplayName).ToArray();
 
         if (types.Length > 0 && Array.FindIndex(types, t => t.Name == selectedType) < 0)
+        {
             selectedType = types[0].Name;
+        }
 
         RefreshExisting();
     }
@@ -57,10 +59,14 @@ public class DataCreatorWindow : EditorWindow
         Type type = SelectedType;
 
         if (type == null || !AssetDatabase.IsValidFolder(Folder(type)))
+        {
             return;
+        }
 
         foreach (string guid in AssetDatabase.FindAssets("t:" + type.Name, new[] { Folder(type) }))
+        {
             existing.Add(AssetDatabase.GUIDToAssetPath(guid));
+        }
 
         existing.Sort(StringComparer.Ordinal);
     }
@@ -84,7 +90,9 @@ public class DataCreatorWindow : EditorWindow
             EditorGUILayout.HelpBox("데이터 종류가 없어요. 먼저 데이터베이스를 만들어주세요.", MessageType.Info);
 
             if (GUILayout.Button("새 데이터베이스 만들기..."))
+            {
                 DatabaseCreatorWindow.Open();
+            }
 
             return;
         }
@@ -107,12 +115,16 @@ public class DataCreatorWindow : EditorWindow
         string error = KeyError(folder);
 
         if (error != null && key.Length > 0)
+        {
             EditorGUILayout.HelpBox(error, MessageType.Warning);
+        }
 
         using (new EditorGUI.DisabledScope(error != null))
         {
             if (GUILayout.Button("만들기", GUILayout.Height(28)))
+            {
                 Create(type, folder);
+            }
         }
 
         EditorGUILayout.Space();
@@ -121,7 +133,9 @@ public class DataCreatorWindow : EditorWindow
         scroll = EditorGUILayout.BeginScrollView(scroll);
 
         if (existing.Count == 0)
+        {
             EditorGUILayout.LabelField("  아직 없음", EditorStyles.miniLabel);
+        }
 
         foreach (string path in existing)
         {
@@ -137,19 +151,27 @@ public class DataCreatorWindow : EditorWindow
         EditorGUILayout.Space();
 
         if (GUILayout.Button("데이터베이스 종류 새로 만들기..."))
+        {
             DatabaseCreatorWindow.Open();
+        }
     }
 
     private string KeyError(string folder)
     {
         if (key.Length == 0)
+        {
             return "key를 적어주세요";
+        }
 
         if (key.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || key.StartsWith("#"))
+        {
             return "key에 파일 이름에 못 쓰는 문자가 있어요";
+        }
 
         if (File.Exists($"{folder}/{key}.asset"))
+        {
             return $"'{key}'은(는) 이미 있어요";
+        }
 
         return null;
     }
@@ -157,7 +179,9 @@ public class DataCreatorWindow : EditorWindow
     private void Create(Type type, string folder)
     {
         if (!AssetDatabase.IsValidFolder(folder))
+        {
             AssetDatabase.CreateFolder("Assets/Resources", Info(type).Folder);
+        }
 
         ScriptableObject data = CreateInstance(type);
         AssetDatabase.CreateAsset(data, $"{folder}/{key}.asset");

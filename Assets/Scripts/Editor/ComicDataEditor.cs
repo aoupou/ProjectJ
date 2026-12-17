@@ -1,4 +1,4 @@
-// ComicData 인스펙터에서 페이지와 컷 영역을 편집한다. ComicPlayer가 저장한 영역을 따라 화면을 움직인다.
+// ComicData 인스펙터에서 페이지, 컷 영역 정하는 툴 (ComicPlayer가 이 영역 따라 화면 옮김)
 
 using UnityEditor;
 using UnityEngine;

@@ -1,4 +1,4 @@
-// 캐릭터 에셋을 이름으로 찾아 전투 초기화에 제공한다. 플레이를 새로 시작하면 이전 목록을 비운다.
+// 캐릭터 데이터 이름으로 찾기 (전투 시작할 때 씀)
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,16 +21,22 @@ public static class CharacterDatabase
     private static void Load()
     {
         if (characters != null)
+        {
             return;
+        }
 
         characters = new Dictionary<string, CharacterData>();
 
         foreach (CharacterData data in Resources.LoadAll<CharacterData>("Characters"))
+        {
             characters[data.name] = data;
+        }
 
         foreach (CharacterData data in Resources.LoadAll<CharacterData>("Animations/Characters"))
             if (!characters.ContainsKey(data.name))
+            {
                 characters.Add(data.name, data);
+            }
     }
 
     public static CharacterData Get(string key)
@@ -38,7 +44,9 @@ public static class CharacterDatabase
         Load();
 
         if (string.IsNullOrEmpty(key))
+        {
             return null;
+        }
 
         characters.TryGetValue(key, out CharacterData data);
         return data;

@@ -1,4 +1,4 @@
-// UiJuice가 타이틀에 붙인다. 매 프레임 시작 위치를 기준으로 종이가 가볍게 움직이게 한다.
+// 타이틀 종이 둥둥 떠다니게 (UiJuice가 붙임)
 
 using UnityEngine;
 using UnityEngine.UI;

@@ -1,4 +1,4 @@
-// ItemHover 등이 넘긴 설명을 표시한다. 창이 열린 동안 마우스를 따라가며 위치를 갱신한다.
+// 마우스 옆에 뜨는 설명 창 (아이템, 오브젝트, 캐릭터 다 이거 씀). 마우스 따라다님
 
 using TMPro;
 using UnityEngine;
@@ -7,10 +7,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 아이템 툴팁: 마우스 옆에 이름 + 효과 설명
-// 씬에 안 붙여도 됨. ItemTooltip.Show(아이템) / ItemTooltip.Hide() 부르면 처음에 저절로 만들어짐
-public class ItemTooltip : MonoBehaviour
+// 씬에 안 붙여도 됨. HoverTooltip.Show(아이템) / HoverTooltip.Hide() 부르면 처음에 저절로 만들어짐
+public class HoverTooltip : MonoBehaviour
 {
-    static ItemTooltip instance;
+    static HoverTooltip instance;
 
     RectTransform box;
     TMP_Text text;
@@ -52,7 +52,7 @@ public class ItemTooltip : MonoBehaviour
     }
 
     // 아이템 말고 아무 글이나 (판 위 오브젝트 툴팁)
-    public static void ShowText(string title, string body, Object owner = null)
+    public static void ShowObject(string title, string body, Object owner = null)
     {
         if (instance == null)
         {
@@ -82,9 +82,9 @@ public class ItemTooltip : MonoBehaviour
 
     static void Make()
     {
-        GameObject root = new GameObject("ItemTooltip");
+        GameObject root = new GameObject("HoverTooltip");
         DontDestroyOnLoad(root);
-        instance = root.AddComponent<ItemTooltip>();
+        instance = root.AddComponent<HoverTooltip>();
 
         // 씬 넘어가면 툴팁 끄기 (띄운 오브젝트가 사라져서 Hide를 못 부르고 남는 버그)
         SceneManager.sceneLoaded -= OnSceneLoaded;

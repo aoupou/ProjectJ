@@ -241,7 +241,7 @@ public class EnchantManager : MonoBehaviour
 
             case UpgradeResult.Success:
             case UpgradeResult.Failed:
-                GameSound.Play("Upgrade");
+                SfxPlayer.Play("Upgrade");
                 enchantResultRoutine = StartCoroutine(
                     ShowEnchantResult(result == UpgradeResult.Success));
                 break;

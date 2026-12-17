@@ -1,4 +1,4 @@
-// SpriteAnimator 인스펙터에서 애니메이션을 미리 재생한다. 씬 저장이나 창 종료 때 미리보기를 정리한다.
+// SpriteAnimator 인스펙터에서 애니메이션 미리 틀어보기 (씬 저장하거나 창 닫으면 멈춤)
 
 using System.Collections.Generic;
 using UnityEditor;
@@ -28,7 +28,9 @@ public class SpriteAnimatorEditor : Editor
 
         // 플레이 중엔 SpriteAnimator가 직접 돌림
         if (Application.isPlaying)
+        {
             return;
+        }
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("씬 미리보기", EditorStyles.boldLabel);
@@ -38,9 +40,11 @@ public class SpriteAnimatorEditor : Editor
         directAnim = (SpriteAnimationData)EditorGUILayout.ObjectField(
             "애니메이션 직접", directAnim, typeof(SpriteAnimationData), false);
 
-        var collection = otherCollection != null
-            ? otherCollection
-            : serializedObject.FindProperty("collection").objectReferenceValue as SpriteAnimationCollection;
+        SpriteAnimationCollection collection = otherCollection;
+        if (collection == null)
+        {
+            collection = serializedObject.FindProperty("collection").objectReferenceValue as SpriteAnimationCollection;
+        }
 
         List<string> names = new List<string>();
         List<SpriteAnimationData> anims = new List<SpriteAnimationData>();
@@ -57,39 +61,51 @@ public class SpriteAnimatorEditor : Editor
         }
 
         if (anims.Count == 0)
+        {
             return;
+        }
 
         selected = Mathf.Clamp(selected, 0, anims.Count - 1);
         selected = EditorGUILayout.Popup("애니메이션", selected, names.ToArray());
 
         // 재생 중에 골라도 바로 바뀜
         if (previewing)
+        {
             previewAnim = anims[selected];
+        }
 
         if (GUILayout.Button(previewing ? "■ 정지" : "▶ 재생"))
         {
             if (previewing)
+            {
                 StopPreview();
+            }
             else
+            {
                 StartPreview(anims[selected]);
+            }
         }
     }
 
     private static void CollectAnimations(SpriteAnimationCollection collection, List<string> names, List<SpriteAnimationData> anims)
     {
-        foreach (var entry in collection.entries)
+        foreach (SpriteAnimationCollection.Entry entry in collection.entries)
         {
             if (entry.animation == null)
+            {
                 continue;
+            }
 
             names.Add(entry.state);
             anims.Add(entry.animation);
         }
 
-        foreach (var combo in collection.combos)
+        foreach (SpriteAnimationCollection.Combo combo in collection.combos)
         {
             if (combo.steps == null)
+            {
                 continue;
+            }
 
             for (int i = 0; i < combo.steps.Count; i++)
             {
@@ -113,7 +129,9 @@ public class SpriteAnimatorEditor : Editor
         spriteRenderer = ((SpriteAnimator)target).GetComponent<SpriteRenderer>();
 
         if (spriteRenderer == null)
+        {
             return;
+        }
 
         originalSprite = spriteRenderer.sprite;
         previewAnim = anim;
@@ -126,7 +144,9 @@ public class SpriteAnimatorEditor : Editor
     private void StopPreview()
     {
         if (!previewing)
+        {
             return;
+        }
 
         previewing = false;
         EditorApplication.update -= Tick;
@@ -134,7 +154,9 @@ public class SpriteAnimatorEditor : Editor
 
         // 미리보기 프레임이 씬에 저장되지 않게 원래 스프라이트로 복구
         if (spriteRenderer != null)
+        {
             spriteRenderer.sprite = originalSprite;
+        }
 
         SceneView.RepaintAll();
     }

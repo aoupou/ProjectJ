@@ -1,4 +1,4 @@
-// 매 프레임 마우스 위치로 범위를 표시한다. 입력이 확정되면 Battle.AttackPlayer 또는 MovePlayer로 넘긴다.
+// 마우스 올린 칸 보고 이동 / 공격 범위 미리보기. 누르면 Battle.AttackPlayer나 MovePlayer로 넘김
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,14 +14,14 @@ public class BattlePreview : MonoBehaviour
     public Map map;
 
     private SpriteRenderer[,] tileFill;
-    private readonly List<Vector2Int> paintedTiles = new List<Vector2Int>();
+    private List<Vector2Int> paintedTiles = new List<Vector2Int>();
     private Color[,] originalTileColors;
 
     private bool[,] reachableTiles;
     private bool[,] moveVisited;
     private int[,] moveDistance;
-    private readonly Queue<Vector2Int> moveQueue = new Queue<Vector2Int>();
-    private static readonly Vector2Int[] MoveDirections =
+    private Queue<Vector2Int> moveQueue = new Queue<Vector2Int>();
+    private static Vector2Int[] MoveDirections =
     {
         Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
     };
@@ -55,7 +55,9 @@ public class BattlePreview : MonoBehaviour
         y = 0;
 
         if (Mouse.current == null || mainCamera == null || map == null)
+        {
             return false;
+        }
 
         if (mouseTileFrame != Time.frameCount)
         {
@@ -84,24 +86,32 @@ public class BattlePreview : MonoBehaviour
         originalTileColors = new Color[map.Width, map.Height];
     }
 
-    // 한 번의 클릭을 두 행동이 공유하지 않도록 아이템 조준, 취소, 공격, 이동 순으로 검사한다.
+    // 클릭 한 번에 행동 하나만 (아이템 조준 → 취소 → 공격 → 이동 순서로 확인)
     private void Update()
     {
         if (Mouse.current == null || mainCamera == null || map == null || battle == null)
+        {
             return;
+        }
 
         if (TestBlockInput) // 테스트 창 '상황' 탭에서 판을 클릭해 옮기는 중
+        {
             return;
+        }
 
         if (battle.Items != null && battle.Items.IsTargeting)
         {
             if (Mouse.current.rightButton.wasPressedThisFrame)
+            {
                 battle.Items.CancelTargeting();
+            }
             else if (Mouse.current.leftButton.wasPressedThisFrame &&
                      (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {
                 if (TryMouseTile(out int itemX, out int itemY))
+                {
                     battle.Items.TryUseTarget(itemX, itemY);
+                }
             }
 
             return;
@@ -118,7 +128,9 @@ public class BattlePreview : MonoBehaviour
             battle.CurrentStep == Battle.Battle_Step.SelectAttack)
         {
             if (TileFx != null)
+            {
                 TileFx.ClickOk(lastTileX, lastTileY); // 누른 칸 테두리 퍼짐
+            }
 
             battle.AttackPlayer();
             return;
@@ -129,7 +141,9 @@ public class BattlePreview : MonoBehaviour
             return;
 
         if (!TryMouseTile(out int x, out int y))
+        {
             return;
+        }
 
         PlayerMovePreview();
         if (!CanMoveTo(x, y))
@@ -143,7 +157,9 @@ public class BattlePreview : MonoBehaviour
         }
 
         if (TileFx != null)
+        {
             TileFx.ClickOk(x, y);
+        }
 
         battle.MovePlayer(x, y);
 
@@ -162,34 +178,56 @@ public class BattlePreview : MonoBehaviour
             return false;
 
         if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
             return true;
+        }
 
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
             return true;
+        }
 
         if (!Mouse.current.leftButton.wasPressedThisFrame)
+        {
             return false;
+        }
 
         bool onUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
         if (onUi) // 버튼 누른 거면 뒤로 안 감
+        {
             return false;
+        }
 
         if (step == Battle.Battle_Step.SelectWeapon)
+        {
             return true;
+        }
 
-        return !TryMouseTile(out _, out _);
+        int mouseX;
+        int mouseY;
+        return !TryMouseTile(out mouseX, out mouseY);
     }
 
-    // 대각선이면 가로 방향을 우선한다. 자기 칸을 가리킬 때도 기존처럼 왼쪽이다.
+    // 마우스가 플레이어 기준 어느 쪽인지 (대각선이면 가로 먼저, 자기 칸이면 왼쪽)
     private Vector2Int GetAttackDirection()
     {
         int dx = lastTileX - map.PlayerTileX;
         int dy = lastTileY - map.PlayerTileY;
         if (Mathf.Abs(dy) > Mathf.Abs(dx))
-            return dy > 0 ? Vector2Int.up : Vector2Int.down;
+        {
+            if (dy > 0)
+            {
+                return Vector2Int.up;
+            }
+            return Vector2Int.down;
+        }
 
-        return dx > 0 ? Vector2Int.right : Vector2Int.left;
+        if (dx > 0)
+        {
+            return Vector2Int.right;
+        }
+        return Vector2Int.left;
     }
 
     public void PlayerAttackPreview(WeaponData weapon)
@@ -198,16 +236,19 @@ public class BattlePreview : MonoBehaviour
         DrawAttackPreview(GetAttackDirection());
     }
 
-    // 한 번 계산한 방향을 모든 칸에 쓴다. 칸 순서가 무기의 피해량 순서와 같아야 한다.
+    // 정한 방향으로 무기 공격 칸 전부 돌려서 칠함 (칸 순서 = 무기 데미지 순서라 그대로 둠)
     private void DrawAttackPreview(Vector2Int direction)
     {
         lastDirection = direction;
         CleanPreviewColor();
         attackTiles.Clear();
 
-        Vector2Int origin = currentWeapon.weaponType == WeaponType.Magic
-            ? new Vector2Int(lastTileX, lastTileY)
-            : new Vector2Int(map.PlayerTileX, map.PlayerTileY);
+        // 기준 칸: 보통은 플레이어, 마법은 마우스 칸
+        Vector2Int origin = new Vector2Int(map.PlayerTileX, map.PlayerTileY);
+        if (currentWeapon.weaponType == WeaponType.Magic)
+        {
+            origin = new Vector2Int(lastTileX, lastTileY);
+        }
 
         foreach (AttackCell attackCell in currentWeapon.weaponRD)
         {
@@ -234,20 +275,28 @@ public class BattlePreview : MonoBehaviour
         UpdateMouseTile();
 
         if (battle.CurrentStep != Battle.Battle_Step.SelectAttack)
+        {
             return;
+        }
         if (currentWeapon == null)
+        {
             return;
+        }
 
         if (currentWeapon.weaponType == WeaponType.Magic)
         {
             if (lastTileX != previousX || lastTileY != previousY)
+            {
                 PlayerAttackPreview(currentWeapon);
+            }
             return;
         }
 
         Vector2Int direction = GetAttackDirection();
         if (direction == lastDirection)
+        {
             return;
+        }
 
         DrawAttackPreview(direction);
     }
@@ -259,7 +308,7 @@ public class BattlePreview : MonoBehaviour
         ShowMovePreview(reachableTiles);
     }
 
-    // 미리보기와 실제 이동에서 같은 조건으로 목적지를 검사한다.
+    // 갈 수 있는 칸인지 (미리보기랑 실제 이동 둘 다 이거 씀)
     public bool CanMoveTo(int x, int y)
     {
         return reachableTiles != null &&
@@ -279,13 +328,18 @@ public class BattlePreview : MonoBehaviour
     private bool[,] CalculateMoveRange()
     {
         if (map == null || battle == null || !map.HasPlayerTile)
+        {
             return null;
+        }
 
-        var PlayerMovePower = battle.Moverange();
+        int PlayerMovePower = battle.Moverange();
         Vector2Int playerTile = new Vector2Int(map.PlayerTileX, map.PlayerTileY);
 
-        if (!map.TryGetTile(playerTile.x, playerTile.y, out _))
+        TileData playerTileData;
+        if (!map.TryGetTile(playerTile.x, playerTile.y, out playerTileData))
+        {
             return null;
+        }
 
         if (moveVisited == null || moveVisited.GetLength(0) != map.Width || moveVisited.GetLength(1) != map.Height)
         {
@@ -309,7 +363,9 @@ public class BattlePreview : MonoBehaviour
             int currentDistance = moveDistance[startTile.x, startTile.y];
 
             if (currentDistance >= PlayerMovePower)
+            {
                 continue;
+            }
 
             for (int i = 0; i < MoveDirections.Length; i++)
             {
@@ -321,10 +377,14 @@ public class BattlePreview : MonoBehaviour
                 }
 
                 if (moveVisited[neighborTile.x, neighborTile.y])
+                {
                     continue;
+                }
 
                 if (!tile.Visitable || !tile.CanPlayerGo)
+                {
                     continue;
+                }
                 moveVisited[neighborTile.x, neighborTile.y] = true;
 
                 moveDistance[neighborTile.x, neighborTile.y] = currentDistance + 1;
@@ -340,14 +400,18 @@ public class BattlePreview : MonoBehaviour
     {
         ResetPreviewColors();
         if (moveRange == null)
+        {
             return;
+        }
 
         for (int x = 0; x < moveRange.GetLength(0); x++)
         {
             for (int y = 0; y < moveRange.GetLength(1); y++)
             {
                 if (moveRange[x, y] && CanMoveTo(x, y))
+                {
                     Paint(x, y, attackPreviewColor); // 플레이어 이동도 공격 미리보기와 같은 색
+                }
             }
         }
     }
@@ -369,7 +433,9 @@ public class BattlePreview : MonoBehaviour
         }
 
         if (tileFill[x, y] == null)
+        {
             return;
+        }
 
         paintedTiles.Add(new Vector2Int(x, y));
         tileFill[x, y].color = color;
@@ -378,21 +444,29 @@ public class BattlePreview : MonoBehaviour
     public void PaintEnemyAttack(List<Vector2Int> tiles) // 적 공격 칸 칠하기
     {
         foreach (Vector2Int tile in tiles)
+        {
             Paint(tile.x, tile.y, map.EnemyColor); // 스테이지별 색 (MapData)
+        }
     }
 
     public void ClearEnemyAttack(List<Vector2Int> tiles) // 적 공격 칸 원래 색으로 (그 사이 다른 색 칠해졌으면 안 건드림)
     {
         if (tileFill == null)
+        {
             return;
+        }
 
         foreach (Vector2Int tile in tiles)
         {
             if (tile.x < 0 || tile.x >= map.Width || tile.y < 0 || tile.y >= map.Height)
+            {
                 continue;
+            }
 
             if (tileFill[tile.x, tile.y] != null && tileFill[tile.x, tile.y].color == map.EnemyColor)
+            {
                 tileFill[tile.x, tile.y].color = originalTileColors[tile.x, tile.y];
+            }
         }
     }
 
@@ -404,23 +478,31 @@ public class BattlePreview : MonoBehaviour
     public void ClearEnemyMove(int x, int y) // 적 이동 칸 원래 색으로 (그 사이 다른 색 칠해졌으면 안 건드림)
     {
         if (tileFill == null)
+        {
             return;
+        }
 
         if (x < 0 || x >= map.Width || y < 0 || y >= map.Height)
+        {
             return;
+        }
 
         if (tileFill[x, y] != null && tileFill[x, y].color == map.EnemyColor)
+        {
             tileFill[x, y].color = originalTileColors[x, y];
+        }
     }
 
-    // 방향을 바꿀 때 맵 전체를 훑지 않고 이번에 칠했던 칸만 복원한다.
+    // 칠했던 칸만 원래 색으로 (맵 전체 다 안 봄)
     private void ResetPreviewColors()
     {
         foreach (Vector2Int tile in paintedTiles)
         {
             SpriteRenderer fill = tileFill[tile.x, tile.y];
             if (fill != null)
+            {
                 fill.color = originalTileColors[tile.x, tile.y];
+            }
         }
         paintedTiles.Clear();
     }

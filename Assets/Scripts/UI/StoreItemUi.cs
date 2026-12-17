@@ -1,4 +1,4 @@
-// 상품을 고르면 상세 정보를 보여 준다. Buy 버튼은 GameSession에 구매를 요청한다.
+// 상점 상품 누르면 설명 보여줌. 사기 버튼 누르면 GameSession으로 삼
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -31,7 +31,9 @@ public class StoreItemUi : MonoBehaviour
     {
         // 씬에서 꺼져 있던 창은 처음 열릴 때 Start가 불림 → 그때 끄면 처음 한 번은 열리자마자 닫힘 (상세창 가끔 안 뜨던 버그)
         if (!opened)
+        {
             gameObject.SetActive(false);
+        }
     }
 
     /// <summary>
@@ -43,12 +45,16 @@ public class StoreItemUi : MonoBehaviour
         SelectItem = ItemDatabase.Get(key);
 
         if (SelectItem == null)
+        {
             return;
+        }
         if (otherWindow.gameObject.activeSelf)
         {
             // 반대쪽 창 위(구매 버튼 근처 등)를 누른 거면 무시 (창 밑에 깔린 아이템이 눌려서 바뀌는 것 막기)
             if (otherWindow.MouseOnWindow())
+            {
                 return;
+            }
 
             otherWindow.HideDetail(); // 창 밖 아이템을 누르면 반대쪽 창 닫고 이걸 엶
         }
@@ -61,9 +67,13 @@ public class StoreItemUi : MonoBehaviour
         haveCount.text = Inventory.ItemCount(key).ToString() + "개 보유중";
 
         if (GameSession.CanBuyItem(SelectItem))
+        {
             buyMessage.text = "";
+        }
         else
+        {
             ShowPurchaseLocked();
+        }
 
         opened = true;
         gameObject.SetActive(true);
@@ -72,11 +82,13 @@ public class StoreItemUi : MonoBehaviour
     /// <summary>
     /// 아이템 구매 버튼 함수 
     /// </summary>
-    // 상세 창을 연 뒤 잔액이나 구매 조건이 바뀌었을 수 있어 결제 시점에 다시 확인한다.
+    // 살 때 구슬이랑 조건 한 번 더 확인
     public void Buy()
     {
         if (SelectItem == null)
+        {
             return;
+        }
         if (!GameSession.TryBuyItem(SelectItem))
         {
             if (!GameSession.CanBuyItem(SelectItem))
@@ -102,7 +114,11 @@ public class StoreItemUi : MonoBehaviour
 
     private void ShowPurchaseLocked()
     {
-        int requiredStage = GameSession.IsStageCleared("Stg1") ? SelectItem.unlockStage : 1;
+        int requiredStage = 1;
+        if (GameSession.IsStageCleared("Stg1"))
+        {
+            requiredStage = SelectItem.unlockStage;
+        }
         buyMessage.color = Color.red;
         buyMessage.text = $"{requiredStage}스테이지 클리어 후 구매 가능";
     }
@@ -113,13 +129,17 @@ public class StoreItemUi : MonoBehaviour
     public bool MouseOnWindow() // 마우스가 이 창 위에 있는지
     {
         if (Mouse.current == null)
+        {
             return false;
+        }
 
         Canvas canvas = GetComponentInParent<Canvas>();
         Camera camera = null;
 
         if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+        {
             camera = canvas.worldCamera;
+        }
 
         return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, Mouse.current.position.ReadValue(), camera);
     }

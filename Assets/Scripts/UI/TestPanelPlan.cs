@@ -1,4 +1,4 @@
-// TestPanel의 나머지 탭과 단축키를 맡는다. 밸런스 설정 묶음은 이번 실행 중 메모리에 보관한다.
+// 테스트 창 나머지 탭이랑 단축키. 밸런스 설정 묶음(A/B/C)은 게임 끄면 사라짐
 
 using System.Collections.Generic;
 using System.Reflection;
@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 //  상황: 판 클릭으로 플레이어·적 옮기기, 오브젝트 놓기·지우기, HP 정하기, 적 행동 고정
 //  기록: 판마다 턴 수·피해·무기·아이템 → 복사
 //  편의: 게임 속도, 턴 넘기기, 바로 승리·패배, 설정 묶음 A/B/C
-// 밸런스 에셋 변경과 달리 GameSession을 거치는 테스트는 저장 파일에도 반영된다.
+// 근데 GameSession 쓰는 건 저장 파일에도 들어감
 public partial class TestPanel
 {
     // ===== 플레이 시작할 때 테스트 값 전부 처음으로 (도메인 리로드 꺼져서 직접) =====
@@ -26,8 +26,8 @@ public partial class TestPanel
         BattlePreview.TestBlockInput = false;
         JuiceSettings.ResetAll();
         JuiceSettings.gameSpeed = 1f;
-        GameSound.volume = 1f;
-        GameSound.groupVolumes.Clear();
+        SfxPlayer.sfxVolume = 1f;
+        SfxPlayer.groupVolumes.Clear();
         BattleRecord.Clear();
         presets = new Preset[3];
     }
@@ -51,12 +51,16 @@ public partial class TestPanel
         GUILayout.Label(label, GUILayout.Width(280));
 
         if (GUILayout.Button("-", GUILayout.Width(30)))
+        {
             value--;
+        }
 
         value = Mathf.RoundToInt(GUILayout.HorizontalSlider(value, min, max, GUILayout.Width(240)));
 
         if (GUILayout.Button("+", GUILayout.Width(30)))
+        {
             value++;
+        }
 
         value = Mathf.Clamp(value, min, max);
         GUILayout.Label(value.ToString(), GUILayout.Width(60));
@@ -71,7 +75,9 @@ public partial class TestPanel
         int newValue = IntRow(label, value, min, max);
 
         if (newValue != value)
+        {
             BalanceBackup.Keep(owner);
+        }
 
         return newValue;
     }
@@ -112,40 +118,54 @@ public partial class TestPanel
         GUILayout.Space(6);
 
         if (balanceTab == 0)
+        {
             WeaponBalance();
+        }
         else if (balanceTab == 1)
+        {
             UpgradeBalance();
+        }
         else if (balanceTab == 2)
+        {
             ItemBalance();
+        }
         else if (balanceTab == 3)
+        {
             EnemyBalance();
+        }
         else if (balanceTab == 4)
+        {
             SkillBalance();
+        }
         else
+        {
             ObjectBalance();
+        }
 
         if (copiedText != "")
+        {
             GUILayout.TextArea(copiedText);
+        }
     }
 
     List<WeaponData> Weapons()
     {
         List<WeaponData> list = new List<WeaponData>(WeaponDatabase.All);
-        list.Sort((a, b) => string.Compare(a.name, b.name));
+        list.Sort(CompareName);
         return list;
     }
 
     List<CharacterData> Enemies()
     {
         List<CharacterData> list = new List<CharacterData>(Resources.LoadAll<CharacterData>("Characters"));
-        list.Sort((a, b) => string.Compare(a.name, b.name));
+        list.Sort(CompareName);
         return list;
     }
 
     List<EnemySkillData> AllSkills()
     {
         List<EnemySkillData> list = new List<EnemySkillData>(EnemySkillDatabase.All);
-        list.Sort((a, b) => string.Compare(SkillName(a), SkillName(b)));
+        list.Sort(CompareSkillName);
         return list;
     }
 
@@ -154,9 +174,24 @@ public partial class TestPanel
         return new List<MapObjectData>(Resources.LoadAll<MapObjectData>("MapObjects"));
     }
 
+    // 이름 순 정렬
+    static int CompareName(Object a, Object b)
+    {
+        return string.Compare(a.name, b.name);
+    }
+
+    int CompareSkillName(EnemySkillData a, EnemySkillData b)
+    {
+        return string.Compare(SkillName(a), SkillName(b));
+    }
+
     string SkillName(EnemySkillData skill)
     {
-        string owner = skill.owner != null ? skill.owner.name : "?";
+        string owner = "?";
+        if (skill.owner != null)
+        {
+            owner = skill.owner.name;
+        }
         return owner + " / " + skill.name;
     }
 
@@ -165,7 +200,9 @@ public partial class TestPanel
         string[] names = new string[list.Count];
 
         for (int i = 0; i < list.Count; i++)
+        {
             names[i] = list[i].name;
+        }
 
         return names;
     }
@@ -175,7 +212,9 @@ public partial class TestPanel
         List<WeaponData> weapons = Weapons();
 
         if (weapons.Count == 0)
+        {
             return;
+        }
 
         weaponIndex = Mathf.Clamp(GUILayout.SelectionGrid(weaponIndex, Names(weapons), 6), 0, weapons.Count - 1);
         WeaponData weapon = weapons[weaponIndex];
@@ -190,8 +229,14 @@ public partial class TestPanel
             weapon.weaponEffects[i] = effect;
         }
 
-        string center = weapon.weaponType == WeaponType.Magic ? "◎" : "나";
-        GUILayout.Label("범위 (위쪽 = 공격 방향, " + center + " = " + (weapon.weaponType == WeaponType.Magic ? "누른 칸" : "플레이어") + ", 숫자 = 피해)");
+        string center = "나";
+        string centerName = "플레이어";
+        if (weapon.weaponType == WeaponType.Magic)
+        {
+            center = "◎"; // 마법은 누른 칸 기준
+            centerName = "누른 칸";
+        }
+        GUILayout.Label("범위 (위쪽 = 공격 방향, " + center + " = " + centerName + ", 숫자 = 피해)");
         CellGrid(weapon, weapon.weaponRD, center);
     }
 
@@ -203,7 +248,9 @@ public partial class TestPanel
         int size = 3; // 가운데에서 몇 칸까지 그릴지 (칸이 더 멀면 늘림)
 
         foreach (AttackCell cell in cells)
+        {
             size = Mathf.Max(size, Mathf.Max(Mathf.Abs(cell.cell.x), Mathf.Abs(cell.cell.y)) + 1);
+        }
 
         size = Mathf.Min(size, 7);
 
@@ -214,16 +261,31 @@ public partial class TestPanel
             for (int x = -size; x <= size; x++)
             {
                 Vector2Int here = new Vector2Int(x, y);
-                int index = cells.FindIndex(cell => cell.cell == here);
+                // 이 칸이 공격 칸 목록 몇 번째인지 (없으면 -1)
+                int index = -1;
+                for (int i = 0; i < cells.Count; i++)
+                {
+                    if (cells[i].cell == here)
+                    {
+                        index = i;
+                        break;
+                    }
+                }
                 string label = "·";
 
                 if (index >= 0)
+                {
                     label = cells[index].damage.ToString();
+                }
                 else if (x == 0 && y == 0)
+                {
                     label = centerName;
+                }
 
                 if (!GUILayout.Button(label, GUILayout.Width(34), GUILayout.Height(26)))
+                {
                     continue;
+                }
 
                 BalanceBackup.Keep(owner);
 
@@ -237,14 +299,30 @@ public partial class TestPanel
                     {
                         AttackCell newCell = new AttackCell();
                         newCell.cell = here;
-                        newCell.damage = cells.Count > 0 ? cells[0].damage : 1;
+                        newCell.damage = 1;
+                        if (cells.Count > 0)
+                        {
+                            newCell.damage = cells[0].damage; // 다른 칸이랑 같은 데미지로
+                        }
                         cells.Add(newCell);
                     }
                 }
                 else if (index >= 0)
                 {
                     AttackCell changed = cells[index];
-                    changed.damage = Mathf.Max(0, changed.damage + (gridMode == 1 ? 1 : -1));
+                    if (gridMode == 1)
+                    {
+                        changed.damage = changed.damage + 1;
+                    }
+                    else
+                    {
+                        changed.damage = changed.damage - 1;
+                    }
+
+                    if (changed.damage < 0)
+                    {
+                        changed.damage = 0;
+                    }
                     cells[index] = changed;
                 }
             }
@@ -277,7 +355,9 @@ public partial class TestPanel
                 int chance = IntRow("  " + level + "강 → " + (level + 1) + "강 성공 %", rule.y, 0, 100);
 
                 if (cost != rule.x || chance != rule.y)
+                {
                     Upgrade.TestRules[type + "_" + level] = new Vector2Int(cost, chance);
+                }
             }
         }
     }
@@ -287,12 +367,16 @@ public partial class TestPanel
         List<ItemData> items = new List<ItemData>(ItemDatabase.All);
 
         if (items.Count == 0)
+        {
             return;
+        }
 
         string[] names = new string[items.Count];
 
         for (int i = 0; i < items.Count; i++)
+        {
             names[i] = items[i].itemName;
+        }
 
         itemIndex = Mathf.Clamp(GUILayout.SelectionGrid(itemIndex, names, 5), 0, items.Count - 1);
         ItemData item = items[itemIndex];
@@ -310,7 +394,9 @@ public partial class TestPanel
         List<CharacterData> enemies = Enemies();
 
         if (enemies.Count == 0)
+        {
             return;
+        }
 
         enemyIndex = Mathf.Clamp(GUILayout.SelectionGrid(enemyIndex, Names(enemies), 4), 0, enemies.Count - 1);
         CharacterData enemy = enemies[enemyIndex];
@@ -329,12 +415,16 @@ public partial class TestPanel
         List<EnemySkillData> skills = AllSkills();
 
         if (skills.Count == 0)
+        {
             return;
+        }
 
         string[] names = new string[skills.Count];
 
         for (int i = 0; i < skills.Count; i++)
+        {
             names[i] = SkillName(skills[i]);
+        }
 
         skillIndex = Mathf.Clamp(GUILayout.SelectionGrid(skillIndex, names, 3), 0, skills.Count - 1);
         EnemySkillData skill = skills[skillIndex];
@@ -350,17 +440,23 @@ public partial class TestPanel
         List<MapObjectData> list = MapObjects();
 
         if (list.Count == 0)
+        {
             return;
+        }
 
         objectIndex = Mathf.Clamp(GUILayout.SelectionGrid(objectIndex, Names(list), 7), 0, list.Count - 1);
         MapObjectData data = list[objectIndex];
         MapObjectType type = data.objectType;
 
         if (type == MapObjectType.Apple)
+        {
             data.healAmount = Edit(data, "회복량", data.healAmount, 0, 10);
+        }
 
         if (type == MapObjectType.Thumbtack)
+        {
             data.immobilizeTurns = Edit(data, "못 움직이는 턴", data.immobilizeTurns, 1, 5);
+        }
 
         if (type == MapObjectType.StickyGlue)
         {
@@ -399,7 +495,9 @@ public partial class TestPanel
         }
 
         if (type == MapObjectType.Wormhole)
+        {
             GUILayout.Label("웜홀은 숫자가 없어요");
+        }
     }
 
     string BalanceText() // 지금 고른 밸런스 탭 값 전부 (기획서용)
@@ -413,10 +511,14 @@ public partial class TestPanel
                 text += weapon.name + ": 명중 " + weapon.hitP + "%, 칸 " + weapon.weaponRD.Count + "개, 피해 ";
 
                 foreach (AttackCell cell in weapon.weaponRD)
+                {
                     text += "(" + cell.cell.x + "," + cell.cell.y + ")=" + cell.damage + " ";
+                }
 
                 foreach (WeaponEffect effect in weapon.weaponEffects)
+                {
                     text += "/ " + effect.effectType + " " + effect.value + " ";
+                }
 
                 text += "\n";
             }
@@ -426,7 +528,9 @@ public partial class TestPanel
             Upgrade upgrade = FindFirstObjectByType<Upgrade>();
 
             if (upgrade == null)
+            {
                 return "대장간 씬에서 복사해 주세요";
+            }
 
             for (int t = 0; t < upgradeTypes.Length; t++)
             {
@@ -444,12 +548,16 @@ public partial class TestPanel
         else if (balanceTab == 2)
         {
             foreach (ItemData item in ItemDatabase.All)
+            {
                 text += item.itemName + ": 가격 " + item.price + ", 수치 " + item.value + ", 지속 " + item.duration + "턴, 스테이지 " + item.unlockStage + "\n";
+            }
         }
         else if (balanceTab == 3)
         {
             foreach (CharacterData enemy in Enemies())
+            {
                 text += enemy.name + ": HP " + enemy.hp + "/" + enemy.maxHp + ", 이동력 " + enemy.moveRange + ", 공격성 " + enemy.aggression + ", 거리 " + enemy.distance + "\n";
+            }
         }
         else if (balanceTab == 4)
         {
@@ -458,7 +566,9 @@ public partial class TestPanel
                 text += SkillName(skill) + ": ATP " + skill.ATP + ", 피해 ";
 
                 foreach (AttackCell cell in skill.skillRD)
+                {
                     text += "(" + cell.cell.x + "," + cell.cell.y + ")=" + cell.damage + " ";
+                }
 
                 text += "\n";
             }
@@ -470,7 +580,9 @@ public partial class TestPanel
                 text += data.name + ": 사과 회복 " + data.healAmount + ", 압정 " + data.immobilizeTurns + "턴, 끈적이 -" + data.moveRangePenalty + " " + data.stickyLifetimeTurns + "턴, 화약통 범위 " + data.explosionRadius + " 피해 " + data.explosionDamage + ", 레이저 피해 " + data.laserContactDamage;
 
                 foreach (SupplyReward reward in data.supplyRewards)
+                {
                     text += ", 보급 " + reward.type + " " + reward.amount;
+                }
 
                 text += "\n";
             }
@@ -511,13 +623,17 @@ public partial class TestPanel
             List<MapObjectData> list = MapObjects();
 
             if (list.Count > 0)
+            {
                 placeIndex = Mathf.Clamp(GUILayout.SelectionGrid(placeIndex, Names(list), 6), 0, list.Count - 1);
+            }
 
             GUILayout.Label("  레이저는 발신기 칸 → 수신기 칸 (같은 줄) 순서로 두 번 누르기");
         }
 
         if (boardMessage != "")
+        {
             GUILayout.Label("  " + boardMessage);
+        }
 
         GUILayout.BeginHorizontal();
 
@@ -562,7 +678,9 @@ public partial class TestPanel
         List<EnemySkillData> skills = new List<EnemySkillData>();
 
         if (battle.BoardMap.EnemyData != null)
+        {
             skills = EnemySkillDatabase.OfOwner(battle.BoardMap.EnemyData);
+        }
 
         string[] names = new string[skills.Count + 1];
         names[0] = "원래대로";
@@ -573,14 +691,23 @@ public partial class TestPanel
             names[i + 1] = skills[i].name;
 
             if (skills[i] == EnemyAi.TestOnlySkill)
+            {
                 selected = i + 1;
+            }
         }
 
         selected = GUILayout.SelectionGrid(selected, names, 4);
-        EnemyAi.TestOnlySkill = selected == 0 ? null : skills[selected - 1];
+        if (selected == 0)
+        {
+            EnemyAi.TestOnlySkill = null; // 0번은 원래대로
+        }
+        else
+        {
+            EnemyAi.TestOnlySkill = skills[selected - 1];
+        }
     }
 
-    private static readonly Key[] TestPanelCode =
+    private static Key[] TestPanelCode = // 빌드에서 테스트 창 여는 키 (위위아래아래왼오왼오BA)
     {
         Key.UpArrow, Key.UpArrow, Key.DownArrow, Key.DownArrow,
         Key.LeftArrow, Key.RightArrow, Key.LeftArrow, Key.RightArrow,
@@ -592,23 +719,34 @@ public partial class TestPanel
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
+        {
             return;
+        }
 
         if (Application.isEditor)
         {
             if (keyboard.f1Key.wasPressedThisFrame)
+            {
                 open = !open;
+            }
             return;
         }
 
         if (!keyboard[TestPanelCode[testPanelCodeIndex]].wasPressedThisFrame)
         {
-            foreach (var key in keyboard.allKeys)
+            foreach (UnityEngine.InputSystem.Controls.KeyControl key in keyboard.allKeys)
             {
                 if (!key.wasPressedThisFrame)
+                {
                     continue;
+                }
 
-                testPanelCodeIndex = keyboard[TestPanelCode[0]].wasPressedThisFrame ? 1 : 0;
+                // 틀리면 처음부터 (첫 키 누른 거면 1부터)
+                testPanelCodeIndex = 0;
+                if (keyboard[TestPanelCode[0]].wasPressedThisFrame)
+                {
+                    testPanelCodeIndex = 1;
+                }
                 break;
             }
             return;
@@ -632,33 +770,55 @@ public partial class TestPanel
         BattlePreview.TestBlockInput = open && tab == 8 && clickMode != 0 && battle != null;
 
         if (!BattlePreview.TestBlockInput)
+        {
             return;
+        }
 
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame || MouseOnPanel())
+        {
             return;
+        }
 
         BattlePreview preview = FindFirstObjectByType<BattlePreview>();
 
         if (preview == null || !preview.TryMouseTile(out int x, out int y))
+        {
             return;
+        }
 
         Vector2Int tile = new Vector2Int(x, y);
         string where = "(" + x + "," + y + ")";
 
         if (clickMode == 1)
         {
-            boardMessage = battle.TestPlacePlayer(x, y) ? "플레이어 → " + where : "거기는 못 놔요 " + where;
+            if (battle.TestPlacePlayer(x, y))
+            {
+                boardMessage = "플레이어 → " + where;
+            }
+            else
+            {
+                boardMessage = "거기는 못 놔요 " + where;
+            }
         }
         else if (clickMode == 2)
         {
-            boardMessage = battle.TestPlaceEnemy(x, y) ? "적 → " + where : "거기는 못 놔요 " + where;
+            if (battle.TestPlaceEnemy(x, y))
+            {
+                boardMessage = "적 → " + where;
+            }
+            else
+            {
+                boardMessage = "거기는 못 놔요 " + where;
+            }
         }
         else if (clickMode == 3)
         {
             List<MapObjectData> list = MapObjects();
 
             if (list.Count == 0 || battle.Objects == null)
+            {
                 return;
+            }
 
             MapObjectData data = list[Mathf.Clamp(placeIndex, 0, list.Count - 1)];
 
@@ -670,13 +830,32 @@ public partial class TestPanel
                 return;
             }
 
-            Vector2Int start = data.objectType == MapObjectType.PlasmaLaser ? laserStart : tile;
+            Vector2Int start = tile;
+            if (data.objectType == MapObjectType.PlasmaLaser)
+            {
+                start = laserStart; // 레이저는 처음 누른 칸이 발신기
+            }
             laserWaiting = false;
-            boardMessage = battle.Objects.TestAdd(data, start, tile) ? data.name + " 놓음 " + where : "거기는 못 놔요 " + where + " (빈 칸만, 레이저는 같은 줄)";
+
+            if (battle.Objects.TestAdd(data, start, tile))
+            {
+                boardMessage = data.name + " 놓음 " + where;
+            }
+            else
+            {
+                boardMessage = "거기는 못 놔요 " + where + " (빈 칸만, 레이저는 같은 줄)";
+            }
         }
         else if (clickMode == 4)
         {
-            boardMessage = battle.Objects != null && battle.Objects.TestRemove(tile) ? "지움 " + where : "그 칸엔 오브젝트가 없어요 " + where;
+            if (battle.Objects != null && battle.Objects.TestRemove(tile))
+            {
+                boardMessage = "지움 " + where;
+            }
+            else
+            {
+                boardMessage = "그 칸엔 오브젝트가 없어요 " + where;
+            }
         }
     }
 
@@ -693,7 +872,9 @@ public partial class TestPanel
         }
 
         if (GUILayout.Button("기록 지우기", GUILayout.Width(130)))
+        {
             BattleRecord.Finished.Clear();
+        }
 
         GUILayout.Label("  판이 끝나면(클리어·게임오버·나감) 저절로 쌓여요. 게임 끄면 사라짐");
         GUILayout.FlexibleSpace();
@@ -702,17 +883,30 @@ public partial class TestPanel
         GUILayout.Label("[ 지금 판 ]");
 
         if (BattleRecord.Current != null)
+        {
             GUILayout.Label(BattleRecord.ToText(BattleRecord.Current));
+        }
         else
+        {
             GUILayout.Label("  (전투 중 아님)");
+        }
 
         GUILayout.Label("[ 평균 ]");
-        GUILayout.Label(BattleRecord.Finished.Count > 0 ? BattleRecord.SummaryText() : "  (아직 끝난 판 없음)");
+        if (BattleRecord.Finished.Count > 0)
+        {
+            GUILayout.Label(BattleRecord.SummaryText());
+        }
+        else
+        {
+            GUILayout.Label("  (아직 끝난 판 없음)");
+        }
 
         GUILayout.Label("[ 판마다 ]");
 
         for (int i = BattleRecord.Finished.Count - 1; i >= 0; i--)
+        {
             GUILayout.Label(BattleRecord.ToText(BattleRecord.Finished[i]));
+        }
     }
 
     // ===== 편의 =====
@@ -758,13 +952,19 @@ public partial class TestPanel
             GUILayout.BeginHorizontal();
 
             if (GUILayout.Button("턴 넘기기 (적 차례로)", GUILayout.Width(220)))
+            {
                 battle.TestSkipTurn();
+            }
 
             if (GUILayout.Button("바로 승리", GUILayout.Width(120)))
+            {
                 battle.TestKillEnemy();
+            }
 
             if (GUILayout.Button("바로 패배", GUILayout.Width(120)))
+            {
                 battle.TestKillPlayer();
+            }
 
             GUILayout.Label("  턴 넘기기는 행동 고르는 중일 때만");
             GUILayout.FlexibleSpace();
@@ -792,12 +992,23 @@ public partial class TestPanel
             GUILayout.Label("묶음 " + presetNames[i], GUILayout.Width(80));
 
             if (GUILayout.Button("지금 값 기억", GUILayout.Width(140)))
+            {
                 presets[i] = SavePreset();
+            }
 
             if (GUILayout.Button("불러오기", GUILayout.Width(110)) && presets[i] != null)
+            {
                 LoadPreset(presets[i]);
+            }
 
-            GUILayout.Label(presets[i] == null ? "  비어 있음" : "  " + presets[i].time + "에 기억함");
+            if (presets[i] == null)
+            {
+                GUILayout.Label("  비어 있음");
+            }
+            else
+            {
+                GUILayout.Label("  " + presets[i].time + "에 기억함");
+            }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
         }
@@ -808,36 +1019,50 @@ public partial class TestPanel
         List<ScriptableObject> list = new List<ScriptableObject>();
 
         foreach (WeaponData weapon in WeaponDatabase.All)
+        {
             list.Add(weapon);
+        }
 
         foreach (ItemData item in ItemDatabase.All)
+        {
             list.Add(item);
+        }
 
         foreach (CharacterData enemy in Enemies())
+        {
             list.Add(enemy);
+        }
 
         foreach (EnemySkillData skill in EnemySkillDatabase.All)
+        {
             list.Add(skill);
+        }
 
         foreach (MapObjectData data in MapObjects())
+        {
             list.Add(data);
+        }
 
         return list;
     }
 
-    // 현재 설정을 복사해 두고 LoadPreset에서 다시 적용할 수 있게 한다.
+    // 지금 설정 복사해둠 (LoadPreset으로 다시 불러옴)
     Preset SavePreset()
     {
         Preset preset = new Preset();
 
         foreach (FieldInfo field in JuiceSettings.Fields())
+        {
             preset.juice[field] = field.GetValue(null);
+        }
 
-        preset.volume = GameSound.volume;
-        preset.sounds = new Dictionary<string, float>(GameSound.groupVolumes);
+        preset.volume = SfxPlayer.sfxVolume;
+        preset.sounds = new Dictionary<string, float>(SfxPlayer.groupVolumes);
 
         foreach (ScriptableObject data in BalanceObjects())
+        {
             preset.balance[data] = JsonUtility.ToJson(data);
+        }
 
         preset.rules = new Dictionary<string, Vector2Int>(Upgrade.TestRules);
         preset.time = System.DateTime.Now.ToString("HH:mm:ss");
@@ -847,16 +1072,20 @@ public partial class TestPanel
     void LoadPreset(Preset preset)
     {
         foreach (KeyValuePair<FieldInfo, object> pair in preset.juice)
+        {
             pair.Key.SetValue(null, pair.Value);
+        }
 
         Time.timeScale = JuiceSettings.gameSpeed;
-        GameSound.volume = preset.volume;
-        GameSound.groupVolumes = new Dictionary<string, float>(preset.sounds);
+        SfxPlayer.sfxVolume = preset.volume;
+        SfxPlayer.groupVolumes = new Dictionary<string, float>(preset.sounds);
 
         foreach (KeyValuePair<ScriptableObject, string> pair in preset.balance)
         {
             if (pair.Key == null)
+            {
                 continue;
+            }
 
             BalanceBackup.Keep(pair.Key);
             JsonUtility.FromJsonOverwrite(pair.Value, pair.Key);

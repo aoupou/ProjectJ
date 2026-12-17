@@ -1,4 +1,4 @@
-// 에디터 메뉴에서 필요한 글자를 폰트에 미리 구워 실행 중 글꼴 에셋의 변경을 줄인다.
+// 쓰는 글자들 폰트에 미리 넣어둠 (폰트 파일이 계속 바뀌는 거 막으려고)
 
 using TMPro;
 using UnityEditor;
@@ -72,7 +72,9 @@ public static class GameFontStaticBaker
         mat.SetFloat(ShaderUtilities.ID_TextureWidth, AtlasSize);
         mat.SetFloat(ShaderUtilities.ID_TextureHeight, AtlasSize);
         if (mat.HasProperty(ShaderUtilities.ID_GradientScale))
+        {
             mat.SetFloat(ShaderUtilities.ID_GradientScale, Padding + 1);
+        }
 
         // 기존 글자 지우고 목록 글자 전부 굽기
         fontAsset.ClearFontAssetData(true);
@@ -84,11 +86,15 @@ public static class GameFontStaticBaker
         EditorUtility.SetDirty(fontAsset);
         EditorUtility.SetDirty(mat);
         foreach (Texture2D tex in fontAsset.atlasTextures)
+        {
             EditorUtility.SetDirty(tex);
+        }
         AssetDatabase.SaveAssets();
 
         Debug.Log($"[폰트] Static으로 굽기 완료: {fontAsset.faceInfo.familyName} {fontAsset.faceInfo.pointSize}pt, 글자 {fontAsset.characterTable.Count}개, 텍스처 {fontAsset.atlasTextures.Length}장");
         if (!string.IsNullOrEmpty(missing))
+        {
             Debug.Log($"[폰트] 폰트 파일에 없어서 못 구운 글자 {missing.Length}개: {missing}");
+        }
     }
 }
